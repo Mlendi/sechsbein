@@ -2,9 +2,9 @@
 
 Echtzeit-Strategiespiel mit Käfervölkern. Läuft ohne Build direkt im Browser, allein oder mit bis zu 4 Personen.
 
-Spielen: https://mlendi.github.io/sechsbein/
+Spielen: https://mlendi.github.io/world-war-bug/
 
-Direkt zum Mehrspieler: https://mlendi.github.io/sechsbein/#mehrspieler
+Direkt zum Mehrspieler: https://mlendi.github.io/world-war-bug/#mehrspieler
 
 ## Starten
 

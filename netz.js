@@ -1,8 +1,9 @@
 /* ===== Mehrspieler =====
    Direktverbindung zwischen den Browsern (WebRTC über PeerJS). Wer eröffnet, ist Gastgeber: Dort läuft das echte Spiel.
    Gäste schicken nur Befehle und bekommen fünfmal pro Sekunde den Stand. Dazwischen rechnen sie selbst weiter, damit alles flüssig bleibt.
-   Auf jedem Gerät ist das eigene Volk die Nummer 1 (türkis). dreher() tauscht dafür die Nummern 1 und «ich». */
-const NETZ_VERSION = 1, MAX_MENSCHEN = 4, ARTL = Object.keys(ARTEN);
+   Auf jedem Gerät ist das eigene Volk die Nummer 1. dreher() tauscht dafür die Nummern 1 und «ich», farbenFuer() in render.js tauscht die Farben zurück:
+   So hat jede Person bei allen dieselbe Farbe. Auch die Lage der Karte ist bei allen gleich (festHoch). */
+const NETZ_VERSION = 2, MAX_MENSCHEN = 4, ARTL = Object.keys(ARTEN);
 const dreher = ich => o => o === 1 ? ich : o === ich ? 1 : o;
 const r2 = x => Math.round(x * 100) / 100, r1 = x => Math.round(x * 10) / 10;
 
@@ -34,7 +35,7 @@ function uebernimm(g, s, ich) {
 function gastSpiel(st) {
   const D = dreher(st.du), L = { ...st.level, nester: st.level.nester.map(n => { const q = [...n]; q[3] = D(q[3]); return q; }) }, volk = []; st.volk.forEach((v, i) => { volk[D(i + 1) - 1] = v; });
   const g = new Spiel(L, { volk, seed: st.seed, stufe: 'normal' }); g.volk.forEach(v => { if (v) v.stil = 'mensch'; });
-  g.zuckerT = g.vogelT = g.astT = g.nebelT = g.regenT = 1e9; g.melde = () => { }; g.siegpruefung = dt => { g.volk.forEach(v => { if (v?.krone > 0) v.krone += dt; }); };
+  g.festHoch = !!st.hoch; g.zuckerT = g.vogelT = g.astT = g.nebelT = g.regenT = 1e9; g.melde = () => { }; g.siegpruefung = dt => { g.volk.forEach(v => { if (v?.krone > 0) v.krone += dt; }); };
   return g;
 }
 
@@ -63,9 +64,9 @@ class Netz {
       if (m.k === 'hallo' && !this.gaeste.has(c.peer)) {
         const nein = m.v !== NETZ_VERSION ? 'Ihr habt verschiedene Versionen. Ladet beide die Seite neu.' : this.laeuft ? 'Die Partie läuft schon. Warte kurz und öffne den Link danach nochmals.' : this.gaeste.size >= MAX_MENSCHEN - 1 ? 'Dieses Spiel ist schon voll.' : null;
         if (nein) { c.send({ k: 'nein', text: nein }); setTimeout(() => c.close(), 600); return; }
-        q.name = Netz.name(m.name); q.art = Object.hasOwn(ARTEN, m.art) ? m.art : 'ameise'; this.gaeste.set(c.peer, q); this.raumSenden(); this.melde('info', `${q.name} ist da.`);
+        q.name = Netz.name(m.name); q.hoch = !!m.hoch; q.art = Object.hasOwn(ARTEN, m.art) ? m.art : 'ameise'; this.gaeste.set(c.peer, q); this.raumSenden(); this.melde('info', `${q.name} ist da.`);
       } else if (!this.gaeste.has(c.peer)) return;
-      else if (m.k === 'ich') { q.name = Netz.name(m.name); if (Object.hasOwn(ARTEN, m.art)) q.art = m.art; this.raumSenden(); }
+      else if (m.k === 'ich') { q.name = Netz.name(m.name); q.hoch = !!m.hoch; if (Object.hasOwn(ARTEN, m.art)) q.art = m.art; this.raumSenden(); }
       else if (m.k === 'ping') c.send({ k: 'pong', t: m.t });
       else if (m.k === 'b' && this.g && q.o) { const t = Date.now(); if (t - q.takt > 1000) { q.takt = t; q.zahl = 0; } if (++q.zahl <= 60) try { this.g.befehl(q.o, String(m.w), m.a); } catch (e) { } }
     });
@@ -76,15 +77,17 @@ class Netz {
     if (this.g && q.o && !this.g.fertig) { const v = this.g.volk[q.o]; v.stil = 'normal'; v.denk = 0.5; this.melde('info', `${q.name} ist weg. Die KI spielt weiter.`); } else this.melde('info', `${q.name} ist weg.`); this.raumSenden();
   }
   leute() { return [{ name: this.ich.name, art: this.ich.art }, ...[...this.gaeste.values()].map(q => ({ name: q.name, art: q.art }))]; }
-  raumSenden() { this.raum = this.leute(); this.alle({ k: 'raum', leute: this.raum, regeln: this.regeln }); this.melde('raum', this.raum); }
+  // Spielt jemand am hochkant gehaltenen Handy, bekommen alle die Karte hochkant
+  hochkant() { return !!this.ich.hoch || [...this.gaeste.values()].some(q => q.hoch); }
+  raumSenden() { this.raum = this.leute(); this.hoch = this.hochkant(); this.du = 1; let i = 2; for (const q of this.gaeste.values()) { const du = i++; if (q.c.open) try { q.c.send({ k: 'raum', leute: this.raum, hoch: this.hoch, du }); } catch (e) { } } this.melde('raum', this.raum); }
   alle(m) { for (const q of this.gaeste.values()) if (q.c.open) try { q.c.send(m); } catch (e) { } }
   // regeln: {art:'gegen'|'team', ki, stufe, gross, wild}
   starte(regeln) {
     const M = this.leute(), ki = Math.min(6 - M.length, regeln.ki), k = M.length + ki, seed = 1 + Math.floor(Math.random() * 99999), team = regeln.art === 'team', st = ['normal', 'stuermer', 'baumeister', 'sammler'];
     const volk = M.map((m, i) => ({ art: m.art, stil: 'mensch', name: m.name, team: team ? 1 : i + 1 })); for (let i = 0; i < ki; i++) volk.push({ art: ARTL[Math.floor(Math.random() * 3)], stil: st[(i + seed) % 4], name: ki > 1 ? `KI ${i + 1}` : 'KI', team: team ? 2 : M.length + i + 1 });
     const level = zufallskarte(seed, k - 1, regeln.gross, regeln.wild); level.tipps = []; level.name = team ? 'Zusammen gegen die KI' : 'Gegeneinander';
-    let o = 2; for (const q of this.gaeste.values()) { q.o = o++; if (q.c.open) q.c.send({ k: 'start', du: q.o, level, volk, seed }); }
-    this.g = new Spiel(level, { volk, seed, stufe: regeln.stufe }); this.laeuft = true; this.ev = []; this.sendT = 0; this.melde('start', { g: this.g, level });
+    const hoch = this.hochkant(); let o = 2; for (const q of this.gaeste.values()) { q.o = o++; if (q.c.open) q.c.send({ k: 'start', du: q.o, level, volk, seed, hoch }); }
+    this.g = new Spiel(level, { volk, seed, stufe: regeln.stufe }); this.g.festHoch = hoch; this.laeuft = true; this.ev = []; this.sendT = 0; this.melde('start', { g: this.g, level });
   }
   // Jeder Schritt beim Gastgeber: Ereignisse sammeln, alle 200 ms den Stand verschicken
   sammle(e) { if (this.host && this.g && this.ev.length < 400) { const q = { ...e }; if (q.x != null) { q.x = Math.round(q.x); q.y = Math.round(q.y); } this.ev.push(q); } }
@@ -95,10 +98,10 @@ class Netz {
     const p = this.p = this.peer(); p.on('error', e => { if (!this.offen) this.fehler(e); });
     p.on('open', () => {
       const c = this.c = p.connect('sechsbein-' + code, { reliable: true }), zuSpaet = setTimeout(() => { if (!this.offen && !this.zu) this.fehler({ type: 'webrtc' }); }, 20000);
-      c.on('open', () => { clearTimeout(zuSpaet); this.offen = true; this.zuletzt = Date.now(); c.send({ k: 'hallo', v: NETZ_VERSION, name: ich.name, art: ich.art }); this.wache = setInterval(() => { this.sende({ k: 'ping', t: Date.now() }); const s = Date.now() - this.zuletzt; if (s > 15000) this.hostWeg(); }, 2000); });
+      c.on('open', () => { clearTimeout(zuSpaet); this.offen = true; this.zuletzt = Date.now(); c.send({ k: 'hallo', v: NETZ_VERSION, ...this.ich }); this.wache = setInterval(() => { this.sende({ k: 'ping', t: Date.now() }); const s = Date.now() - this.zuletzt; if (s > 15000) this.hostWeg(); }, 2000); });
       c.on('data', m => {
         if (!m || typeof m !== 'object') return; this.zuletzt = Date.now();
-        if (m.k === 'raum') { this.raum = m.leute.slice(0, 6).map(q => ({ name: Netz.name(q.name), art: Object.hasOwn(ARTEN, q.art) ? q.art : 'ameise' })); this.melde('raum', this.raum); }
+        if (m.k === 'raum') { this.hoch = !!m.hoch; this.du = m.du | 0; this.raum = m.leute.slice(0, 6).map(q => ({ name: Netz.name(q.name), art: Object.hasOwn(ARTEN, q.art) ? q.art : 'ameise' })); this.melde('raum', this.raum); }
         else if (m.k === 'nein') { this.zu = true; this.melde('fehler', String(m.text).slice(0, 200)); }
         else if (m.k === 'pong') this.ms = Math.round(this.ms ? this.ms * 0.6 + (Date.now() - m.t) * 0.4 : Date.now() - m.t);
         else if (m.k === 'start') { m.volk.forEach(v => v.name = Netz.name(v.name)); this.du = m.du; this.g = gastSpiel(m); this.melde('start', { g: this.g, level: this.g.level }); }
