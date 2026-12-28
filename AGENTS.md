@@ -1,6 +1,7 @@
 # Hinweise für Agents
 
 - Kein Build. Einzige Bibliothek ist PeerJS für den Mehrspieler. Die Skripte teilen sich den globalen Bereich, Reihenfolge: engine, levels, render, netz, musik, ui.
+- Vor jedem Push auf `main` die Zahl hinter `?v=` bei allen Skripten in `index.html` erhöhen. Sonst mischen Browser bis zu 10 Minuten lang alte und neue Dateien, und das Spiel startet nicht.
 - `engine.js` und `levels.js` dürfen nichts vom Browser verwenden (kein DOM, kein `window`), sonst laufen die Tests unter Node nicht.
 - Alles, was ein Mensch im Spiel tut, läuft über `tu(...)` in `ui.js` und `Spiel.befehl(...)` in `engine.js`. Neue Aktionen dort ergänzen und Eingaben prüfen, sonst gehen sie im Mehrspieler nicht.
 - Mehrspieler: Auf jedem Gerät ist das eigene Volk die Nummer 1. Neue Zustände in Nestern, Wegen oder Völkern müssen in `schnapp` und `uebernimm` (`netz.js`), sonst sehen Gäste sie nicht. Ändert sich das Format, `NETZ_VERSION` erhöhen. Danach `node test/netz.js`.
