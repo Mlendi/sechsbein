@@ -29,7 +29,7 @@ Direkt zum Mehrspieler: https://mlendi.github.io/world-war-bug/#mehrspieler
 | `musik.js` | Orchestermusik, im Browser erzeugt, passt sich dem Gefecht an (`stufe` 0 bis 3) |
 | `sprache.js` | Englische Fassung (`EN`) und Übersetzungsfunktion `spr` |
 | `sw.js`, `manifest.webmanifest`, `app/` | Installierbare App, Spielen ohne Internet, Icons, Schriften |
-| `ui.js` | Geräusche, Menüs, Steuerung, Speicherstand |
+| `ui.js` | Menüs, Steuerung, Speicherstand |
 | `index.html` | Seite, Menüs, CSS |
 
 ## Mehrspieler
@@ -54,5 +54,6 @@ node test/mehrspieler.js # faire Startplätze und Teams
 node test/sprache.js  # fehlt eine Übersetzung?
 node test/fortschritt.js # Gold, Stufen, Aufgaben, Login-Bonus und wie lange man für Skins spielt
 node test/version.js neu # vor jedem Push: Versionsnummer erhöhen
+node test/klang.js    # misst jedes Geräusch (braucht Playwright)
 node test/netz.js     # Abgleich Gastgeber und Gast, Befehle, Training
 ```
