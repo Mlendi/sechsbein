@@ -1,15 +1,11 @@
 /* ===== Online-Rangliste für den Endlosmodus =====
-   Datenbankteil: server/rangliste.sql, erreichbar nur über public.wwb_rang(p). Ohne url oder in der Portalversion ist alles aus, dann gibt es nur die Liste unter Freunden.
+   Datenbankteil: server/rangliste.sql, erreichbar nur über public.wwb_rang(p). Adresse und Schalter stehen in server.js. Auf Portalen, eingebettet und beim Entwickeln ist sie aus, dann gibt es nur die Liste unter Freunden.
    Nichts geht von selbst hinaus: Erst wer sich einmal mit einem Spitznamen einträgt, schickt danach jedes Endlos-Ergebnis mit. Austragen löscht den Eintrag auf dem Server */
-const RANG_ZIEL = window.WWB_RANG || { url: 'https://rgtuyvivktptqvqmiudl.supabase.co', key: 'sb_publishable_UqxKO6ff3Pn5RqKjxzsN_g_kRo7gYu4' };
 const Rang = (() => {
-  const $ = i => document.getElementById(i), KEY = 'wwb-rang', da = !!RANG_ZIEL.url && !window.PORTAL, sch = n => n.toLocaleString(ENGLISCH ? 'en-GB' : 'de-CH').replace(/’/g, "'");
+  const $ = i => document.getElementById(i), KEY = 'wwb-rang', da = SERVER.da, sch = n => n.toLocaleString(ENGLISCH ? 'en-GB' : 'de-CH').replace(/’/g, "'");
   let Z = { key: '', name: '', an: false, offen: null }, daten = null, art = 'woche', lauf = 0, weg = false; try { Z = { ...Z, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { }
   const sichern = () => { try { localStorage.setItem(KEY, JSON.stringify(Z)); } catch (e) { } }, schluessel = () => { if (!/^[a-z0-9]{32}$/.test(Z.key)) { Z.key = Array.from(crypto.getRandomValues(new Uint8Array(32)), x => 'abcdefghijklmnopqrstuvwxyz012345'[x & 31]).join(''); sichern(); } return Z.key; };
-  async function frage(p) {
-    const a = new AbortController(), t = setTimeout(() => a.abort(), 9000);
-    try { const r = await fetch(RANG_ZIEL.url + '/rest/v1/rpc/wwb_rang', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: RANG_ZIEL.key }, body: JSON.stringify({ p }), signal: a.signal }); if (!r.ok) throw Error(r.status); return await r.json(); } catch (e) { return { fehler: 'netz' }; } finally { clearTimeout(t); }
-  }
+  const frage = async p => { const a = await SERVER.ruf('wwb_rang', { p }); return a && typeof a === 'object' && (a.ok || a.fehler) ? (a.fehler === 'server' ? { fehler: 'netz' } : a) : { fehler: 'netz' }; };
   const FEHLER = { netz: spr('Keine Verbindung zur Rangliste. Dein Ergebnis ist gemerkt und geht beim nächsten Mal mit.'), name: spr('Dieser Name geht nicht. Nimm 2 bis 14 Buchstaben oder Zahlen.'), spaeter: spr('Gerade ist viel los. Versuch es gleich nochmals.') }, fehler = f => FEHLER[f] || spr('Dieses Ergebnis lässt sich nicht eintragen.');
   // Gemerkt wird nur das beste Ergebnis, das noch nicht angekommen ist
   const merke = e => { if (!Z.offen || Z.offen.k * 2 + Z.offen.b + Z.offen.w * 100 < e.k * 2 + e.b + e.w * 100) Z.offen = e; sichern(); };
@@ -27,7 +23,7 @@ const Rang = (() => {
     const maske = m => {
       const f = document.createElement('form'), i = document.createElement('input'), b = text('button', spr('Eintragen')), k = text('small', m || spr('Alle sehen deinen Namen und deine Punkte. Nimm einen Spitznamen, nicht deinen vollen Namen.')); i.maxLength = 14; i.value = Z.name || vorschlag || ''; i.placeholder = spr('Dein Spitzname'); i.setAttribute('aria-label', spr('Dein Spitzname')); i.autocomplete = 'off'; if (m) k.className = 'rot';
       f.append(i, b); f.onsubmit = async e => { e.preventDefault(); const n = i.value.trim(); if (n.length < 2) { k.textContent = FEHLER.name; k.className = 'rot'; i.focus(); return; } b.disabled = true; b.textContent = spr('Einen Moment …'); const a = await schicke(n); if (nr !== lauf) return; if (a.ok) fertig(a); else maske(fehler(a.fehler)); };
-      el.replaceChildren(text('strong', spr('Auf die Online-Rangliste?')), f, k);
+      const d = text('a', spr('Datenschutz')); d.href = 'datenschutz.html' + (ENGLISCH ? '#en' : ''); d.target = '_blank'; d.rel = 'noopener'; if (!m) k.append(' ', d); el.replaceChildren(text('strong', spr('Auf die Online-Rangliste?')), f, k);
     };
     if (!Z.an) { maske(); return; } el.replaceChildren(text('strong', spr('Rangliste wird geladen …'))); schicke(Z.name).then(a => { if (nr !== lauf) return; if (a.ok) fertig(a); else if (a.fehler === 'name') { Z.an = false; maske(fehler('name')); } else el.replaceChildren(text('small', fehler(a.fehler))); });
   }
