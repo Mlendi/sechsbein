@@ -37,6 +37,7 @@ Hochgeladen wird der Inhalt von `portal/dist/`, mit `index.html` zuoberst.
 > - Mushroom towers, supply roads and a skill tree for every match
 > - A new map every day
 > - Free play against up to five opponents
+> - Daily tasks and skins you earn by playing
 
 **Steuerung**
 
@@ -53,7 +54,7 @@ Hochgeladen wird der Inhalt von `portal/dist/`, mit `index.html` zuoberst.
 
 **Mehrspieler:** nein. Die eigene Webseite hat einen, die Portalversion nicht.
 
-**Altersstufe:** Zielgruppe ab 13. Kampf zwischen gezeichneten Insekten, kein Blut, keine Sprache, keine Zufallskäufe. Der Zweig `gold-und-skins` bringt Spielgold dazu, das sich nicht mit Geld kaufen lässt.
+**Altersstufe:** Zielgruppe ab 13. Kampf zwischen gezeichneten Insekten, kein Blut, keine Sprache, keine Zufallskäufe. Gold und Skins gibt es nur durch Spielen, nichts davon lässt sich mit Geld kaufen.
 
 **Falls nach KI gefragt wird:** wahrheitsgemäss angeben, dass Code, Grafik und Musik mit KI-Werkzeugen entstanden sind.
 
