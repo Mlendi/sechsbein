@@ -12,6 +12,7 @@
 - Die Gegner spielen nach denselben Regeln wie der Mensch. Ausnahmen müssen im Spiel sichtbar erklärt sein: Evolutionspunkte pro Level (`L.evo`), «Hart» startet ab Level 4 mit 10 % und «Albtraum» immer mit 40 % mehr Käfern.
 - Nach jeder Änderung an Werten `node test/sim.js` laufen lassen. Ziel ab Level 5: Die schwere Test-KI gewinnt etwa die Hälfte bis vier Fünftel der Partien.
 - Nach Änderungen an Wegen oder Strassen `node test/strassen.js` laufen lassen, nach Änderungen an Arten `node test/balance.js` (Konter 55 bis 75 %, sonst nahe 50 %). Nach Änderungen an Skills oder Boosts `node test/staerke.js`: Kein einzelnes Element soll mehr als etwa 15 Punkte ausmachen, wenn es fehlt.
+- Profil: kein Server, kein Passwort. Der Spielstand-Link (`standLink`, `standLesen`, `standNehmen`) enthält den Fortschritt. Eingelesenes immer prüfen und zusammenführen, nie überschreiben.
 - Speicherstand: localStorage-Schlüssel `sechsbein1`. Bestehende Felder nicht umbenennen, `sterne`, `ziele` und `meister` sind nach Levelnummer geordnet. `ziele` und `meister` sind Bitmasken der drei Sternziele.
 - Musik (`musik.js`): eigenes Thema, keine fremden Melodien. Lautstärken stehen in `MISCHUNG`. Nach Änderungen mit einem `OfflineAudioContext` rendern und prüfen, dass der Bass unter 80 Hz höchstens etwa 45 % der Energie hat, sonst fehlt auf Handys die Melodie.
 - Texte: Schweizer Schreibweise (ss statt ß), Du-Form, keine Gedankenstriche.

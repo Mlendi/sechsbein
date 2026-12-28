@@ -10,15 +10,16 @@ const THEMA = [
   { akk: 'dcbfgdba', gross: true, melodie: [[[0, 6, 74], [6, 2, 76], [8, 8, 77]], [[0, 6, 76], [6, 2, 74], [8, 8, 72]], [[0, 6, 74], [6, 2, 72], [8, 8, 70]], [[0, 8, 72], [8, 8, 69]], [[0, 6, 70], [6, 2, 72], [8, 8, 74]], [[0, 6, 77], [6, 2, 76], [8, 8, 74]], [[0, 4, 74], [4, 4, 72], [8, 4, 70], [12, 4, 74]], [[0, 12, 73], [12, 4, 69]]] },
   { akk: 'ddbbggaa', atem: true, melodie: [[[0, 16, 62]], [[0, 8, 65], [8, 8, 64]], [[0, 16, 62]], [[0, 8, 65], [8, 8, 70]], [[0, 16, 67]], [[0, 8, 70], [8, 8, 69]], [[0, 16, 64]], [[0, 8, 69], [8, 8, 73]]] }
 ];
-const TEILE = [0, 1, 2, 3], TEMPO = 60 / 112 / 4; // Dauer einer Sechzehntel
+const TEILE = [0, 1, 2, 3], TEMPO = 60 / 124 / 4; // Dauer einer Sechzehntel
 const MISCHUNG = { // Lautstärke der Schichten je Stufe
-  chor: [1, 0.7, 0.95, 1.2], streich: [0.45, 1.15, 1.35, 1.4], bass: [0.3, 0.4, 0.5, 0.55], blech: [0.75, 0.9, 1.35, 1.5], geige: [0.25, 0.5, 1.4, 1.8], trommel: [0.16, 0.36, 0.52, 0.62]
+  chor: [1, 0.8, 1.15, 1.4], streich: [0.45, 1.15, 1.35, 1.4], bass: [0.3, 0.4, 0.5, 0.55], blech: [0.75, 1, 1.6, 1.75], geige: [0.25, 0.6, 1.7, 2.1], trommel: [0.16, 0.36, 0.47, 0.56]
 };
 
+const ende0 = w => w === 7 || w === 3;
 class Musik {
   constructor(ac, ziel) {
     this.ac = ac; this.stufe = 0; this.k = {}; this.schritt = 0; this.naechst = ac.currentTime + 0.15; this.bereit = 0;
-    const aus = this.aus = ac.createGain(), raum = ac.createConvolver(), hall = ac.createGain(); aus.gain.value = 1; hall.gain.value = 0.5; raum.buffer = this.hall(2.6); raum.connect(hall); hall.connect(aus); const tief = this.filter(ac, 'lowshelf', 95), weg = this.filter(ac, 'highpass', 34), glanz = this.filter(ac, 'highshelf', 2200); tief.gain.value = -3; glanz.gain.value = 5; aus.connect(weg); weg.connect(tief); tief.connect(glanz); glanz.connect(ziel);
+    const aus = this.aus = ac.createGain(), raum = ac.createConvolver(), hall = ac.createGain(); aus.gain.value = 1; hall.gain.value = 0.5; raum.buffer = this.hall(2.6); raum.connect(hall); hall.connect(aus); const tief = this.filter(ac, 'lowshelf', 95), weg = this.filter(ac, 'highpass', 34), glanz = this.filter(ac, 'highshelf', 2200); tief.gain.value = -3; glanz.gain.value = 5; const druck = ac.createWaveShaper(), kv = new Float32Array(1025); for (let i = 0; i < 1025; i++) kv[i] = Math.tanh((i / 512 - 1) * 1.5) / 1.18; druck.curve = kv; aus.connect(weg); weg.connect(druck); druck.connect(tief); tief.connect(glanz); glanz.connect(ziel);
     this.schicht = {}; const send = { chor: 0.9, streich: 0.35, bass: 0.12, blech: 0.6, geige: 0.6, trommel: 0.4 };
     for (const n in MISCHUNG) { const g = ac.createGain(), s = ac.createGain(); g.gain.value = MISCHUNG[n][0]; s.gain.value = send[n]; g.connect(aus); g.connect(s); s.connect(raum); this.schicht[n] = { g, pan: [-0.45, 0, 0.45].map(p => { if (!ac.createStereoPanner) return g; const q = ac.createStereoPanner(); q.pan.value = p; q.connect(g); return q; }) }; }
   }
@@ -35,6 +36,12 @@ class Musik {
     await K('taiko', 0, 1.3, c => trommel(c, 58, 1.1, 0.9, 1500)); await K('tom', 0, 0.7, c => trommel(c, 104, 0.6, 0.8, 2400)); await K('holz', 0, 0.25, c => trommel(c, 210, 0.2, 0.5, 3800));
     await K('becken', 0, 3, c => { const r = this.rausch(c, 3), h = this.filter(c, 'highpass', 4200), p = this.filter(c, 'peaking', 7400, 1.5); p.gain.value = 7; const g = this.huelle(c, [[0.004, 0.5], [0.25, 0.2], [1.2, 0.06], [2.95, 0]]); r.connect(h); h.connect(p); p.connect(g); g.connect(c.destination); });
     await K('sog', 0, TEMPO * 16, c => { const l = TEMPO * 16, r = this.rausch(c, l), h = this.filter(c, 'highpass', 2600), g = this.huelle(c, [[l * 0.5, 0.03], [l * 0.85, 0.16], [l * 0.985, 0.42], [l, 0]]); r.connect(h); h.connect(g); g.connect(c.destination); });
+    // Kriegstrommel, Marschtrommel, Amboss, Schlachtruf und Kriegshorn
+    await K('boom', 0, 2.4, c => { trommel(c, 41, 2.3, 1, 900); trommel(c, 63, 1.2, 0.6, 2600); });
+    await K('marsch', 0, 0.22, c => { const r = this.rausch(c, 0.2), h = this.filter(c, 'bandpass', 2300, 0.6), g = this.huelle(c, [[0.001, 0.9], [0.05, 0.28], [0.2, 0]]); r.connect(h); h.connect(g); g.connect(c.destination); trommel(c, 175, 0.12, 0.35, 5000); });
+    await K('amboss', 0, 1.1, c => { [[523, 1], [1187, 0.8], [1893, 0.6], [2741, 0.5], [3907, 0.3], [5230, 0.2]].forEach(([f, v], i) => { const o = c.createOscillator(), g = this.huelle(c, [[0.001, v * 0.22], [0.05, v * 0.1], [1.05 - i * 0.12, 0]]); o.type = i ? 'sine' : 'triangle'; o.frequency.value = f; o.connect(g); g.connect(c.destination); o.start(); }); });
+    for (const m of [38, 45, 52]) await K('ruf', m, 0.6, (c, f) => { const ein = c.createGain(), g = this.huelle(c, [[0.03, 1], [0.14, 0.8], [0.3, 0.2], [0.58, 0]]); for (const [k, v] of [[1, 1], [1.007, 0.8], [0.992, 0.8], [2, 0.5], [1.5, 0.3]]) { const o = c.createOscillator(), og = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * k * 1.12, 0); o.frequency.exponentialRampToValueAtTime(f * k, 0.07); o.frequency.exponentialRampToValueAtTime(f * k * 0.86, 0.5); og.gain.value = v * 0.35; o.connect(og); og.connect(ein); o.start(); } const r = this.rausch(c, 0.5), rg = c.createGain(); rg.gain.value = 0.35; r.connect(rg); rg.connect(ein); for (const [ff, q, v] of [[480, 4, 1.8], [860, 6, 1.5], [2450, 7, 0.5]]) { const b = this.filter(c, 'bandpass', ff, q), bg = c.createGain(); bg.gain.value = v; ein.connect(b); b.connect(bg); bg.connect(g); } g.connect(c.destination); });
+    for (const m of [26, 33]) await K('horn', m, 3, (c, f) => { const t = this.filter(c, 'lowpass', 200, 1.6), z = c.createWaveShaper(), kv = new Float32Array(513), g = this.huelle(c, [[0.05, 0.9], [0.5, 1], [2.2, 0.7], [2.98, 0]]); for (let i = 0; i < 513; i++) kv[i] = Math.tanh((i / 256 - 1) * 3.2) * 0.72; z.curve = kv; t.frequency.setValueAtTime(140, 0); t.frequency.exponentialRampToValueAtTime(2300, 0.22); t.frequency.exponentialRampToValueAtTime(620, 1.6); t.frequency.exponentialRampToValueAtTime(240, 2.9); this.saegen(c, f, 4, 12, z); this.saegen(c, f * 2, 4, 16, z); this.saegen(c, f * 3, 2, 9, z); z.connect(t); t.connect(g); g.connect(c.destination); });
     // Streicher kurz gestrichen
     for (const m of von(38, 74, 4)) await K('streich', m, 0.42, (c, f) => { const t = this.filter(c, 'lowpass', 900, 1.1), g = this.huelle(c, [[0.012, 1], [0.09, 0.62], [0.24, 0.16], [0.41, 0]]); t.frequency.setValueAtTime(Math.min(7000, f * 14), 0); t.frequency.exponentialRampToValueAtTime(Math.max(500, f * 3.2), 0.28); this.saegen(c, f, 6, 13, t); const r = this.rausch(c, 0.05), rf = this.filter(c, 'bandpass', 2400, 0.8), rg = this.huelle(c, [[0.004, 0.16], [0.045, 0]]); r.connect(rf); rf.connect(rg); rg.connect(c.destination); t.connect(g); g.connect(c.destination); });
     this.bereit = 1;
@@ -64,13 +71,20 @@ class Musik {
     // Chor: ganze Takte, im grossen Teil eine Oktave dazu
     if (p === 0) drei.forEach((m, k) => { this.spiele('chor', 'chor', m + tr, t, z * 16, 0.3, k); if (T.gross && S > 1 && k) this.spiele('chor', 'chor', m + 12 + tr > 77 ? m + tr : m + 12 + tr, t, z * 16, 0.15, 2 - k); });
     // Thema: Hörner, im grossen Teil mit Posaunen darunter und Geigen darüber
-    for (const [a, l, m] of T.melodie[w]) if (a === p) { const v = T.weich ? 0.3 : T.atem ? 0.26 : 0.4; this.spiele('blech', 'blech', m + tr, t, z * l * 0.96, v, 1); if (T.gross || S > 2) this.spiele('blech', 'blech', m - 12 + tr, t, z * l * 0.96, v * 0.8, 0); if (!T.atem) this.spiele('geige', 'geige', m + 12 + tr, t, z * l, T.gross ? 0.24 : 0.16, 2); }
+    for (const [a, l, m] of T.melodie[w]) if (a === p) { const v = T.weich ? 0.3 : T.atem ? 0.26 : 0.4; this.spiele('blech', 'blech', m + tr, t, z * l * 0.96, v, 1); if (T.gross || S > 1) this.spiele('blech', 'blech', m - 12 + tr, t, z * l * 0.96, v * 0.8, 0); if (!T.atem) this.spiele('geige', 'geige', m + 12 + tr, t, z * l, T.gross ? 0.24 : 0.16, 2); }
     // Tiefe Blechschläge am Anfang jeder Phrase
     if (S > 1 && p === 0 && w % 4 === 0) for (const m of [gr, gr + 7, gr + 12]) this.spiele('blech', 'blech', m + tr, t, z * 7, 0.34, 0);
+    // Kriegshörner: im Menü aus der Ferne, im Gefecht zu Beginn jeder Phrase
+    if (p === 0 && (w === 0 || S > 1 && w === 4 || S > 2 && w % 2 === 0)) this.spiele('blech', 'horn', (gr > 38 ? gr - 12 : gr) + tr, t, 0, [0.16, 0.3, 0.42, 0.46][S], w % 4 ? 2 : 0);
+    // Schlachtrufe des Heeres
+    if (S > 1) { const ruf = S > 2 || T.gross ? [0, 6, 12] : ende0(w) ? [0, 6, 12, 14] : [0]; if (ruf.includes(p)) [0, 1, 2].forEach(k => this.spiele('chor', 'ruf', [38, 45, 50][k] + (gr % 12 === 9 ? -5 : gr % 12 === 0 ? -2 : 0) * (k < 2 ? 1 : 0) + tr, t + k * 0.011, 0, (p ? 0.42 : 0.6) * zuf, k)); }
     // Trommeln
-    const D = (n, v, pan = 1) => this.spiele('trommel', n, 0, t, 0, v * zuf, pan), ende = w === 7 || w === 3;
+    const D = (n, v, pan = 1) => this.spiele('trommel', n, 0, t, 0, v * zuf, pan), ende = w === 7 || w === 3, heer = (n, v) => { D(n, v, 1); this.spiele('trommel', n, 0, t + 0.012, 0, v * 0.6, 0); this.spiele('trommel', n, 0, t + 0.021, 0, v * 0.55, 2); };
+    if (S > 0 && p === 0 && w % 4 === 0) D('boom', S > 1 ? 1 : 0.6); if (S > 1 && p === 8 && ende) D('boom', 0.7);
+    if (S > 0 && !(T.atem && S < 2)) { const r = [0.5, 0, 0.16, 0.2, 0.42, 0, 0.2, 0.26, 0.5, 0.16, 0.2, 0.24, 0.46, 0.2, 0.3, 0.36][p] * (S > 1 ? 1 : 0.55); if (r) D('marsch', r, p % 2 ? 2 : 1); }
+    if (S > 1 && (p === 4 || p === 12)) D('amboss', S > 2 ? 0.5 : 0.36, 2);
     if (T.atem && S < 2) { if (p === 0) D('taiko', 0.6); }
-    else { if (p === 0) D('taiko', 0.95); if (p === 8) D('taiko', 0.6); if (S > 0) { if (p === 3 || p === 11) D('tom', 0.36, 0); if (p === 6 || p === 14) D('taiko', 0.5); if (p === 12) D('tom', 0.5, 2); } if (S > 1) { if (p % 4 === 2) D('holz', 0.3, 2); if (p === 10) D('tom', 0.46, 0); if (p === 13) D('tom', 0.34, 2); } if (S > 2 && p % 2) D('holz', 0.24, p % 4 === 1 ? 0 : 2); }
+    else { if (S > 1 && (p === 0 || p === 6 || p === 10)) heer('taiko', p ? 0.62 : 0.9); else { if (p === 0) D('taiko', 0.95); if (p === 8) D('taiko', 0.6); } if (S > 0) { if (p === 3 || p === 11) D('tom', 0.36, 0); if (p === 6 || p === 14) D('taiko', 0.5); if (p === 12) D('tom', 0.5, 2); } if (S > 1) { if (p % 4 === 2) D('holz', 0.3, 2); if (p === 10) D('tom', 0.46, 0); if (p === 13) D('tom', 0.34, 2); } if (S > 2 && p % 2) D('holz', 0.24, p % 4 === 1 ? 0 : 2); }
     if (S > 0 && w === 7 && p > 7) D(p % 2 ? 'tom' : 'taiko', 0.25 + (p - 8) * 0.07, p % 3); else if (S > 1 && ende && p > 11) D('tom', 0.4 + (p - 12) * 0.1, p % 3);
     if (p === 0 && w === 0) D('becken', T.gross ? 0.6 : 0.34, 2); if (p === 0 && w === 7) D('sog', S > 1 ? 0.6 : 0.3, 0);
   }

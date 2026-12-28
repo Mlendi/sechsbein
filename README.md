@@ -27,7 +27,7 @@ Direkt zum Mehrspieler: https://mlendi.github.io/world-war-bug/#mehrspieler
 
 Wer eröffnet, ist Gastgeber und schickt den Link weiter. Beim Gastgeber läuft das echte Spiel, Gäste schicken nur Befehle und bekommen fünfmal pro Sekunde den Stand. Die Browser verbinden sich direkt über WebRTC. Der öffentliche Vermittlungsdienst von PeerJS bringt sie nur zusammen, einen eigenen Server braucht es nicht.
 
-Grenzen: Die Geräte sehen gegenseitig ihre IP-Adresse. Manche Firmen-, Schul- oder Handynetze blockieren Direktverbindungen, dann hilft ein anderes WLAN oder ein Hotspot. Schliesst der Gastgeber die Seite, ist die Partie vorbei.
+Grenzen: Die Geräte sehen gegenseitig ihre IP-Adresse. Manche Firmen-, Schul- oder Handynetze blockieren Direktverbindungen, dann hilft ein anderes WLAN oder ein Hotspot. Schliesst der Gastgeber die Seite, ist die Partie vorbei. Wer während einer Partie dazukommt, übernimmt ein KI-Volk oder ist bei der nächsten dabei.
 
 Lokal testen: `npx peer --port 9000` starten und vor den Skripten `window.SECHSBEIN_PEER = { host: 'localhost', port: 9000, path: '/', secure: false }` setzen.
 
