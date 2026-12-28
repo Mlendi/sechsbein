@@ -1,7 +1,7 @@
 /* ===== Feedback ===== */
-// Ohne ZIEL gibt die Person ihren Text selbst weiter (Teilen, WhatsApp, Kopieren). Mit ZIEL geht er direkt an ein Google-Formular:
-// url endet auf /formResponse, felder enthält zu jedem Schlüssel die entry-Nummer der passenden Frage (alle Fragen als «Kurzantwort» oder «Absatz», keine Pflichtfelder)
-const FEEDBACK_ZIEL = window.WWB_FEEDBACK || { url: '', felder: { note: '', art: '', text: '', name: '', technik: '' } };
+// Mit url (https://<projekt>.supabase.co) und key (öffentlicher Schlüssel, sb_publishable_…) geht der Text an public.wwb_feedback aus server/feedback.sql und von dort per Mail weiter.
+// Hier nie eine Mailadresse oder einen geheimen Schlüssel eintragen. Ohne url gibt die Person ihren Text selbst weiter (Teilen, WhatsApp, Kopieren)
+const FEEDBACK_ZIEL = window.WWB_FEEDBACK || { url: 'https://rgtuyvivktptqvqmiudl.supabase.co', key: 'sb_publishable_UqxKO6ff3Pn5RqKjxzsN_g_kRo7gYu4' };
 {
   const $ = i => document.getElementById(i), KEY = 'wwb-feedback', MAX = 1000, WB = () => window.sechsbein, klick = () => WB()?.klick?.();
   const NOTEN = [spr('Sehr schlecht'), spr('Nicht so gut'), spr('Geht so'), spr('Gut'), spr('Super')];
@@ -34,19 +34,19 @@ const FEEDBACK_ZIEL = window.WWB_FEEDBACK || { url: '', felder: { note: '', art:
   const status = t => { $('fbstatus').textContent = t; if (t) $('fbstatus').scrollIntoView({ block: 'nearest' }); };
   function oeffne() {
     klick(); zurueck = document.activeElement; auf = true; weg = false; F.name ??= WB()?.S?.name || ''; $('fbtext').value = F.text; $('fbname').value = F.name; $('fbkopie').hidden = true; status('');
-    $('fbdirekt').hidden = !direkt(); $('fbselbst').hidden = $('fbwohin').hidden = direkt(); $('fbteilen').hidden = !navigator.share; male(); $('feedback').hidden = false; $('feedback').scrollTop = 0; $('fbzu').focus({ preventScroll: true });
+    $('fbdirekt').hidden = !direkt(); $('fbselbst').hidden = direkt(); $('fbwohin').textContent = direkt() ? spr('Dein Feedback geht direkt an die Person, die das Spiel macht.') : spr('Schick dein Feedback der Person, von der du das Spiel hast.'); $('fbteilen').hidden = !navigator.share; male(); $('feedback').hidden = false; $('feedback').scrollTop = 0; $('fbzu').focus({ preventScroll: true });
   }
   // Der Entwurf bleibt erhalten, bis er weitergegeben wurde
   const leeren = () => { F.note = F.art = null; F.text = ''; sichern(); };
   function schliesse() { if (weg) leeren(); auf = false; $('feedback').hidden = true; zurueck?.focus?.({ preventScroll: true }); }
   const fertig = t => { weg = true; status(t); };
 
-  // Direkter Weg. Google antwortet einer fremden Seite nicht lesbar: Kommt die Anfrage durch, gilt sie als verschickt
-  const poste = d => { const b = new URLSearchParams(); for (const k in FEEDBACK_ZIEL.felder) if (FEEDBACK_ZIEL.felder[k] && d[k]) b.append(FEEDBACK_ZIEL.felder[k], d[k]); return fetch(FEEDBACK_ZIEL.url, { method: 'POST', mode: 'no-cors', body: b }); };
-  let laeuft = false; async function nachholen() { if (!direkt() || laeuft || !F.warten.length) return; laeuft = true; try { while (F.warten.length) { await poste(F.warten[0]); F.warten.shift(); sichern(); } } catch (e) { } laeuft = false; }
+  // Direkter Weg. Nur die Antwort «ok» heisst, dass es gespeichert ist. Die id verhindert doppelte Einträge, falls die Antwort verloren geht
+  const poste = async d => { const r = await fetch(FEEDBACK_ZIEL.url + '/rest/v1/rpc/wwb_feedback', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FEEDBACK_ZIEL.key }, body: JSON.stringify({ p: d }) }), t = r.ok ? await r.json() : r.status; if (t !== 'ok' && t !== 'leer') throw Error(String(t).slice(0, 60)); };
+  let laeuft = false; async function nachholen() { if (!direkt() || laeuft) return; laeuft = true; try { while (F.warten.length) { const d = F.warten[0]; d.mal = (d.mal || 0) + 1; sichern(); if (d.mal <= 8) { const { mal, ...rest } = d; await poste(rest); } F.warten.shift(); sichern(); } } catch (e) { } laeuft = false; }
   $('fbdirekt').onclick = async () => {
-    klick(); if (!etwas()) return; if (Date.now() - letzt < 15000) { status(spr('Einen Moment noch, dein letztes Feedback ist gerade erst raus.')); return; } letzt = Date.now(); const d = inhalt(); $('fbdirekt').disabled = true; status(spr('Wird geschickt …'));
-    let ok = true; try { await poste(d); } catch (e) { ok = false; F.warten = [...F.warten, d].slice(-10); } leeren(); $('fbtext').value = ''; male(); status(ok ? spr('Danke! Dein Feedback ist unterwegs.') : spr('Danke! Du bist gerade ohne Internet. Dein Feedback geht raus, sobald du wieder verbunden bist.'));
+    klick(); if (!etwas()) return; if (Date.now() - letzt < 15000) { status(spr('Einen Moment noch, dein letztes Feedback ist gerade erst raus.')); return; } letzt = Date.now(); const d = { ...inhalt(), id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8) }; $('fbdirekt').disabled = true; status(spr('Wird geschickt …'));
+    let ok = true; try { await poste(d); } catch (e) { ok = false; F.warten = [...F.warten, d].slice(-10); } leeren(); $('fbtext').value = ''; male(); status(ok ? spr('Danke! Dein Feedback ist angekommen.') : spr('Danke! Das Senden klappt gerade nicht. Dein Feedback ist gespeichert und geht beim nächsten Öffnen von selbst raus.'));
   };
   // Weg über die Person selbst
   $('fbteilen').onclick = async () => { klick(); try { await navigator.share({ text: alsText(inhalt()) }); fertig(spr('Danke für dein Feedback!')); } catch (e) { if (e.name !== 'AbortError') status(spr('Teilen geht hier nicht. Kopiere den Text.')); } };

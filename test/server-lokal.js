@@ -1,7 +1,7 @@
 // Kleiner Ersatz für Supabase zum Testen: node test/server-lokal.js [Port], braucht psql und eine Datenbank mit server/einrichten.sql (PGHOST, PGPORT, PGUSER).
 // Liefert auch das Spiel aus. Ruft die Funktionen wie Supabase mit der Rolle «anon» auf.
 const http = require('http'), fs = require('fs'), path = require('path'), { execFile } = require('child_process'), wurzel = path.join(__dirname, '..'), port = +process.argv[2] || 8124;
-const ART = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const ART = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const TYP = { p_kopf: 'jsonb', p_liste: 'jsonb', p_paket: 'uuid', p_tage: 'int' }, zitat = s => "'" + String(s).replace(/'/g, "''") + "'";
 http.createServer((q, a) => {
   const u = new URL(q.url, 'http://x'), m = u.pathname.match(/^\/rest\/v1\/rpc\/([a-z_]+)$/); a.setHeader('Access-Control-Allow-Origin', '*'); a.setHeader('Access-Control-Allow-Headers', '*');
