@@ -19,7 +19,8 @@ Direkt zum Mehrspieler: https://mlendi.github.io/world-war-bug/#mehrspieler
 | `render.js` | Gesamte Grafik auf Canvas, per Code gezeichnet |
 | `netz.js` | Mehrspieler: Verbindung, Warteraum, Abgleich zwischen Gastgeber und Gästen |
 | `peerjs.min.js` | Fremde Bibliothek für die Direktverbindung (MIT, siehe `LIZENZEN.md`), wird erst im Mehrspieler geladen |
-| `ui.js` | Ton, Menüs, Steuerung, Speicherstand |
+| `musik.js` | Orchestermusik, im Browser erzeugt, passt sich dem Gefecht an (`stufe` 0 bis 3) |
+| `ui.js` | Geräusche, Menüs, Steuerung, Speicherstand |
 | `index.html` | Seite, Menüs, CSS |
 
 ## Mehrspieler

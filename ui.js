@@ -1,7 +1,8 @@
 /* ===== Ton: alles im Browser erzeugt ===== */
+const MUSIKLAUT = 0.34;
 class Ton {
   constructor() { this.an = true; this.musik = true; this.letzt = {}; }
-  start() { if (this.ac) { this.ac.resume?.(); return; } try { const A = window.AudioContext || window.webkitAudioContext; this.ac = new A(); const k = this.ac.createDynamicsCompressor(); k.connect(this.ac.destination); this.laut = this.ac.createGain(); this.laut.gain.value = 0.55; this.laut.connect(k); this.mus = this.ac.createGain(); this.mus.gain.value = this.musik ? 0.3 : 0; this.mus.connect(k); const n = this.ac.sampleRate; this.rausch = this.ac.createBuffer(1, n, n); const d = this.rausch.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.schritt = 0; this.naechst = this.ac.currentTime + 0.1; setInterval(() => this.takt(), 90); } catch (e) { this.ac = null; } }
+  start() { if (this.ac) { this.ac.resume?.(); return; } try { const A = window.AudioContext || window.webkitAudioContext; this.ac = new A(); const k = this.ac.createDynamicsCompressor(); k.connect(this.ac.destination); this.laut = this.ac.createGain(); this.laut.gain.value = 0.95; this.laut.connect(k); this.mus = this.ac.createGain(); this.mus.gain.value = this.musik ? MUSIKLAUT : 0; this.mus.connect(k); const n = this.ac.sampleRate; this.rausch = this.ac.createBuffer(1, n, n); const d = this.rausch.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.m = new Musik(this.ac, this.mus); this.m.lade().catch(() => { }); setInterval(() => this.takt(), 90); } catch (e) { this.ac = null; } }
   ton(f, l, v = 0.2, typ = 'sine', t = 0, zu = null, ziel) { if (!this.ac) return; const a = this.ac, o = a.createOscillator(), g = a.createGain(), s = Math.max(a.currentTime, t || a.currentTime); o.type = typ; o.frequency.setValueAtTime(f, s); if (zu) o.frequency.exponentialRampToValueAtTime(zu, s + l); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, s + l); o.connect(g); g.connect(ziel || this.laut); o.start(s); o.stop(s + l + 0.03); }
   zisch(l, v, f, t = 0, ziel) { if (!this.ac) return; const a = this.ac, b = a.createBufferSource(), g = a.createGain(), q = a.createBiquadFilter(), s = Math.max(a.currentTime, t); b.buffer = this.rausch; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = 1.1; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(0.0008, s + l); b.connect(q); q.connect(g); g.connect(ziel || this.laut); b.start(s, Math.random() * 0.5, l + 0.05); }
   spiel(k, pause = 0.05) {
@@ -20,9 +21,10 @@ class Ton {
     if (k === 'hornisse') { T(118, 1.1, 0.13, 'sawtooth', 0, 172); T(121, 1.1, 0.1, 'sawtooth', 0, 178); } if (k === 'donner') { this.zisch(1.3, 0.4, 130); }
     if (k === 'sieg') [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => { T(f, 0.5, 0.15, 'triangle', t + i * 0.13); T(f / 2, 0.5, 0.08, 'sine', t + i * 0.13); }); if (k === 'aus') [392, 349, 311, 262].forEach((f, i) => T(f, 0.6, 0.14, 'triangle', t + i * 0.22));
   }
-  // Eigene kleine Wiesenmusik: Kalimba-Muster über wandernden Grundtönen, jedes Mal etwas anders
-  takt() { if (!this.ac || !this.musik || document.hidden) { if (this.ac) this.naechst = this.ac.currentTime + 0.1; return; } const S = 0.205, sk = [0, 2, 4, 7, 9, 12, 14, 16], gr = [0, -3, 5, -5]; while (this.naechst < this.ac.currentTime + 0.3) { const i = this.schritt++, t = this.naechst, b = i % 16, teil = Math.floor(i / 32) % 4, g = 196 * 2 ** (gr[teil] / 12), h = n => 392 * 2 ** (n / 12); if (b % 8 === 0) this.ton(g / 2, 0.9, 0.34, 'sine', t, null, this.mus); if (b === 6 || b === 11) this.ton(g / 2 * 1.498, 0.4, 0.17, 'sine', t, null, this.mus); if ([0, 3, 6, 8, 11, 14].includes(b) && Math.random() < 0.82) { const n = sk[(b * 3 + teil * 2 + Math.floor(Math.random() * 3)) % 8]; this.ton(h(n), 0.55, 0.17, 'triangle', t, null, this.mus); this.ton(h(n) * 3, 0.12, 0.035, 'sine', t, null, this.mus); } if (b % 4 === 2) this.zisch(0.05, 0.07, 5200, t, this.mus); if (b % 8 === 4) this.zisch(0.09, 0.09, 900, t, this.mus); this.naechst += S * (b % 2 ? 0.94 : 1.06); } }
-  setMusik(a) { this.musik = a; if (this.mus) this.mus.gain.value = a ? 0.3 : 0; }
+  // Das Orchester steht in musik.js. Hier wird es nur am Laufen gehalten und an die Lage im Spiel angepasst
+  takt() { const m = this.m; if (!m) return; const t = this.ac.currentTime; if (!this.musik || document.hidden || this.ac.state !== 'running') { m.naechst = Math.max(m.naechst, t + 0.1); return; } if (m.naechst < t) m.naechst = t + 0.05; m.plane(t + 0.35); }
+  stimmung(s) { if (this.m && this.musik) this.m.setStufe(s); }
+  setMusik(a) { this.musik = a; if (this.mus) this.mus.gain.setTargetAtTime(a ? MUSIKLAUT : 0, this.ac.currentTime, 0.1); }
 }
 
 /* ===== Oberfläche ===== */
@@ -35,7 +37,7 @@ class Ton {
   const sichern = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
   S.frei = { ...std.frei, ...S.frei }; S.mehr = { ...std.mehr, ...S.mehr }; ton.an = S.ton; ton.musik = S.musik;
 
-  let g = null, modus = 'titel', idx = 0, pause = false, tempo = 1, anteil = 0.5, wahl = new Set(), zug = null, kasten = null, ueber = null, zeiger = null, tippI = 0, tippT = 0, geschickt = false, letzt = 0, rest = 0, endeT = 0, zielen = false, baumAuf = false, wetterW = null, wegI = null, netz = null, schrittI = 0, schrittT = 0, einladungsCode = null;
+  let g = null, modus = 'titel', idx = 0, pause = false, tempo = 1, anteil = 0.5, wahl = new Set(), zug = null, kasten = null, ueber = null, zeiger = null, tippI = 0, tippT = 0, geschickt = false, letzt = 0, rest = 0, endeT = 0, zielen = false, baumAuf = false, wetterW = null, wegI = null, netz = null, schrittI = 0, schrittT = 0, einladungsCode = null, hitze = 0, hitzeT = 0;
   const name = o => g.volk[o]?.name || FARBE[o].name, freund = o => g.freund(o, 1), mp = () => !!g?.mp;
   // Alle Befehle laufen hier durch: sofort auf dem eigenen Gerät, bei Gästen zusätzlich zum Gastgeber
   const tu = (was, ...a) => { const r = g.befehl(1, was, a); if (r && netz?.gast && mp()) netz.sende({ k: 'b', w: was, a }); return r; };
@@ -156,7 +158,7 @@ class Ton {
   }
 
   function ereignisse() {
-    const demo = modus === 'titel'; for (const e of g.ev) { netz?.sammle(e);
+    const demo = modus === 'titel'; for (const e of g.ev) { if (!demo) hitze += { treffer: 0.12, schuss: 0.04, erobert: 1.6, raserei: 4, gift: 2, hornisse: 4, spinnetot: 2, welle: 3 }[e.k] || 0; netz?.sammle(e);
       buehne.ereignis(e); if (demo) continue; const n = e.n != null ? g.n[e.n] : null;
       if (e.k === 'los' && e.o === 1) ton.spiel('los'); if (e.k === 'treffer') ton.spiel('treffer', 0.06); if (e.k === 'schuss') ton.spiel('schuss', 0.09); if (e.k === 'turm' && e.o === 1) ton.spiel('turm');
       if (e.k === 'erobert') { if (e.o === 1) ton.spiel('gewonnen'); else if (e.alt === 1) { ton.spiel('verloren'); wahl.delete(e.n); if (zug) zug.von = zug.von.filter(i => i !== e.n); } }
@@ -178,7 +180,7 @@ class Ton {
   }
   function schluss() {
     if (g.level.training && g.fertig.o === 1 && !S.geuebt) { S.geuebt = true; sichern(); }
-    const s = freund(g.fertig.o), online = mp(); ton.spiel(s ? 'sieg' : 'aus'); wahl.clear(); zug = null; let neuP = false; const ok = [s, s && g.t <= g.level.zeit, s && !!g.level.ziel3 && zielErfuellt(g, g.level.ziel3)], me = S.stufe === 'schwer' || S.stufe === 'albtraum', vorher = alleSterne();
+    const s = freund(g.fertig.o), online = mp(); if (!(ton.musik && ton.m?.fanfare(s))) ton.spiel(s ? 'sieg' : 'aus'); wahl.clear(); zug = null; let neuP = false; const ok = [s, s && g.t <= g.level.zeit, s && !!g.level.ziel3 && zielErfuellt(g, g.level.ziel3)], me = S.stufe === 'schwer' || S.stufe === 'albtraum', vorher = alleSterne();
     if (g.welle) { S.endlos = Math.max(S.endlos || 0, g.welle.nr); sichern(); }
     if (s && modus === 'level') { const m = ok.reduce((a, x, k) => a | (x ? 1 << k : 0), 0); neuP = !S.sterne[idx]; S.ziele = [...S.ziele]; S.ziele[idx] = (S.ziele[idx] || 0) | m; for (let i = 0; i < idx; i++) S.ziele[i] ??= 0; if (me) { S.meister = [...S.meister]; for (let i = 0; i < idx; i++) S.meister[i] ??= 0; S.meister[idx] = (S.meister[idx] || 0) | m; } S.sterne = [...S.sterne]; S.sterne[idx] = bits(S.ziele[idx]); for (let i = 0; i < idx; i++) S.sterne[i] ??= 0; sichern(); }
     $('etitel').textContent = g.level.training ? 'Training geschafft!' : s ? (modus === 'level' && idx === LEVEL.length - 1 ? 'Die Wiese gehört dir!' : 'Gewonnen!') : g.welle ? `Welle ${g.welle.nr}` : 'Diesmal nicht';
@@ -247,7 +249,7 @@ class Ton {
   function bild(t) {
     requestAnimationFrame(bild); const dt = Math.min(mp() ? 0.25 : 0.05, (t - letzt) / 1000 || 0); letzt = t; if (!g || (modus !== 'titel' && !$('ende').hidden && pause)) return;
     const laeuft = mp() || !pause && !baumAuf; if (laeuft) { rest += dt * tempo; let k = 0; while (rest > 1 / 60 && k++ < (mp() ? 20 : 8)) { g.schritt(1 / 60); rest -= 1 / 60; if (modus === 'titel') { g.demoT -= 1 / 60; if (g.demoT < 0 && g.volk[1].lebt) { denke(g, 1); g.demoT = 1.6; } } } if (k > (mp() ? 20 : 8)) rest = 0; }
-    ereignisse(); if (netz && mp()) netz.takt(dt); if (baumAuf && mp() && Math.floor(t / 400) !== Math.floor((t - dt * 1000) / 400)) baumBau();
+    ereignisse(); if (netz && mp()) netz.takt(dt); if ((hitzeT += dt) > 0.4) { hitzeT = 0; hitze = Math.min(14, hitze * 0.9); const spielt = modus !== 'titel' && !g.fertig; ton.stimmung(!spielt || pause ? 0 : g.volk.some(v => v?.krone > 0) ? 3 : hitze > (ton.m?.stufe >= 2 ? 2.5 : 5) ? 2 : 1); } if (baumAuf && mp() && Math.floor(t / 400) !== Math.floor((t - dt * 1000) / 400)) baumBau();
     if (g.level.training && !g.fertig && modus !== 'titel') { const s = TRAINING.schritte[schrittI]; if (s && s.fertig(g) && (schrittT += dt) > 0.7) { schrittT = 0; ton.spiel('mut'); if (schrittI < TRAINING.schritte.length - 1) schritt(schrittI + 1); else { $('tipp').hidden = true; g.ende(1, 'alle'); } } } if (zug) { zug.von = zug.von.filter(i => g.n[i].o === 1); if (!zug.von.length) zug = null; else if (laeuft && !zug.sp && zug.nach != null && !zug.fest && !(zug.von.length === 1 && zug.von[0] === zug.nach)) { zug.halt += dt / 0.75; if (zug.halt >= 1) { zug.fest = true; zug.halt = 0; sende(zug.von, zug.nach, true); } } } for (const i of wahl) if (g.n[i].o !== 1) wahl.delete(i);
     const f = g.level.training && modus !== 'titel' && !zug && TRAINING.schritte[schrittI]?.finger ? { von: TRAINING.schritte[schrittI].finger[0], nach: TRAINING.schritte[schrittI].finger[1] } : modus === 'level' && idx === 0 && !geschickt && g.t > 1 ? { von: 0, nach: 1 } : null; buehne.zeichne(laeuft ? dt : 0, { wahl, ueber, zug: zug && !zug.fest ? zug : null, kasten, finger: f, weg: wegI });
     if (modus !== 'titel') { if (Math.floor(t / 100) !== Math.floor((t - dt * 1000) / 100) || wahl.size) hud(); if (laeuft && !$('tipp').hidden && !g.level.training) { tippT += dt; if (tippT > (tippI === 0 && idx === 0 && modus === 'level' ? (geschickt ? 2 : 90) : 11)) { tippI++; tipp(); } } if (g.fertig && $('ende').hidden) { endeT += dt; if (endeT > 1.3) { endeT = -1e9; schluss(); } } } else if (g.fertig) { titelNeu(); }

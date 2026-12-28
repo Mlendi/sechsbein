@@ -1,6 +1,6 @@
 # Hinweise für Agents
 
-- Kein Build. Einzige Bibliothek ist PeerJS für den Mehrspieler. Die Skripte teilen sich den globalen Bereich, Reihenfolge: engine, levels, render, netz, ui.
+- Kein Build. Einzige Bibliothek ist PeerJS für den Mehrspieler. Die Skripte teilen sich den globalen Bereich, Reihenfolge: engine, levels, render, netz, musik, ui.
 - `engine.js` und `levels.js` dürfen nichts vom Browser verwenden (kein DOM, kein `window`), sonst laufen die Tests unter Node nicht.
 - Alles, was ein Mensch im Spiel tut, läuft über `tu(...)` in `ui.js` und `Spiel.befehl(...)` in `engine.js`. Neue Aktionen dort ergänzen und Eingaben prüfen, sonst gehen sie im Mehrspieler nicht.
 - Mehrspieler: Auf jedem Gerät ist das eigene Volk die Nummer 1. Neue Zustände in Nestern, Wegen oder Völkern müssen in `schnapp` und `uebernimm` (`netz.js`), sonst sehen Gäste sie nicht. Ändert sich das Format, `NETZ_VERSION` erhöhen. Danach `node test/netz.js`.
@@ -13,5 +13,6 @@
 - Nach jeder Änderung an Werten `node test/sim.js` laufen lassen. Ziel ab Level 5: Die schwere Test-KI gewinnt etwa die Hälfte bis vier Fünftel der Partien.
 - Nach Änderungen an Wegen oder Strassen `node test/strassen.js` laufen lassen, nach Änderungen an Arten `node test/balance.js` (Konter 55 bis 75 %, sonst nahe 50 %). Nach Änderungen an Skills oder Boosts `node test/staerke.js`: Kein einzelnes Element soll mehr als etwa 15 Punkte ausmachen, wenn es fehlt.
 - Speicherstand: localStorage-Schlüssel `sechsbein1`. Bestehende Felder nicht umbenennen, `sterne`, `ziele` und `meister` sind nach Levelnummer geordnet. `ziele` und `meister` sind Bitmasken der drei Sternziele.
+- Musik (`musik.js`): eigenes Thema, keine fremden Melodien. Lautstärken stehen in `MISCHUNG`. Nach Änderungen mit einem `OfflineAudioContext` rendern und prüfen, dass der Bass unter 80 Hz höchstens etwa 45 % der Energie hat, sonst fehlt auf Handys die Melodie.
 - Texte: Schweizer Schreibweise (ss statt ß), Du-Form, keine Gedankenstriche.
 - World War Bug (früher Sechsbein, darum heissen Speicherstand und Raumkennung noch so) ist ein eigenständiges Spiel. Keine Namen, Figuren, Grafiken oder Levels aus anderen Spielen übernehmen.
