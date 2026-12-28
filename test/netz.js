@@ -1,6 +1,6 @@
 // Prüft ohne Browser: Der Stand kommt beim Gast richtig und gedreht an, Befehle wirken nur auf eigene Nester.
 const fs = require('fs'), vm = require('vm'), assert = require('assert'), d = __dirname + '/../', ohne = f => fs.readFileSync(d + f, 'utf8').replace(/if \(typeof module.*/, '');
-const G = vm.runInNewContext(ohne('engine.js') + ohne('levels.js') + ohne('netz.js') + ';({Spiel,LEVEL,TRAINING,zufallskarte,schnapp,uebernimm,gastSpiel,dreher,denke})', { Math, console });
+const G = vm.runInNewContext(ohne('engine.js') + ohne('levels.js') + ohne('fortschritt.js') + ohne('netz.js') + ';({Spiel,LEVEL,TRAINING,zufallskarte,schnapp,uebernimm,gastSpiel,dreher,denke})', { Math, console });
 const ok = (n, f) => { f(); console.log('ok ', n); }, volk = [{ art: 'ameise', stil: 'mensch', name: 'A', team: 1 }, { art: 'kaefer', stil: 'mensch', name: 'B', team: 2 }, { art: 'wanze', stil: 'normal', name: 'KI', team: 3 }];
 const paar = () => { const level = G.zufallskarte(5, 2, 'mittel', true), h = new G.Spiel(level, { volk, seed: 5, stufe: 'schwer' }), start = JSON.parse(JSON.stringify({ du: 2, level, volk, seed: 5 })); return [h, G.gastSpiel(start)]; };
 ok('Gast sieht das eigene Volk als Nummer 1', () => { const [h, g] = paar(); assert.equal(g.volk[1].name, 'B'); assert.equal(g.volk[2].name, 'A'); assert.equal(g.n.find(n => n.o === 1).i, h.n.find(n => n.o === 2).i); });
