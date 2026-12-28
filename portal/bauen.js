@@ -13,7 +13,7 @@ let h = lies('index.html');
 h = ersetze(h, /<meta (?:name="claude:search"|property="og:[^"]*"|name="twitter:card"|name="apple-mobile-web-app-title"|name="mobile-web-app-capable"|name="theme-color")[^>]*>\n?/g, '', 'Meta-Angaben');
 h = ersetze(h, /<link rel="(?:manifest|apple-touch-icon)"[^>]*>/g, '', 'App-Verweise');
 h = ersetze(h, /<a [^>]*href="https:\/\/mlendi\.github\.io[^>]*>[^<]*<\/a>/g, '', 'Link zur eigenen Seite');
-h = ersetze(h, /\?v=\d+(?="><\/script>)/g, '', 'Versionsnummern');
+h = ersetze(h, /\?v=\d+(?=")/g, '', 'Versionsnummern');
 h = ersetze(h, '</head>', '<link rel="stylesheet" href="portal.css"><script src="portal.js"></script>\n</head>', 'Kopfende');
 const SKRIPTE = [...h.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => f !== 'portal.js'), STILE = [...h.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m => m[1]).filter(f => f !== 'portal.css');
 if (!SKRIPTE.includes('ui.js')) throw Error('Portalbau: ui.js fehlt in index.html');
