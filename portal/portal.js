@@ -9,6 +9,8 @@ if (location.hash) history.replaceState(null, '', location.pathname + location.s
 }
 addEventListener('DOMContentLoaded', () => {
   const $ = i => document.getElementById(i), DE = document.documentElement.lang !== 'en', t = (d, e) => DE ? d : e;
+  // Knöpfe, die aus dem Spiel hinausführen, zum Beispiel im Feedback-Fenster
+  document.querySelectorAll('button,a').forEach(b => { if (/whatsapp/i.test(b.textContent)) b.style.setProperty('display', 'none', 'important'); });
   // Ohne Freunde ist die Rangliste leer. Der Knopf führt darum direkt zur Karte des Tages, die Seite zeigt die eigenen Bestwerte
   const r = $('zurang'), k = $('rheute'); if (r && k) { if ($('zuheute')) r.textContent = t('Bestwerte', 'Best scores'); else { r.textContent = t('Karte des Tages', 'Map of the day'); r.onclick = () => k.click(); } }
   const h2 = document.querySelector('#rang h2'); if (h2) h2.textContent = t('Deine Bestwerte', 'Your best scores');

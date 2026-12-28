@@ -2,8 +2,6 @@
 #zumehr, #mehr, #appkasten, #rkopieren, #rwhats, #rleer, #mwhats, #pwhats, #peinladen { display: none !important }
 /* Herausforderungs-Links und Spielstand-Links zeigen auf die eigene Webseite */
 .kaestchen:has(> .zeile > #rkopieren), .kaestchen:has(> #plink) { display: none !important }
-/* Feedback-Fenster: nichts, was aus dem Spiel hinausführt */
-#feedback [data-weg="whatsapp"], #fbwhats { display: none !important }
 html, body { overscroll-behavior: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none }
 /* CrazyGames zeigt das Spiel am Computer oft nur 800 × 450 gross. Das Titelbild muss dort ohne Scrollen passen */
 @media (max-height: 560px) and (min-width: 600px) {
