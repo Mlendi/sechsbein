@@ -187,15 +187,15 @@ function malRand(w, h, land) {
 
 /* ---------- Bühne: zeichnet ein laufendes Spiel ---------- */
 class Buehne {
-  constructor(cv) { this.cv = cv; this.c = cv.getContext('2d'); this.teil = []; this.schuss = []; this.ringe = []; this.puls = []; this.t = 0; this.wackel = 0; this.demo = false; this.pollen = Array.from({ length: 46 }, (_, i) => { const R = rng(i + 3); return { x: R(), y: R(), v: 0.4 + R(), p: R() * 9, r: 1 + R() * 2 }; }); }
-  setze(g) { this.g = g; this.start = g.n.map(n => n.o); this.teil = []; this.schuss = []; this.ringe = []; this.puls = g.n.map(() => 0); this.zeigZ = g.n.map(n => n.z); this.passe(); }
+  constructor(cv) { this.cv = cv; this.c = cv.getContext('2d'); this.teil = []; this.schuss = []; this.ringe = []; this.puls = []; this.t = 0; this.wackel = 0; this.demo = false; this.saft = new Saft(this); this.pollen = Array.from({ length: 46 }, (_, i) => { const R = rng(i + 3); return { x: R(), y: R(), v: 0.4 + R(), p: R() * 9, r: 1 + R() * 2 }; }); }
+  setze(g) { this.g = g; this.start = g.n.map(n => n.o); this.teil = []; this.schuss = []; this.ringe = []; this.puls = g.n.map(() => 0); this.zeigZ = g.n.map(n => n.z); this.saft.neu(g); this.passe(); }
   // Hochformat: Karte an der Diagonalen spiegeln, damit sie das Handy füllt
   drehe(g, hoch) { if (!!g.hoch === hoch) return; g.hoch = hoch; const t = o => { const x = o.x; o.x = o.y; o.y = x; }; g.n.forEach(t); g.w.forEach(e => e.p.forEach(t)); if (g.horn) t(g.horn); }
   passe() {
     const g = this.g; if (!g) return; const r = this.cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), w = r.width || innerWidth, h = r.height || innerHeight;
     this.cv.width = w * dpr; this.cv.height = h * dpr; this.dpr = dpr; this.w = w; this.h = h; this.drehe(g, g.festHoch ?? h > w * 1.1);
-    const eng = h > w * 1.1, seit = !this.demo && !eng && !!g.festHoch && w > 900; document.body.classList.toggle('seitlich', seit); const ob = this.demo ? 0 : eng ? (g.mp ? 148 : 128) : seit && w > 1200 ? 72 : 104; this.ob = ob; const leiste = document.getElementById('unten')?.offsetHeight || 60, un = this.demo ? 0 : leiste + 26 + (!seit && (g.level.tipps?.length || g.level.training) ? (w < 600 ? 112 : 78) : 0), xs = g.n.map(n => n.x), ys = g.n.map(n => n.y), x0 = Math.min(...xs) - 108, x1 = Math.max(...xs) + 108, y0 = Math.min(...ys) - 96, y1 = Math.max(...ys) + 104;
-    const luft = eng ? 26 : 0; this.s = Math.min((w - luft) / (x1 - x0), (h - ob - un) / (y1 - y0), 1.7); this.ox = (w + luft * 0.7) / 2 - (x0 + x1) / 2 * this.s; this.oy = ob + (h - ob - un) / 2 - (y0 + y1) / 2 * this.s;
+    const eng = h > w * 1.1, quer = !this.demo && !eng && h <= 520, seit = !this.demo && !eng && !quer && !!g.festHoch && w > 900; document.body.classList.toggle('seitlich', seit); document.body.classList.toggle('quer', quer); const ob = this.demo ? 0 : quer ? 42 : eng ? (g.mp ? 148 : 128) : seit && w > 1200 ? 72 : 104; this.ob = ob; const leiste = document.getElementById('unten')?.offsetHeight || 60, un = this.demo ? 0 : quer ? (g.level.training || g.level.tipps?.length && !g.ohneTipps ? 50 : 6) : leiste + 26 + (!seit && (g.level.tipps?.length && !g.ohneTipps || g.level.training) ? (w < 600 ? 112 : 78) : 0), xs = g.n.map(n => n.x), ys = g.n.map(n => n.y), x0 = Math.min(...xs) - 108, x1 = Math.max(...xs) + 108, y0 = Math.min(...ys) - (quer ? 82 : 96), y1 = Math.max(...ys) + (quer ? 74 : 104);
+    const luft = eng ? 26 : quer ? 196 : 0, versatz = eng ? 18.2 : 0; this.s = Math.min((w - luft) / (x1 - x0), (h - ob - un) / (y1 - y0), 1.7); this.ox = (w + versatz) / 2 - (x0 + x1) / 2 * this.s; this.oy = ob + (h - ob - un) / 2 - (y0 + y1) / 2 * this.s;
     document.documentElement.style.setProperty('--un', leiste + 28 + 'px');
     const sicht = { x: -this.ox / this.s - 8, y: -this.oy / this.s - 8, w: w / this.s + 16, h: h / this.s + 16 }; this.sicht = sicht;
     this.boden = malBoden(g, sicht, Math.min(this.s * dpr, 2.2)); this.rand = malRand(w, h, g.level.land || 'wiese');
@@ -204,6 +204,7 @@ class Buehne {
   zuSchirm(x, y) { return { x: x * this.s + this.ox, y: y * this.s + this.oy }; }
   funke(x, y, n, f, v = 90, extra = {}) { if (ruhig) n = Math.ceil(n / 3); for (let i = 0; i < n && this.teil.length < 420; i++) { const w = Math.random() * TAU, q = v * (0.3 + Math.random() * 0.7); this.teil.push({ x, y, vx: Math.cos(w) * q, vy: Math.sin(w) * q, l: 0, m: 0.4 + Math.random() * 0.6, r: 2 + Math.random() * 3.4, f: Array.isArray(f) ? f[i % f.length] : f, ...extra }); } }
   ereignis(e) {
+    this.saft.ereignis(e);
     const n = e.n != null ? this.g.n[e.n] : null, f = FARBE[e.o || 0];
     if (e.k === 'treffer') { this.puls[e.n] = Math.min(1, this.puls[e.n] + 0.35); this.funke(n.x + (Math.random() - 0.5) * n.r, n.y + (Math.random() - 0.5) * n.r * 0.7, 2, [f.a, '#fff3d0'], 70); }
     if (e.k === 'tot') { if (e.warum === 'turm') this.funke(e.x, e.y, 5, ['#d9f08a', '#f6ffd0', f.a], 60); else { this.funke(e.x, e.y, 3, [f.a, f.d], 55); } if (this.teil.length < 380) this.teil.push({ x: e.x, y: e.y, vx: 0, vy: -8, l: 0, m: 1.1, tot: true, o: e.o, art: e.art, w: Math.random() * TAU }); }
@@ -218,9 +219,9 @@ class Buehne {
   turmOrt(n) { return n.bau === 'wacht' ? { x: n.x, y: n.y - n.r * 0.35 } : { x: n.x + n.r * 0.98, y: n.y - n.r * 0.38 }; }
 
   zeichne(dt, ui = {}) {
-    const g = this.g, c = this.c, L = LAND[g.level.land || 'wiese']; if (!g) return; this.t += dt; const t = this.t, S = this.s * this.dpr;
+    const g = this.g, c = this.c, L = LAND[g.level.land || 'wiese']; if (!g) return; this.t += dt; this.saft.schritt(dt); const t = this.t, K = this.saft.kamera(), S = K.s * this.dpr;
     let wx = 0, wy = 0; if (this.wackel > 0) { this.wackel -= dt; if (!ruhig) { wx = Math.sin(t * 70) * this.wackel * 9; wy = Math.cos(t * 83) * this.wackel * 9; } }
-    c.setTransform(S, 0, 0, S, (this.ox + wx) * this.dpr, (this.oy + wy) * this.dpr);
+    c.setTransform(S, 0, 0, S, (K.ox + wx) * this.dpr, (K.oy + wy) * this.dpr);
     c.drawImage(this.boden, this.sicht.x, this.sicht.y, this.sicht.w, this.sicht.h);
     // Überflutung und Regenwarnung
     if (g.level.regen) g.level.regen.wege.forEach(i => { const e = g.w[i]; const a = e.flut ? 1 : g.regen && !g.regen.an ? 0.35 + 0.2 * Math.sin(t * 7) : 0.13; c.lineCap = 'round'; c.beginPath(); e.p.forEach((p, k) => k > 2 && k < e.p.length - 3 && (k === 3 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y))); c.strokeStyle = `rgba(28,88,120,${0.5 * a})`; c.lineWidth = 50; c.stroke(); c.strokeStyle = `rgba(110,190,220,${0.75 * a})`; c.lineWidth = 42; c.stroke();
@@ -232,10 +233,11 @@ class Buehne {
     for (const n of g.n) if (n.turm && (ui.wahl?.has(n.i) || ui.ueber === n.i)) { c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2.2; c.setLineDash([9, 9]); c.lineDashOffset = -t * 14; ell(c, n.x, n.y, g.reich(n), g.reich(n)); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(255,255,255,.08)'; c.fill(); }
     for (const e of g.w) { if (e.spinne) this.spinne(g.punkt(e, e.spinne.s), e.spinne, t); if (e.sperre > 0) this.ast(g.punkt(e, e.len / 2), e.sperre, t); }
     if (ui.zug) this.zug(ui.zug, t);
+    this.saft.unten(c);
     // Käfer (nach Höhe sortiert ist unnötig, sie sind flach)
     c.fillStyle = 'rgba(16,20,8,.28)'; const pos = [];
-    for (const u of g.u) { const p = g.punkt(u.e, u.s), rand = Math.min(1, Math.min(u.s, u.e.len - u.s) / 60), x = p.x - Math.sin(p.w) * u.q * rand, y = p.y + Math.cos(p.w) * u.q * rand; pos.push([u, x, u.art === 'hopser' && !ruhig ? y - Math.abs(Math.sin(t * 7 + u.f)) * 15 : y, u.d > 0 ? p.w : p.w + Math.PI]); c.beginPath(); c.ellipse(x + 3, y + 4, 11, 5.5, p.w, 0, TAU); c.fill(); }
-    for (const [u, x, y, w] of pos) { const art = u.art, fr = Math.floor((t * g.tempo(u.o, art) / 9 + u.f) % 6), q = krabbler(art, u.o, fr), k = KGR[art] / KS; if (u.mut || g.volk[u.o].rasend > 0) { c.fillStyle = u.mut ? 'rgba(255,214,70,.42)' : 'rgba(255,90,40,.45)'; ell(c, x, y, 16, 13); c.fill(); } c.save(); c.translate(x, y); c.rotate(w + Math.sin(t * 9 + u.f) * 0.07); c.scale(k, k); c.drawImage(q, -q.width / 2, -q.height / 2); c.restore(); if (u.hp < 0.75) { c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(x - 8, y - 14, 16, 3); c.fillStyle = '#fff'; c.fillRect(x - 8, y - 14, 16 * Math.max(0.05, u.hp), 3); } }
+    for (const u of g.u) { const p = g.punkt(u.e, u.s), rand = Math.min(1, Math.min(u.s, u.e.len - u.s) / 60), x = p.x - Math.sin(p.w) * u.q * rand, y = p.y + Math.cos(p.w) * u.q * rand; pos.push([u, x, ruhig ? y : g.fertig ? (g.freund(u.o, g.fertig.o) ? y - Math.abs(Math.sin(t * 9 + u.f)) * 14 : y) : u.art === 'hopser' ? y - Math.abs(Math.sin(t * 7 + u.f)) * 15 : y, u.d > 0 ? p.w : p.w + Math.PI]); c.beginPath(); c.ellipse(x + 3, y + 4, 11, 5.5, p.w, 0, TAU); c.fill(); }
+    for (const [u, x, y, w] of pos) { const art = u.art, fr = Math.floor((t * g.tempo(u.o, art) / 9 + u.f) % 6), q = krabbler(art, u.o, fr), raus = ruhig ? 1 : Math.min(1, 0.45 + (u.d > 0 ? u.s : u.e.len - u.s) / 90), k = KGR[art] / KS * raus * (ruhig ? 1 : 1 + Math.sin(t * 16 + u.f * 3) * 0.05); if (u.mut || g.volk[u.o].rasend > 0) { c.fillStyle = u.mut ? 'rgba(255,214,70,.42)' : 'rgba(255,90,40,.45)'; ell(c, x, y, 16, 13); c.fill(); } c.save(); c.translate(x, y); c.rotate(w + Math.sin(t * 9 + u.f) * (g.fertig && !g.freund(u.o, g.fertig.o) ? 0.5 : 0.1)); c.scale(k, k); c.drawImage(q, -q.width / 2, -q.height / 2); c.restore(); if (u.hp < 0.75) { c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(x - 8, y - 14, 16, 3); c.fillStyle = '#fff'; c.fillRect(x - 8, y - 14, 16 * Math.max(0.05, u.hp), 3); } }
     [...g.n].sort((a, b) => a.y - b.y).forEach(n => this.nest(n, t, dt, ui));
     for (const q of g.spinnen) { const p = g.spinneOrt(q); this.spinne({ ...p, w: q.e && q.d < 0 ? p.w + Math.PI : p.w }, q, t, q.o); }
     // Sporen
@@ -243,6 +245,7 @@ class Buehne {
     // Teilchen
     this.teil = this.teil.filter(p => (p.l += dt) < p.m); for (const p of this.teil) { p.x += p.vx * dt; p.y += p.vy * dt; const a = 1 - p.l / p.m; c.globalAlpha = Math.min(1, a * 1.6); if (p.tot) { const art = p.art, q = krabbler(art, p.o, 0), k = KGR[art] / KS; c.globalAlpha = a * 0.75; c.save(); c.translate(p.x, p.y); c.rotate(p.w); c.scale(k, -k * (0.4 + a * 0.6)); c.drawImage(q, -q.width / 2, -q.height / 2); c.restore(); } else { p.vx *= 1 - 2.2 * dt; p.vy *= 1 - 2.2 * dt; c.fillStyle = p.f; if (p.blatt) { c.beginPath(); c.ellipse(p.x, p.y, p.r * 1.7, p.r * 0.8, p.l * 7 + p.r, 0, TAU); } else ell(c, p.x, p.y, p.r * a + 0.4, p.r * a + 0.4); c.fill(); } } c.globalAlpha = 1;
     this.ringe = this.ringe.filter(r => (r.l += dt * 1.6) < 1); for (const r of this.ringe) if (r.l > 0) { c.strokeStyle = r.f; c.globalAlpha = 1 - r.l; c.lineWidth = 9 * (1 - r.l) + 1; ell(c, r.x, r.y, r.r + r.l * 105, (r.r + r.l * 105) * 0.86); c.stroke(); } c.globalAlpha = 1;
+    this.saft.oben(c);
     if (g.horn && g.horn.modus !== 'tot') this.hornisse(g.horn, t);
     if (g.vogel) this.vogel(g.vogel, t);
     // Am Anfang einer Partie steht bei jedem Startnest, wem es gehört
@@ -272,7 +275,7 @@ class Buehne {
     if (ui.wahl?.has(n.i)) { c.strokeStyle = '#fffbe0'; c.lineWidth = 5; c.setLineDash([18, 10]); c.lineDashOffset = -t * 30; ell(c, n.x, n.y + 6, n.r * 1.42, n.r * 1.16); c.stroke(); c.setLineDash([]); }
     else if (ui.ueber === n.i) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 4; ell(c, n.x, n.y + 6, n.r * 1.4, n.r * 1.14); c.stroke(); }
     if (n.mut > 0) { c.save(); c.translate(n.x, n.y + 4); c.rotate(t * 0.8); c.fillStyle = `rgba(255,210,50,${Math.min(1, n.mut) * (0.75 + Math.sin(t * 6) * 0.2)})`; for (let i = 0; i < 12; i++) { c.rotate(TAU / 12); c.beginPath(); c.moveTo(n.r * 1.25, -5); c.lineTo(n.r * 1.62, 0); c.lineTo(n.r * 1.25, 5); c.fill(); } c.restore(); }
-    c.save(); c.translate(n.x, n.y); const at = n.o && !ruhig ? Math.sin(t * 2 + n.i) * 0.008 : 0; c.scale(1 + p * 0.07 + at, 1 - p * 0.06 - at); c.drawImage(b, -s / 2, -s / 2, s, s); c.restore();
+    const fe = this.saft.feder[n.i]?.p || 0, not = n.o === 1 && n.z < 5 && this.saft.blitz[n.i] > 0 && !ruhig ? Math.sin(t * 60) * 3 : 0, fuss = n.r * 0.55; c.save(); c.translate(n.x + not, n.y + fuss); const at = n.o && !ruhig ? Math.sin(t * 2 + n.i) * 0.012 : 0; c.scale(1 - fe * 0.6 + at, 1 + fe - at); c.drawImage(b, -s / 2, -s / 2 - fuss, s, s); if (this.saft.blitz[n.i] > 0.05) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(0.75, this.saft.blitz[n.i] * 0.6); c.drawImage(b, -s / 2, -s / 2 - fuss, s, s); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; } c.restore();
     // Krabbler auf dem Nest zeigen, wie voll es ist
     if (n.bau === 'tempel') { const q = n.lad / REGEL.tempelZeit, y = n.y - n.r * 1.05 + Math.sin(t * 2) * 4, s = 9 + q * 9; if (q >= 1) { c.fillStyle = `rgba(150,225,255,${0.35 + Math.sin(t * 5) * 0.15})`; ell(c, n.x, y, s * 2.1, s * 2.1); c.fill(); } c.fillStyle = q >= 1 ? '#d8f6ff' : '#5fb2cf'; c.beginPath(); c.moveTo(n.x, y - s * 1.5); c.quadraticCurveTo(n.x + s * 1.3, y + s * 0.2, n.x, y + s); c.quadraticCurveTo(n.x - s * 1.3, y + s * 0.2, n.x, y - s * 1.5); c.fill(); if (n.o) { c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 7; ell(c, n.x, y, 27, 27); c.stroke(); c.strokeStyle = '#d8f6ff'; c.lineWidth = 4.5; c.beginPath(); c.arc(n.x, y, 27, -Math.PI / 2, -Math.PI / 2 + TAU * q); c.stroke(); } }
     if (n.bau === 'labor' && n.o && !ruhig) for (let i = 0; i < 3; i++) { const q = (t * 0.45 + i / 3) % 1; c.fillStyle = `rgba(201,162,255,${1 - q})`; ell(c, n.x + Math.sin(i * 4 + t) * n.r * 0.5, n.y - n.r * 0.5 - q * 46, 6 - q * 3, 6 - q * 3); c.fill(); }

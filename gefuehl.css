@@ -1,0 +1,48 @@
+/* Bewegung der Oberfläche, Schlussbild, Einstieg für Neue und Querformat am Handy */
+button:active:not(:disabled){transform:translateY(3px) scale(.965)}
+@keyframes auf{0%{transform:scale(.72);opacity:0}60%{transform:scale(1.04);opacity:1}100%{transform:none}}
+@keyframes stern{0%{transform:scale(0) rotate(-150deg)}62%{transform:scale(1.4) rotate(12deg)}100%{transform:none}}
+@keyframes wippen{0%,100%{transform:none}50%{transform:translateY(-3px) scale(1.025)}}
+@keyframes ruettel{0%,100%{transform:none}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes hoch{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.fenster>div{animation:auf .3s cubic-bezier(.3,1.3,.5,1)}
+#titel nav>*{animation:hoch .4s backwards}#titel nav>*:nth-child(3){animation-delay:.06s}#titel nav>*:nth-child(4){animation-delay:.12s}
+#los{animation:wippen 1.9s ease-in-out .8s infinite!important}
+#baumknopf.neu{animation:wippen .9s ease-in-out infinite}
+#ansage b{transition:none}#ansage.da b{animation:auf .38s cubic-bezier(.3,1.4,.5,1)}
+#unten .leiste button svg{display:block;margin:0 auto 1px;width:20px;height:20px}#anteil button{line-height:1}#anteil svg circle{fill:#0b2115;stroke:#fff8dc;stroke-width:2}#anteil svg path{fill:#ffd23f}
+.konfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+
+/* Schlussbild: drei grosse Sterne, die nacheinander einschlagen */
+#ende>div{gap:13px;width:min(500px,100%)}
+#ende #esterne:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}#esterne li{flex-direction:column;gap:5px;font-size:14px;line-height:1.25}#esterne svg{width:66px;height:66px}#esterne li:nth-child(2) svg{width:80px;height:80px;margin-top:-14px}
+#ende.feiert:not(.schade) #esterne li.ok svg{animation:stern .5s cubic-bezier(.3,1.3,.5,1) calc(.4s + var(--i)*.35s) backwards}
+#ende.schade h2{animation:ruettel .45s .1s}
+#ende .haupt{animation:wippen 1.6s ease-in-out 1.9s infinite}#ende.schade .haupt{animation-delay:.5s}
+#ebonus{display:grid;gap:9px;font-weight:800}#ebonus:empty{display:none}
+.wahl3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wahl3 button{padding:10px 6px 8px;background:#6a3fc0;box-shadow:0 4px 0 #361a70;font-size:15px}.wahl3 button small{display:block;font:800 13px/1.2 Nunito,sans-serif;color:var(--pollen)}.wahl3 .da{background:var(--du);box-shadow:0 4px 0 #07605a;opacity:1}
+.weg{display:grid;gap:5px;font-size:14px}.weg u{height:12px;border-radius:6px;background:#0b2115;overflow:hidden;display:block}.weg s{display:block;height:100%;border-radius:6px;background:var(--pollen);transition:width .9s .5s}
+
+/* Die ersten zwei Level zeigen nur, was man dort braucht */
+[data-lern] #konter,[data-lern] #unten>.leiste:first-child,[data-lern] #sziele,[data-lern] #tempo,[data-lern] #aktion{display:none!important}
+[data-lern="1"] #alle{display:none}
+#quer{background:#0b2115d9;font-size:15px}
+
+/* Querformat am Handy: Karte über das ganze Bild, Knöpfe links und rechts unter den Daumen */
+@media (orientation:landscape) and (max-height:520px){
+  .blatt{padding:12px max(16px,3vw)}.innen{gap:12px}.kopf h2{font-size:26px}button{min-height:42px;padding:9px 14px 7px}
+  #titel>div:not(#ecke){width:min(400px,54vw);gap:9px;margin-left:8px}#titel h1{font-size:46px;line-height:.9}#titel p{display:none}#titel nav{gap:8px}#titel .haupt{font-size:20px;padding:12px 20px 9px}.zwei{gap:8px}#titel .zwei{grid-template-columns:repeat(3,1fr)}#titel .zwei button{font-size:14px;padding-inline:4px;grid-column:auto!important}#titel #ecke{top:10px;right:10px}#ecke button{font-size:13px;padding-inline:10px}
+  #quer{display:none}
+  #bereit .spalten>div>.haupt{position:sticky;bottom:0;z-index:1}#bereit .gross{aspect-ratio:2.4}.arten{grid-template-columns:repeat(4,1fr);gap:8px}.art{padding:8px}.art canvas{height:54px}.art b{font-size:14px;overflow-wrap:normal;hyphens:auto}.art em,.art i{font-size:12px}.art .werte{display:none}
+  body.quer #oben{left:104px;right:104px;top:6px;gap:7px}.quer #macht{height:30px}.quer #macht b{font-size:16px}.quer #uhr{font-size:16px;padding:7px 9px 4px}.quer #oben button{position:fixed;top:6px;min-height:40px;padding:7px 11px 5px;font-size:14px}.quer #pauseknopf{right:8px}.quer #tempo{left:8px}
+  .quer #konter{display:none}.quer #sziele{top:52px;left:8px;flex-direction:column;align-items:flex-start;gap:3px;font-size:13px;padding:5px 8px 3px;max-width:92px}.quer #sziele u{display:none}.quer.online #sziele{max-width:120px}
+  .quer #unten{left:8px;right:8px;bottom:8px;justify-content:space-between;align-items:flex-end;flex-wrap:nowrap}.quer #unten>.leiste:first-child{order:3;flex-direction:column;align-items:stretch;width:92px;padding:5px 5px 8px;gap:6px}.quer .zahl{display:none}.quer .leiste button{padding:6px 4px 4px;min-height:44px;font-size:13px}.quer .leiste em{margin-left:3px}.quer #baumknopf span{font-size:15px}
+  .quer #anteil{order:1;display:grid;grid-template-columns:1fr;width:62px;padding:5px 5px 8px;gap:6px}.quer #anteil button{min-width:0;min-height:42px;font-size:12px;padding:4px 2px 2px}.quer #unten>#alle{order:2;position:fixed;left:8px;bottom:215px;font-size:13px;min-height:40px;width:62px;padding:5px 2px 3px;line-height:1.1}
+  .quer #aktion{max-width:min(420px,calc(100vw - 192px));gap:4px;padding:5px 5px 7px;border-radius:14px}.quer #aktion button{min-height:36px;padding:5px 8px 3px;font-size:13px}.quer #aktion .arten3 button{width:58px;font-size:12px;padding:2px}.quer #aktion canvas{width:34px;height:24px}
+  .quer #tipp{bottom:8px;width:min(500px,58vw);padding:6px 7px 6px 14px;border-radius:14px;font-size:14px;line-height:1.25;gap:10px}.quer #tipp button{min-height:36px;padding:6px 10px 4px;font-size:14px}
+  .quer #meldung{top:48px;font-size:14px;padding:6px 12px;max-width:62vw}.quer #krone{top:44px;width:min(330px,46vw);font-size:14px;padding:5px 12px 7px}.quer #krone:not([hidden])~#meldung{top:98px}.quer #ansage{top:30%}.quer #ansage b{font-size:42px}.quer #ansage span{font-size:17px}
+  .fenster{padding:8px}.fenster>div{padding:14px 18px;gap:9px;border-radius:20px}.fenster h2{font-size:28px}
+  #ende>div{width:min(720px,100%);grid-template-columns:1fr 1fr;column-gap:22px;align-content:center}#ende>div>*{grid-column:2}#ende h2,#ende #etext,#ende #esterne,#ende #ewerte{grid-column:1}#ende h2{grid-row:1}#ende #etext{grid-row:2;font-size:14px;line-height:1.3}#ende #esterne{grid-row:3/5}#ende #ewerte{grid-row:5/7;padding:7px 4px 5px;align-self:end}#ende #ewerte b{font-size:19px}#ende #ewerte span{font-size:12px}#ende #epunkte{grid-row:1/3;padding:8px 10px 6px}#ende #epunkte b{font-size:32px}#ende #epunkte small{font-size:12px}#ende #epunkt{grid-row:3;padding:5px 10px;font-size:14px}#ende #ebonus{grid-row:4}#ende .haupt{grid-row:5;padding:11px 18px 8px}#ende .zwei{grid-row:6}#esterne svg{width:50px;height:50px}#esterne li:nth-child(2) svg{width:60px;height:60px;margin-top:-10px}#esterne li{font-size:12px}
+  #baum>div{padding:10px 14px}#baumfeld{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#baum p{display:none}
+}
+@media (prefers-reduced-motion:reduce){.fenster>div,#los,#ende .haupt{animation:none!important}}

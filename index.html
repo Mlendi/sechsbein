@@ -40,7 +40,7 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
   <p>Schick deine Käfer los, hol dir die Nester und bring die ganze Wiese zum Krabbeln.</p>
   <nav><p id="neuhier" hidden>Neu hier? Das Training erklärt dir in 2 Minuten alles Wichtige.</p><button class="haupt" id="los">Spiel starten</button>
   <button id="zumehr" class="mehrk">Mit Freunden spielen</button>
-  <div class="zwei"><button id="zulevels">Level</button><button id="zufrei">Freies Spiel</button><button id="zutraining">Training</button><button id="zurang">Rangliste</button><button id="zuhilfe" style="grid-column:1/-1">So geht’s</button></div></nav>
+  <div class="zwei"><button id="zulevels">Level</button><button id="zufrei">Freies Spiel</button><button id="zutraining">Training</button><button id="zurang">Rangliste</button><button id="zuhilfe" style="grid-column:1/-1">So geht’s</button></div><button id="quer" hidden>Quer spielen</button></nav>
 </div></section>
 
 <style>
@@ -121,7 +121,7 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
   <div id="tipp" hidden><span id="tipptext" style="flex:1"></span><button id="tippok">Alles klar</button></div>
   <div id="meldung" role="status"></div>
   <div id="aktion" hidden><div class="arten3" role="group" aria-label="Käferart in diesem Nest"><button data-art="ameise" aria-label="Waldameisen, stark gegen Nashornkäfer" title="Waldameisen: stark gegen Nashornkäfer"><canvas data-bild="ameise"></canvas>Ameise<small></small></button><button data-art="wanze" aria-label="Feuerwanzen, stark gegen Waldameisen" title="Feuerwanzen: stark gegen Waldameisen"><canvas data-bild="wanze"></canvas>Wanze<small></small></button><button data-art="kaefer" aria-label="Nashornkäfer, stark gegen Feuerwanzen" title="Nashornkäfer: stark gegen Feuerwanzen"><canvas data-bild="kaefer"></canvas>Nashorn<small></small></button><button data-art="hopser" aria-label="Grashüpfer, springen über Hindernisse" title="Grashüpfer: springen über Äste, Wasser und Spinnen"><canvas data-bild="hopser"></canvas>Hüpfer<small></small></button></div><div id="wetter" hidden><span id="wtext"></span><button data-w="regen">Regen</button><button data-w="nebel">Nebel</button><button data-w="ast">Ast</button></div><button id="bauturm"></button><button id="opfern" title="15 Käfer opfern, 15 Essenz bekommen">Opfern <b>15</b></button><button id="eilbrut" title="7 neue Käfer für 25 Essenz">+7 Käfer <em>25</em></button><button id="kappen">Strasse weg</button></div>
-  <div id="unten"><div class="leiste"><span class="zahl"><b id="besiegt">0</b>besiegt</span><button id="baumknopf">Skilltree <span id="essenz">0</span></button><button id="raserei">Raserei<em>25</em></button><button id="gift">Gift<em>30</em></button></div><div class="leiste" id="anteil" role="group" aria-label="Wie viele Käfer mitgehen"><button data-f=".25" aria-pressed="false">25 %</button><button data-f=".5" aria-pressed="true">50 %</button><button data-f=".75" aria-pressed="false">75 %</button><button data-f="1" aria-pressed="false">Alle</button></div><button id="alle">Alle Nester</button></div>
+  <div id="unten"><div class="leiste"><span class="zahl"><b id="besiegt">0</b>besiegt</span><button id="baumknopf">Skilltree <span id="essenz">0</span></button><button id="raserei">Raserei<em>25</em></button><button id="gift">Gift<em>30</em></button></div><div class="leiste" id="anteil" role="group" aria-label="Wie viele Käfer mitgehen"><button data-f=".25" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 12V4a8 8 0 0 1 8 8z"/></svg>25 %</button><button data-f=".5" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 4a8 8 0 0 1 0 16z"/></svg>50 %</button><button data-f=".75" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 12V4a8 8 0 1 1-8 8z"/></svg>75 %</button><button data-f="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 4a8 8 0 1 0 .01 0z"/></svg>Alle</button></div><button id="alle">Alle Nester</button></div>
 </div>
 
 <style>
@@ -130,14 +130,17 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
 </style>
 <div class="fenster" id="baum" role="dialog" aria-label="Skilltree" hidden><div><div class="kopf"><h2>Skilltree</h2><b><span id="bessenz">0</span> Essenz</b><button id="baumzu">Weiterspielen</button></div><p>Essenz bekommst du für besiegte Käfer, eroberte Nester und Opfer. In der mittleren Stufe gilt entweder oder. Gilt nur für diese Partie.</p><div id="baumfeld"></div></div></div>
 <div class="fenster" id="pause" role="dialog" aria-label="Pause" hidden><div><h2 id="ptitel">Pause</h2><p id="phinweis" hidden>Im Mehrspieler läuft das Spiel weiter.</p><button class="haupt" id="pweiter">Weiterspielen</button><div id="peinladen" hidden><p style="margin-bottom:10px">Noch jemanden einladen:</p><div class="zwei"><button id="pkopieren">Link kopieren</button><button id="pwhats">WhatsApp</button></div></div><div class="zwei"><button id="pneu">Neu starten</button><button id="pmenu">Zum Menü</button><button data-ton>Geräusche an</button><button data-musik>Musik an</button></div></div></div>
-<div class="fenster" id="ende" role="dialog" aria-label="Ergebnis" hidden><div><h2 id="etitel"></h2><p id="etext"></p><div id="epunkte" hidden></div><ul class="zl" id="esterne"></ul><div id="ewerte"></div><p id="epunkt">Du hast einen Evolutionspunkt verdient.</p><button class="haupt" id="eweiter">Nächstes Level</button><div class="zwei"><button id="enochmal">Nochmals</button><button id="emenu">Zur Auswahl</button></div></div></div>
+<div class="fenster" id="ende" role="dialog" aria-label="Ergebnis" hidden><div><h2 id="etitel"></h2><p id="etext"></p><div id="epunkte" hidden></div><ul class="zl" id="esterne"></ul><div id="ewerte"></div><p id="epunkt">Du hast einen Evolutionspunkt verdient.</p><div id="ebonus"></div><button class="haupt" id="eweiter">Nächstes Level</button><div class="zwei"><button id="enochmal">Nochmals</button><button id="emenu">Zur Auswahl</button></div></div></div>
 
+<link rel="stylesheet" href="gefuehl.css?v=17">
 <script src="engine.js?v=17"></script>
 <script src="levels.js?v=17"></script>
 <script src="sprache.js?v=17"></script>
 <script src="render.js?v=17"></script>
+<script src="effekte.js?v=17"></script>
 <script src="netz.js?v=17"></script>
 <script src="musik.js?v=17"></script>
+<script src="ton.js?v=17"></script>
 <script src="ui.js?v=17"></script>
 </body>
 </html>

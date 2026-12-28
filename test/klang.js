@@ -1,0 +1,10 @@
+// node test/klang.js   rechnet in Chrome jedes Geräusch aus und prüft: nicht stumm, nicht übersteuert, sauberes Ende, keine Gleichspannung.
+// Braucht Playwright (npm i playwright). CHROME=/pfad/zu/chrome setzt den Browser.
+const fs = require('fs'), d = __dirname + '/../', { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] }), p = await b.newPage(); await p.goto('about:blank');
+  await p.addScriptTag({ content: 'const hz = m => 440 * 2 ** ((m - 69) / 12), REGEL = { siegZeit: 20 };' + fs.readFileSync(d + 'ton.js', 'utf8') + ';window.KLANG=KLANG;window.baueKlang=baueKlang;' });
+  const R = await p.evaluate(async () => { const R = []; for (const k in KLANG) { const t = performance.now(), L = await baueKlang(k, 44100), ms = performance.now() - t; for (const [i, q] of L.entries()) { const x = q.getChannelData(0); let sp = 0, dc = 0, e = 0, lo = 0, z = 0; for (let j = 0; j < x.length; j++) { sp = Math.max(sp, Math.abs(x[j])); dc += x[j]; e += x[j] ** 2; z += (x[j] - z) * 0.0113; lo += z * z; } let en = 0; for (let j = x.length - 200; j < x.length; j++) en = Math.max(en, Math.abs(x[j])); let laut = 0; const w = 2205; for (let a = 0; a + w <= x.length; a += w) { let s = 0; for (let j = a; j < a + w; j++) s += x[j] ** 2; laut = Math.max(laut, Math.sqrt(s / w)); } R.push({ k, i, sp, dc: dc / x.length, laut, tief: lo / e, en, ms: i ? 0 : ms }); } } return R; });
+  await b.close(); let schlecht = 0; for (const r of R) { const f = [r.sp < 0.05 && 'zu leise', r.sp > 1.15 && 'übersteuert', Math.abs(r.dc) > 0.01 && 'Gleichspannung', r.k !== 'regen' && r.en > 0.03 && 'knackt am Ende'].filter(Boolean); if (f.length) schlecht++; if (!r.i || f.length) console.log(r.k.padEnd(10), 'Spitze', r.sp.toFixed(2), ' laut', (20 * Math.log10(r.laut)).toFixed(1).padStart(6), 'dB  unter 80 Hz', Math.round(r.tief * 100) + ' %', f.join(', ')); }
+  console.log('Rechenzeit total', Math.round(R.reduce((a, r) => a + r.ms, 0)), 'ms'); console.log(schlecht ? `FEHLER bei ${schlecht}` : `ok  ${R.length} Klänge`); process.exit(schlecht ? 1 : 0);
+})();
