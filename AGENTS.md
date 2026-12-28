@@ -1,7 +1,9 @@
 # Hinweise für Agents
 
-- Kein Build. Einzige Bibliothek ist PeerJS für den Mehrspieler. Die Skripte teilen sich den globalen Bereich, Reihenfolge: engine, levels, render, netz, musik, ui.
-- Vor jedem Push auf `main` die Zahl hinter `?v=` bei allen Skripten in `index.html` erhöhen. Sonst mischen Browser bis zu 10 Minuten lang alte und neue Dateien, und das Spiel startet nicht.
+- Kein Build. Einzige Bibliothek ist PeerJS für den Mehrspieler. Die Skripte teilen sich den globalen Bereich, Reihenfolge: engine, levels, sprache, render, netz, musik, ui.
+- Vor jedem Push auf `main` `node test/version.js neu` ausführen. Das erhöht die Zahl hinter `?v=` in `index.html` und in `sw.js`. Sonst mischen Browser alte und neue Dateien, und das Spiel startet nicht.
+- Neue Texte: im Code auf Deutsch in `spr('…')` oder spr`…${wert}…` setzen und in `EN` (`sprache.js`) übersetzen, danach `node test/sprache.js`. Neue Dateien, die offline nötig sind, in `ALLES` in `sw.js` eintragen.
+- Rangliste ohne Server: `karteIch` und `karteNehmen` in `ui.js`. Punkte kommen von fremden Geräten, also immer prüfen und mit `esc` ausgeben.
 - `engine.js` und `levels.js` dürfen nichts vom Browser verwenden (kein DOM, kein `window`), sonst laufen die Tests unter Node nicht.
 - Alles, was ein Mensch im Spiel tut, läuft über `tu(...)` in `ui.js` und `Spiel.befehl(...)` in `engine.js`. Neue Aktionen dort ergänzen und Eingaben prüfen, sonst gehen sie im Mehrspieler nicht.
 - Mehrspieler: Auf jedem Gerät ist das eigene Volk die Nummer 1. Neue Zustände in Nestern, Wegen oder Völkern müssen in `schnapp` und `uebernimm` (`netz.js`), sonst sehen Gäste sie nicht. Ändert sich das Format, `NETZ_VERSION` erhöhen. Danach `node test/netz.js`.

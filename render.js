@@ -1,14 +1,14 @@
 /* ===== Grafik: alles per Code gezeichnet, Licht kommt von links oben ===== */
 const FARBE = [
-  { a: '#b9a98a', d: '#6f6048', h: '#efe6cf', name: 'Frei' },
-  { a: '#17b3a4', d: '#07605a', h: '#9bf5e6', name: 'Du' },
-  { a: '#e54b34', d: '#86200f', h: '#ffb4a2', name: 'Rot' },
-  { a: '#9b5fe6', d: '#4f2b92', h: '#dfc7ff', name: 'Violett' },
-  { a: '#f2a516', d: '#8f5703', h: '#ffe5a1', name: 'Gelb' },
-  { a: '#3f82ea', d: '#173f8c', h: '#bcd8ff', name: 'Blau' },
-  { a: '#ee5fae', d: '#8e1f60', h: '#ffcbe6', name: 'Pink' }
+  { a: '#b9a98a', d: '#6f6048', h: '#efe6cf', name: spr('Frei') },
+  { a: '#17b3a4', d: '#07605a', h: '#9bf5e6', name: spr('Du') },
+  { a: '#e54b34', d: '#86200f', h: '#ffb4a2', name: spr('Rot') },
+  { a: '#9b5fe6', d: '#4f2b92', h: '#dfc7ff', name: spr('Violett') },
+  { a: '#f2a516', d: '#8f5703', h: '#ffe5a1', name: spr('Gelb') },
+  { a: '#3f82ea', d: '#173f8c', h: '#bcd8ff', name: spr('Blau') },
+  { a: '#ee5fae', d: '#8e1f60', h: '#ffcbe6', name: spr('Pink') }
 ];
-['', 'Türkis', 'Rot', 'Violett', 'Gelb', 'Blau', 'Pink'].forEach((n, i) => { FARBE[i].farbe = n; });
+['', spr('Türkis'), spr('Rot'), spr('Violett'), spr('Gelb'), spr('Blau'), spr('Pink')].forEach((n, i) => { FARBE[i].farbe = n; });
 // Mehrspieler: Das eigene Volk ist auf jedem Gerät die Nummer 1, bekommt aber die Farbe, die es bei allen hat
 const FARBE0 = [...FARBE]; let farbeIch = 1;
 function farbenFuer(ich) { if (ich === farbeIch) return; farbeIch = ich; FARBE0.forEach((f, i) => { FARBE[i] = f; }); FARBE[1] = FARBE0[ich]; FARBE[ich] = FARBE0[1]; kCache.clear(); nCache.clear(); }
@@ -246,7 +246,7 @@ class Buehne {
     if (g.horn && g.horn.modus !== 'tot') this.hornisse(g.horn, t);
     if (g.vogel) this.vogel(g.vogel, t);
     // Am Anfang einer Partie steht bei jedem Startnest, wem es gehört
-    if (g.mp && !this.demo && g.t < 9) { c.globalAlpha = Math.min(1, 9 - g.t); for (const n of g.n) if (n.o && this.start[n.i] === n.o && g.volk[n.o]) { const ich = n.o === 1, s = Math.max(ich ? 34 : 27, (ich ? 21 : 16) / this.s), txt = ich ? 'Das bist du' : g.volk[n.o].name, oben = (n.y - n.r - s * 2.5) * this.s + this.oy > this.ob - 4, v = oben ? 1 : -1, y = (oben ? n.y - n.r - s * 1.5 : n.y + n.r * 0.86 + Math.max(24, 15 / this.s) * 0.75 + s * 1.5) + (ruhig ? 0 : Math.sin(t * 4) * 5); c.font = `800 ${s}px Grandstander,"Trebuchet MS",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; const b = c.measureText(txt).width + s * 1.1, x = Math.max(this.sicht.x + b / 2 + 16, Math.min(this.sicht.x + this.sicht.w - b / 2 - 16, n.x)); c.fillStyle = FARBE[n.o].d; c.strokeStyle = ich ? '#fff' : FARBE[n.o].a; c.lineWidth = s * 0.13; c.beginPath(); c.roundRect(x - b / 2, y - s * 0.8, b, s * 1.6, s * 0.6); c.fill(); c.stroke(); c.beginPath(); c.moveTo(n.x - s * 0.4, y + s * 0.8 * v); c.lineTo(n.x + s * 0.4, y + s * 0.8 * v); c.lineTo(n.x, y + s * 1.25 * v); c.fill(); c.fillStyle = '#fff'; c.fillText(txt, x, y + s * 0.08); } c.globalAlpha = 1; }
+    if (g.mp && !this.demo && g.t < 9) { c.globalAlpha = Math.min(1, 9 - g.t); for (const n of g.n) if (n.o && this.start[n.i] === n.o && g.volk[n.o]) { const ich = n.o === 1, s = Math.max(ich ? 34 : 27, (ich ? 21 : 16) / this.s), txt = ich ? spr('Das bist du') : g.volk[n.o].name, oben = (n.y - n.r - s * 2.5) * this.s + this.oy > this.ob - 4, v = oben ? 1 : -1, y = (oben ? n.y - n.r - s * 1.5 : n.y + n.r * 0.86 + Math.max(24, 15 / this.s) * 0.75 + s * 1.5) + (ruhig ? 0 : Math.sin(t * 4) * 5); c.font = `800 ${s}px Grandstander,"Trebuchet MS",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; const b = c.measureText(txt).width + s * 1.1, x = Math.max(this.sicht.x + b / 2 + 16, Math.min(this.sicht.x + this.sicht.w - b / 2 - 16, n.x)); c.fillStyle = FARBE[n.o].d; c.strokeStyle = ich ? '#fff' : FARBE[n.o].a; c.lineWidth = s * 0.13; c.beginPath(); c.roundRect(x - b / 2, y - s * 0.8, b, s * 1.6, s * 0.6); c.fill(); c.stroke(); c.beginPath(); c.moveTo(n.x - s * 0.4, y + s * 0.8 * v); c.lineTo(n.x + s * 0.4, y + s * 0.8 * v); c.lineTo(n.x, y + s * 1.25 * v); c.fill(); c.fillStyle = '#fff'; c.fillText(txt, x, y + s * 0.08); } c.globalAlpha = 1; }
     if (ui.kasten) { const k = ui.kasten; c.fillStyle = 'rgba(155,245,230,.2)'; c.strokeStyle = '#eafffb'; c.lineWidth = 2 / this.s; c.fillRect(k.x, k.y, k.w, k.h); c.strokeRect(k.x, k.y, k.w, k.h); }
     if (ui.finger) this.finger(ui.finger, t);
     // Wetter und Stimmung
@@ -290,7 +290,7 @@ class Buehne {
   }
   vorteil(n, zug) {
     const g = this.g, c = this.c; let vor = 0, nach = 0; for (const i of zug.von) { const a = g.n[i].art; if (n.o && ARTEN[a].gut === n.art) vor++; if (n.o && ARTEN[n.art].gut === a) nach++; }
-    const txt = vor > nach ? 'Vorteil +12 %' : nach > vor ? 'Nachteil' : null; if (!txt) return; const s = Math.max(22, 15 / this.s), y = n.y - n.r - s * 1.7; c.font = `800 ${s}px Grandstander,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; const b = c.measureText(txt).width + s * 1.2; c.fillStyle = vor > nach ? '#1c8f4b' : '#b5301c'; c.beginPath(); c.roundRect(n.x - b / 2, y - s * 0.8, b, s * 1.6, s * 0.8); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.stroke(); c.fillStyle = '#fff'; c.fillText(txt, n.x, y + s * 0.08);
+    const txt = vor > nach ? spr('Vorteil +12 %') : nach > vor ? spr('Nachteil') : null; if (!txt) return; const s = Math.max(22, 15 / this.s), y = n.y - n.r - s * 1.7; c.font = `800 ${s}px Grandstander,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; const b = c.measureText(txt).width + s * 1.2; c.fillStyle = vor > nach ? '#1c8f4b' : '#b5301c'; c.beginPath(); c.roundRect(n.x - b / 2, y - s * 0.8, b, s * 1.6, s * 0.8); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.stroke(); c.fillStyle = '#fff'; c.fillText(txt, n.x, y + s * 0.08);
   }
   fahne(n, f, t) { const c = this.c, x = n.x - n.r * 0.2, y = n.y - n.r * 0.72, w = ruhig ? 0 : Math.sin(t * 3 + n.i) * 3; c.strokeStyle = '#4a3420'; c.lineWidth = 3.2; c.lineCap = 'round'; linie(c, x, y + 10, x, y - 28); c.fillStyle = f.a; c.strokeStyle = f.d; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y - 29); if (n.o === 1) { c.quadraticCurveTo(x + 16, y - 40 + w, x + 30, y - 21 + w); c.quadraticCurveTo(x + 14, y - 6 + w, x, y - 11); } else if (n.o === 2) { c.lineTo(x + 30, y - 20 + w); c.lineTo(x, y - 10); } else if (n.o === 3) { c.lineTo(x + 29, y - 29 + w); c.lineTo(x + 20, y - 20 + w); c.lineTo(x + 29, y - 11 + w); c.lineTo(x, y - 10); } else if (n.o === 5) { c.lineTo(x + 28, y - 29 + w); c.lineTo(x + 22, y - 25 + w); c.lineTo(x + 28, y - 20 + w); c.lineTo(x + 22, y - 15 + w); c.lineTo(x + 28, y - 11 + w); c.lineTo(x, y - 10); } else if (n.o === 6) { c.lineTo(x + 14, y - 33 + w); c.arc(x + 17, y - 20 + w, 12, -1.6, 1.6); c.lineTo(x, y - 10); } else { c.lineTo(x + 26, y - 29 + w); c.lineTo(x + 26, y - 11 + w); c.lineTo(x, y - 10); } c.closePath(); c.fill(); c.stroke(); }
   zucker(x, y, f, t) { const c = this.c; c.save(); c.translate(x, y); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 6; ell(c, 0, 0, 25, 25); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 25, -Math.PI / 2, -Math.PI / 2 + TAU * f); c.stroke(); c.fillStyle = '#fdfdff'; c.beginPath(); c.moveTo(0, -17); c.lineTo(16, -9); c.lineTo(0, 0); c.lineTo(-16, -9); c.fill(); c.fillStyle = '#d5e3f0'; c.beginPath(); c.moveTo(-16, -9); c.lineTo(0, 0); c.lineTo(0, 18); c.lineTo(-16, 8); c.fill(); c.fillStyle = '#b2c7dc'; c.beginPath(); c.moveTo(16, -9); c.lineTo(0, 0); c.lineTo(0, 18); c.lineTo(16, 8); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { const q = (t * 0.9 + i / 3) % 1, a = Math.sin(q * Math.PI) * 6, px = [-19, 15, 2][i], py = [-15, -17, 11][i]; linie(c, px - a, py, px + a, py); linie(c, px, py - a, px, py + a); } c.restore(); }

@@ -20,6 +20,8 @@ Direkt zum Mehrspieler: https://mlendi.github.io/world-war-bug/#mehrspieler
 | `netz.js` | Mehrspieler: Verbindung, Warteraum, Abgleich zwischen Gastgeber und Gästen |
 | `peerjs.min.js` | Fremde Bibliothek für die Direktverbindung (MIT, siehe `LIZENZEN.md`), wird erst im Mehrspieler geladen |
 | `musik.js` | Orchestermusik, im Browser erzeugt, passt sich dem Gefecht an (`stufe` 0 bis 3) |
+| `sprache.js` | Englische Fassung (`EN`) und Übersetzungsfunktion `spr` |
+| `sw.js`, `manifest.webmanifest`, `app/` | Installierbare App, Spielen ohne Internet, Icons, Schriften |
 | `ui.js` | Geräusche, Menüs, Steuerung, Speicherstand |
 | `index.html` | Seite, Menüs, CSS |
 
@@ -41,5 +43,7 @@ node test/strassen.js # Nachschubstrassen in allen Störfällen
 node test/ziele.js    # drittes Sternziel pro Level und Endlosmodus
 node test/staerke.js  # wie viel jeder Skill und Boost wert ist
 node test/mehrspieler.js # faire Startplätze und Teams
+node test/sprache.js  # fehlt eine Übersetzung?
+node test/version.js neu # vor jedem Push: Versionsnummer erhöhen
 node test/netz.js     # Abgleich Gastgeber und Gast, Befehle, Training
 ```
