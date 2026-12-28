@@ -119,11 +119,11 @@ const ZIEL = [
 ];
 LEVEL.forEach((L, i) => { L.ziel3 = ZIEL[i]; });
 const zielErfuellt = (g, z) => z.nie ? !z.nie(g) : z.ist(g) >= z.ziel;
-/* Endlosmodus: drei Erdlöcher am Rand, aus denen die Wellen kommen */
+/* Endlosmodus: Erdlöcher am Rand, aus denen die Wellen kommen. Eine 1 am Schluss heisst: noch verschlossen */
 const ENDLOS = { name: 'Endlos', land: 'daemmer', endlos: true, stufe: 'normal', evo: 0, zeit: 0, gegner: [{ art: 'ameise', stil: 'stuermer' }], zucker: { erst: 16, alle: 30 },
-  tipps: ['Aus den drei Erdlöchern kommen immer grössere Wellen. Die Löcher kannst du nicht erobern.', 'Oben steht, welche Art als Nächstes kommt. Stell deine Nester rechtzeitig darauf ein.'],
-  nester: [[800, 470, 'l', 1, 26], [520, 380, 'm', 1, 14], [1080, 380, 'm', 1, 14], [800, 730, 'm', 0, 8], [500, 640, 's', 0, 8], [1100, 640, 's', 0, 8], [800, 230, 's', 0, 12, 0, 'labor'], [300, 200, 's', 2, 1, 0, 'loch'], [1300, 200, 's', 2, 1, 0, 'loch'], [280, 780, 's', 2, 1, 0, 'loch'], [1320, 780, 'm', 0, 12, 0, 'tempel']],
-  wege: [[0, 1, 20], [0, 2, -20], [0, 3, 0], [1, 4, 20], [2, 5, -20], [3, 4, -20], [3, 5, 20], [1, 6, -30], [2, 6, 30], [7, 1, 20], [8, 2, -20], [9, 4, 20], [10, 5, -20], [0, 6, 0]] };
+  tipps: ['Aus den Erdlöchern kommen immer grössere Wellen. Die Löcher kannst du nicht erobern, und ab Welle 10 öffnet sich ein viertes.', 'Nach jeder zweiten Welle wählst du einen von drei Segen. Bau dir daraus dein eigenes Volk.', 'Oben steht, was als Nächstes kommt. Stell deine Nester rechtzeitig darauf ein.'],
+  nester: [[800, 470, 'l', 1, 26], [520, 380, 'm', 1, 14], [1080, 380, 'm', 1, 14], [800, 730, 'm', 0, 8], [500, 640, 's', 0, 8], [1100, 640, 's', 0, 8], [800, 230, 's', 0, 12, 0, 'labor'], [300, 200, 's', 2, 1, 0, 'loch'], [1300, 200, 's', 2, 1, 0, 'loch'], [280, 780, 's', 2, 1, 0, 'loch'], [1320, 780, 'm', 0, 12, 0, 'tempel'], [1350, 490, 's', 2, 1, 0, 'loch', 1]],
+  wege: [[0, 1, 20], [0, 2, -20], [0, 3, 0], [1, 4, 20], [2, 5, -20], [3, 4, -20], [3, 5, 20], [1, 6, -30], [2, 6, 30], [7, 1, 20], [8, 2, -20], [9, 4, 20], [10, 5, -20], [0, 6, 0], [11, 2, -20]] };
 /* Punkte für die Rangliste: Genau in der Zielzeit gibt es 1000, doppelt so schnell 1333, mehr als 2000 geht nicht. Das dritte Ziel bringt 250 dazu, dann zählt die Schwierigkeit als Faktor */
 const PUNKTFAKTOR = { leicht: 0.6, normal: 1, schwer: 1.5, albtraum: 2.5 }, PUNKTMAX = 5625;
 function punkte(t, soll, stufe, ziel3) { const zeit = Math.round(2000 * soll / (soll + Math.max(1, t))), extra = ziel3 ? 250 : 0, mal = PUNKTFAKTOR[stufe] || 1; return { zeit, extra, mal, summe: Math.min(PUNKTMAX, Math.round((zeit + extra) * mal)) }; }

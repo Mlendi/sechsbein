@@ -17,7 +17,7 @@ h1,h2,h3{font-family:var(--t);margin:0;line-height:1.05;text-wrap:balance}p{marg
 button{font:800 16px/1.2 var(--t);color:var(--creme);background:var(--hell);border:0;border-radius:14px;padding:12px 18px 10px;min-height:46px;cursor:pointer;box-shadow:0 4px 0 #0b2115;transition:transform .08s,filter .15s}
 button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #0b2115}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .haupt{background:var(--pollen);color:#3b2600;box-shadow:0 5px 0 #a86f00;font-size:20px;padding:15px 26px 12px}.haupt:active:not(:disabled){box-shadow:0 2px 0 #a86f00}
-.wahl{display:flex;gap:6px;flex-wrap:wrap}.wahl button{flex:1 0 auto;padding-inline:12px}[aria-pressed=true]:not([data-ton],[data-musik],#tempo){background:var(--du);box-shadow:0 4px 0 #07605a}
+.wahl{display:flex;gap:6px;flex-wrap:wrap}.wahl button{flex:1 0 auto;padding-inline:12px}[aria-pressed=true]:not([data-ton=""],[data-musik=""],#tempo){background:var(--du);box-shadow:0 4px 0 #07605a}
 #feld{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .blatt{position:fixed;inset:0;overflow:auto;padding:max(20px,3vh) max(18px,4vw)}
 .voll{background:linear-gradient(160deg,#1b4529f5,#102a1bfa)}.innen{max-width:1120px;margin:auto;display:grid;gap:22px}
@@ -35,12 +35,12 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
 #titel p{font-size:18px;font-weight:700;max-width:32ch}#titel nav{display:grid;gap:12px}.mehrk{background:var(--du);box-shadow:0 4px 0 #07605a;font-size:18px}.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:700px){#titel{align-items:end;background:linear-gradient(0deg,#0e2a1af2 0,#0e2a1ad0 48%,#0e2a1a00 82%)}#titel>div{width:100%;margin:0}#titel h1{font-size:17vw}}
 </style>
-<section class="blatt" id="titel"><div id="ecke"><button id="zuprofil">Profil</button><button data-ton>Geräusche an</button><button data-musik>Musik an</button><button id="zusprache">English</button></div><div>
+<section class="blatt" id="titel"><div id="ecke"><button id="zuprofil">Profil</button><button id="zueinst">Einstellungen</button></div><div>
   <h1>World War Bug</h1>
   <p>Schick deine Käfer los, hol dir die Nester und bring die ganze Wiese zum Krabbeln.</p>
   <nav><p id="neuhier" hidden>Neu hier? Das Training erklärt dir in 2 Minuten alles Wichtige.</p><button class="haupt" id="los">Spiel starten</button>
   <button id="zumehr" class="mehrk">Mit Freunden spielen</button>
-  <div class="zwei"><button id="zuheute">Heute<i id="heutepunkt" hidden></i></button><button id="zuladen">Skins</button><button id="zulevels">Level</button><button id="zufrei">Freies Spiel</button><button id="zurang">Rangliste</button><button id="zutraining">Training</button><button id="zuhilfe" style="grid-column:1/-1">So geht’s</button></div><button id="quer" hidden>Quer spielen</button></nav>
+  <div class="zwei"><button id="zuheute">Heute<i id="heutepunkt" hidden></i></button><button id="zuladen">Skins</button><button id="zulevels">Level</button><button id="zufrei">Freies Spiel</button><button id="zurang">Rangliste</button><button id="zuhilfe">So geht’s</button><button id="zutraining" style="grid-column:1/-1" hidden>Training</button></div><button id="quer" hidden>Quer spielen</button></nav>
 </div></section>
 
 <style>
@@ -62,7 +62,7 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
 @media(max-width:760px){.spalten{grid-template-columns:minmax(0,1fr)}.spalten .haupt{position:sticky;bottom:0}}@media(max-width:560px){.arten{grid-template-columns:minmax(0,1fr)}.art{grid-template-columns:96px 1fr;column-gap:14px}.art canvas{grid-row:1/5;height:100%;min-height:92px}.werte{grid-column:2}}
 </style>
 <section class="blatt voll" id="bereit" hidden><div class="innen"><div class="kopf"><h2 id="bname"></h2><button id="bzurueck">Zurück</button></div>
-  <div class="spalten"><div><canvas class="gross" id="bkarte"></canvas><p id="btext"></p><h3>Drei Sterne</h3><ul class="zl" id="bziele"></ul></div>
+  <div class="spalten"><div><canvas class="gross" id="bkarte"></canvas><p id="btext"></p><h3>Drei Sterne</h3><p id="bfarben">Jeden Stern gibt es dreimal: normal gelb, auf Hart violett, auf Albtraum rot.</p><ul class="zl" id="bziele"></ul></div>
   <div><h3>Dein Volk</h3><div class="arten" id="barten"></div><div class="spalten"><div><h3>Gegner</h3><div class="wahl" id="bstufe"></div></div><div><h3>Evolution</h3><div id="bevo"></div></div></div><button class="haupt" id="bstart">Los geht’s</button></div></div></div></section>
 
 <section class="blatt voll" id="frei" hidden><div class="innen"><div class="kopf"><h2>Freies Spiel</h2><button data-heim>Zurück</button></div>
@@ -76,11 +76,14 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
 <section class="blatt voll" id="profil" hidden><div class="innen"><div class="kopf"><h2>Dein Profil</h2><button data-heim>Zurück</button></div><p id="pstatus" role="status"></p>
   <div class="kaestchen" id="pfund" hidden><p id="pfundtext"></p><div class="zeile"><button class="haupt" id="pnehmen">Übernehmen</button><button id="pnicht">Lieber nicht</button></div></div>
   <div class="spalten" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><div><label>Dein Name<input id="pname" maxlength="14" autocomplete="off" placeholder="Käferfan"></label><div id="pwerte"></div><p>Dein Fortschritt speichert sich von selbst in diesem Browser. Du brauchst kein Passwort.</p></div>
-  <div class="kaestchen"><h3>Auf einem anderen Gerät weiterspielen</h3><p>Kopiere deinen Spielstand-Link, schick ihn dir selbst und öffne ihn auf dem anderen Gerät. Er ist auch deine Sicherung, falls du die Browserdaten löschst.</p><button class="haupt" id="plink">Spielstand-Link kopieren</button><label>Spielstand-Link einfügen<input id="pcode" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button id="pladen">Spielstand laden</button></div>
-  <div class="kaestchen" id="appkasten" hidden><h3>Als App</h3><p id="apptext"></p><button id="appknopf" hidden>Installieren</button></div></div>
+  <div class="kaestchen"><h3>Auf einem anderen Gerät weiterspielen</h3><p>Kopiere deinen Spielstand-Link, schick ihn dir selbst und öffne ihn auf dem anderen Gerät. Er ist auch deine Sicherung, falls du die Browserdaten löschst.</p><button class="haupt" id="plink">Spielstand-Link kopieren</button><label>Spielstand-Link einfügen<input id="pcode" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button id="pladen">Spielstand laden</button></div></div>
 </div></section>
 <style>#rstatus:not(:empty){background:var(--pollen);color:#3b2600;border-radius:12px;padding:12px 16px;font-weight:800}#rliste{list-style:none;margin:0;padding:0;display:grid;gap:8px}#rliste li{display:flex;align-items:center;gap:14px;background:#255733;border-radius:14px;padding:11px 16px 9px}#rliste b{font:900 21px var(--t);width:30px;color:var(--pollen)}#rliste span{font:800 18px var(--t);flex:1;overflow-wrap:anywhere}#rliste strong{font:900 21px var(--t);font-variant-numeric:tabular-nums}#rliste i{font:800 13px var(--t);background:var(--pollen);color:#3b2600;border-radius:8px;padding:5px 8px 3px}#rliste .ich{background:var(--du)}#rlevel button{flex:0 0 auto;min-width:46px}
 #epunkte{background:#3b2a66;border-radius:18px;padding:14px 12px 11px}#epunkte b{font:900 44px/1 var(--t);color:var(--pollen);display:block}#epunkte span{font-weight:800}#epunkte small{display:block;font-size:14px;opacity:.9;margin-top:3px}</style>
+<section class="blatt voll" id="einst" hidden><div class="innen"><div class="kopf"><h2>Einstellungen</h2><button data-heim>Zurück</button></div><div class="spalten">
+  <div class="kaestchen"><h3>Sprache</h3><div class="wahl"><button data-sprache="de" lang="de">Deutsch</button><button data-sprache="en" lang="en">English</button></div><h3>Musik</h3><div class="wahl"><button data-musik="an">An</button><button data-musik="aus">Aus</button></div><h3>Geräusche</h3><div class="wahl"><button data-ton="an">An</button><button data-ton="aus">Aus</button></div></div>
+  <div class="kaestchen" id="appkasten" hidden><h3>Als App</h3><p id="apptext"></p><button id="appknopf" hidden>Installieren</button></div>
+</div></div></section>
 <section class="blatt voll" id="rang" hidden><div class="innen"><div class="kopf"><h2>Rangliste</h2><button data-heim>Zurück</button></div><p id="rstatus" role="status"></p>
   <div class="spalten" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))"><div><div class="wahl" id="rart"></div><div class="wahl" id="rlevel" hidden></div><h3 id="rtitel"></h3><ol id="rliste"></ol><p id="rleer">Noch bist du allein. Schick jemandem deine Herausforderung oder spiel eine Runde zusammen, dann erscheint die Person hier.</p></div>
   <div><div class="kaestchen"><h3>Karte des Tages</h3><p>Heute für alle gleich. Wer holt am meisten Punkte?</p><button class="mehrk" id="rheute">Heute spielen</button></div><div class="kaestchen"><h3>Freunde herausfordern</h3><p>Der Link enthält deine Punkte. Schicken deine Freunde dir ihren zurück, seht ihr euch gegenseitig.</p><div class="zeile"><button id="rkopieren">Link kopieren</button><button id="rwhats">WhatsApp</button></div></div></div></div>
@@ -129,7 +132,7 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
   <div id="oben"><div id="macht" aria-label="Verteilung der Nester"></div><span id="beutel" class="muenze" title="Gold in dieser Partie. Es zählt nur, wenn du gewinnst" hidden></span><span id="uhr">0:00</span><button id="tempo" aria-label="Spieltempo">1×</button><button id="pauseknopf">Pause</button></div>
   <div id="sziele" hidden></div>
   <div id="konter" title="Ameise schlägt Nashornkäfer, Nashornkäfer schlägt Wanze, Wanze schlägt Ameise" aria-label="Ameise schlägt Nashornkäfer, Nashornkäfer schlägt Wanze, Wanze schlägt Ameise"><canvas data-bild="ameise"></canvas>schlägt<canvas data-bild="kaefer"></canvas>schlägt<canvas data-bild="wanze"></canvas>schlägt<canvas data-bild="ameise"></canvas></div>
-  <div id="krone" hidden><span id="kronetext"></span><div><i id="kronebalken"></i></div></div>
+  <div id="krone" hidden><span id="kronetext"></span><div><i id="kronebalken"></i></div><button id="rufen" hidden>Jetzt rufen</button></div>
   <div id="ansage" role="status"></div>
   <div id="tipp" hidden><span id="tipptext" style="flex:1"></span><button id="tippok">Alles klar</button></div>
   <div id="meldung" role="status"></div>
@@ -142,20 +145,22 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
 #esterne{text-align:left}#esterne li{opacity:.65}#esterne li.ok{opacity:1}#ewerte{display:grid;grid-template-columns:repeat(4,1fr);background:#123520;border-radius:16px;padding:12px 6px 10px}#ewerte b{display:block;font:900 25px/1.1 var(--t)}#ewerte span{font-size:14px;font-weight:700}#epunkt{background:var(--pollen);color:#3b2600;font-weight:800;border-radius:12px;padding:8px 14px}
 </style>
 <div class="fenster" id="baum" role="dialog" aria-label="Skilltree" hidden><div><div class="kopf"><h2>Skilltree</h2><b><span id="bessenz">0</span> Essenz</b><button id="baumzu">Weiterspielen</button></div><p>Essenz bekommst du für besiegte Käfer, eroberte Nester und Opfer. In der mittleren Stufe gilt entweder oder. Gilt nur für diese Partie.</p><div id="baumfeld"></div></div></div>
+<style>@media(max-height:760px){#titel>div:has(#neuhier:not([hidden]))>p{display:none}}@media(max-height:520px){#segen>div{padding:12px 14px;gap:8px}#segen h2{font-size:24px}#skarten canvas{height:64px}#skarten span{font-size:14px}}#segen>div{width:min(860px,100%);gap:14px}#segen h2{font-size:clamp(28px,5vw,42px)}#skarten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}#skarten button{display:grid;gap:7px;justify-items:center;align-content:start;padding:12px 12px 14px;background:#f5efd8;color:#1c3a26;box-shadow:0 6px 0 #0b2115;border-radius:20px}#skarten canvas{width:100%;height:96px;background:#cfe3a4;border-radius:14px}#skarten b{font:900 21px/1.1 var(--t)}#skarten span{font:700 15px/1.35 Nunito,sans-serif}#skarten i{font:800 13px var(--t);background:#1c3a26;color:#fff;border-radius:8px;padding:5px 9px 3px}#shab{font-size:14px}#krone:has(#rufen:not([hidden])){display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center;width:min(500px,96vw);padding:7px 8px 9px 14px}#krone:has(#rufen:not([hidden]))>div{grid-row:2;grid-column:1}#rufen{pointer-events:auto;grid-row:1/3;grid-column:2;min-height:44px;padding:8px 12px 6px;font-size:15px;white-space:nowrap;background:#6a3fc0;box-shadow:0 3px 0 #361a70}#krone:has(#rufen:not([hidden]))~#meldung{top:138px!important}@media(max-width:560px){#segen>div{padding:16px 14px}#skarten{grid-template-columns:minmax(0,1fr);gap:10px}#skarten button{grid-template-columns:92px 1fr;justify-items:start;text-align:left;column-gap:12px;row-gap:3px;align-items:center}#skarten canvas{width:92px;height:74px;grid-row:1/4}}</style>
+<div class="fenster" id="segen" role="dialog" aria-label="Segen wählen" hidden><div><h2>Wähle einen Segen</h2><div id="skarten"></div><p id="shab"></p></div></div>
 <div class="fenster" id="pause" role="dialog" aria-label="Pause" hidden><div><h2 id="ptitel">Pause</h2><p id="phinweis" hidden>Im Mehrspieler läuft das Spiel weiter.</p><button class="haupt" id="pweiter">Weiterspielen</button><div id="peinladen" hidden><p style="margin-bottom:10px">Noch jemanden einladen:</p><div class="zwei"><button id="pkopieren">Link kopieren</button><button id="pwhats">WhatsApp</button></div></div><div class="zwei"><button id="pneu">Neu starten</button><button id="pmenu">Zum Menü</button><button data-ton>Geräusche an</button><button data-musik>Musik an</button></div></div></div>
 <div class="fenster" id="ende" role="dialog" aria-label="Ergebnis" hidden><div><h2 id="etitel"></h2><p id="etext"></p><div id="epunkte" hidden></div><ul class="zl" id="esterne"></ul><div id="ewerte"></div><div id="egold" hidden></div><p id="epunkt">Du hast einen Evolutionspunkt verdient.</p><div id="ebonus"></div><button class="haupt" id="eweiter">Nächstes Level</button><div class="zwei"><button id="enochmal">Nochmals</button><button id="emenu">Zur Auswahl</button></div></div></div>
 
-<link rel="stylesheet" href="gefuehl.css?v=18">
-<script src="engine.js?v=18"></script>
-<script src="levels.js?v=18"></script>
-<script src="fortschritt.js?v=18"></script>
-<script src="sprache.js?v=18"></script>
-<script src="render.js?v=18"></script>
-<script src="skins.js?v=18"></script>
-<script src="effekte.js?v=18"></script>
-<script src="netz.js?v=18"></script>
-<script src="musik.js?v=18"></script>
-<script src="ton.js?v=18"></script>
-<script src="ui.js?v=18"></script>
+<link rel="stylesheet" href="gefuehl.css?v=20">
+<script src="engine.js?v=20"></script>
+<script src="levels.js?v=20"></script>
+<script src="fortschritt.js?v=20"></script>
+<script src="sprache.js?v=20"></script>
+<script src="render.js?v=20"></script>
+<script src="skins.js?v=20"></script>
+<script src="effekte.js?v=20"></script>
+<script src="netz.js?v=20"></script>
+<script src="musik.js?v=20"></script>
+<script src="ton.js?v=20"></script>
+<script src="ui.js?v=20"></script>
 </body>
 </html>
