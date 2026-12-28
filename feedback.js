@@ -1,7 +1,7 @@
 /* ===== Feedback ===== */
 // Mit url (https://<projekt>.supabase.co) und key (öffentlicher Schlüssel, sb_publishable_…) geht der Text an public.wwb_feedback aus server/feedback.sql und von dort per Mail weiter.
 // Hier nie eine Mailadresse oder einen geheimen Schlüssel eintragen. Ohne url gibt die Person ihren Text selbst weiter (Teilen, WhatsApp, Kopieren)
-const FEEDBACK_ZIEL = window.WWB_FEEDBACK || { url: '', key: '' };
+const FEEDBACK_ZIEL = window.WWB_FEEDBACK || { url: 'https://rgtuyvivktptqvqmiudl.supabase.co', key: 'sb_publishable_UqxKO6ff3Pn5RqKjxzsN_g_kRo7gYu4' };
 {
   const $ = i => document.getElementById(i), KEY = 'wwb-feedback', MAX = 1000, WB = () => window.sechsbein, klick = () => WB()?.klick?.();
   const NOTEN = [spr('Sehr schlecht'), spr('Nicht so gut'), spr('Geht so'), spr('Gut'), spr('Super')];

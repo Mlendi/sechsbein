@@ -4,7 +4,7 @@
 -- Mail: erst aktiv, wenn beide Geheimnisse im Vault stehen. Nie hier eintragen, das Repo ist öffentlich.
 --   select vault.create_secret('<Schlüssel von resend.com>', 'wwb_resend');
 --   select vault.create_secret('<Mailadresse>', 'wwb_feedback_an');   -- ohne eigene Domain nur die Adresse des Resend-Kontos
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema extensions;
 create schema if not exists wwb;
 create table if not exists wwb.feedback (
   id text primary key, am timestamptz not null default now(), note text not null, art text not null, text text not null, name text not null, technik text not null, mail_id bigint, erledigt boolean not null default false
