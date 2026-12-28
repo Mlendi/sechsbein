@@ -2,7 +2,9 @@
 
 Echtzeit-Strategiespiel mit Käfervölkern. Läuft ohne Build direkt im Browser, allein oder mit bis zu 4 Personen.
 
-Spielen: https://mlendi.github.io/sechsbein/ (sobald GitHub Pages eingeschaltet ist: Settings, Pages, Branch `main`)
+Spielen: https://mlendi.github.io/sechsbein/
+
+Direkt zum Mehrspieler: https://mlendi.github.io/sechsbein/#mehrspieler
 
 ## Starten
 

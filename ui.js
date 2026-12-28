@@ -87,7 +87,7 @@ class Ton {
     if (was === 'raum') { if (netz?.gast) $('mstatus').textContent = ''; if (document.body.dataset.ort === 'mehr') lobby(); }
     else if (was === 'info') { if (document.body.dataset.ort === 'spiel') meldung(d); else $('mstatus').textContent = d; }
     else if (was === 'start') { $('ende').hidden = $('pause').hidden = true; starte(d.level, 'frei', d.g); }
-    else if (was === 'fehler' || was === 'weg') { netz?.schliesse(); netz = null; if (document.body.dataset.ort === 'spiel') { $('ende').hidden = $('pause').hidden = $('baum').hidden = true; titel(); } mehrspieler(); $('mstatus').textContent = d; }
+    else if (was === 'fehler' || was === 'weg') { const nochmal = was === 'fehler' && netz?.gast && document.body.dataset.ort === 'mehr' ? netz.codeText : null; netz?.schliesse(); netz = null; if (document.body.dataset.ort === 'spiel') { $('ende').hidden = $('pause').hidden = $('baum').hidden = true; titel(); } mehrspieler(nochmal); $('mstatus').textContent = d; }
   }
   function mehrspieler(code) {
     if (!buehne.demo) titel(); zeige('mehr'); $('mstatus').textContent = ''; const geht = Netz.geht(); $('mnicht').hidden = geht; $('mwahl').hidden = !geht; $('mraum').hidden = true; if (!geht) return;
@@ -238,6 +238,6 @@ class Ton {
   function titelNeu() { if (document.body.dataset.ort === 'titel') titel(); else { g = new Spiel(zufallskarte(Math.floor(Math.random() * 999), 3), { art: 'wanze' }); g.demoT = 1; buehne.setze(g); } }
   document.querySelectorAll('#aktion canvas,#konter canvas').forEach(c => portrait(c, c.dataset.bild)); titel(); requestAnimationFrame(bild); document.fonts?.ready.then(() => buehne.passe());
   // Einladungslink geöffnet: direkt beitreten
-  const einladung = () => { const m = location.hash.match(/^#spiel-([a-z0-9]{6})$/); if (m) { history.replaceState?.(null, '', location.pathname + location.search); mehrspieler(m[1]); } }; einladung(); addEventListener('hashchange', einladung); addEventListener('pagehide', () => netz?.schliesse());
+  const einladung = () => { if (location.hash === '#mehrspieler') { mehrspieler(); return; } const m = location.hash.match(/^#spiel-([a-z0-9]{6})$/); if (m) { history.replaceState?.(null, '', location.pathname + location.search); mehrspieler(m[1]); } }; einladung(); addEventListener('hashchange', einladung); addEventListener('pagehide', () => netz?.schliesse());
   window.sechsbein = { get netz() { return netz; }, get g() { return g; }, get b() { return buehne; }, starte: (i, art) => { idx = i; if (art) S.art = art; starte(LEVEL[i], 'level'); }, S };
 }
