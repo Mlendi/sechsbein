@@ -23,7 +23,27 @@ const REGEL = {
   vorratMin: 8,
   konter: 1.12, umbrut: 6, opfer: 15, spinnenHp: 34,
   raserei: 25, raserZeit: 12, eilbrut: 25, eilZahl: 7, gift: 30, giftZeit: 6,
-  vogelWarn: 6, astZeit: 20, nebelZeit: 16
+  vogelWarn: 6, astZeit: 20, nebelZeit: 16,
+  laborVor: 10, laborPreis: [0, 60, 120], laborKarten: [0, 3, 4, 4], laborZahl: [0, 1, 1, 2],
+  laborAst: 30, laborRegen: 25, irre: 0.7, risiko: 1.3, risikoLohn: 50, lockLohn: 35, schlaf: 10, honig: 0.65, panzer: 1.3, schubZeit: 25, riesen: 10, riesenHp: 3, vorratPlus: 5, jagdZeit: 30, nebelSicht: 0.6
+};
+/* Experimente im Labor, nur im Endlosmodus: vor jeder Welle eine Auswahl. ziel heisst, dass danach noch ein Weg angetippt wird */
+const EXPERIMENTE = {
+  ast: { z: 'wetter', name: 'Ast', text: 'Erschlägt alle Gegner auf einem Weg und versperrt ihn 30 Sekunden lang', ziel: true },
+  regen: { z: 'wetter', name: 'Regen', text: 'Spült jeden zweiten Gegner von einem Weg und flutet ihn 25 Sekunden lang', ziel: true },
+  irrnebel: { z: 'wetter', name: 'Irrnebel', text: '30 % der nächsten Welle verlaufen sich' },
+  meise: { z: 'tiere', name: 'Meise', text: 'Frisst alles, was als Nächstes aus einem der Erdlöcher kommt' },
+  spinne: { z: 'tiere', name: 'Spinne', text: 'Schlüpft im Labor und kämpft für dich' },
+  hornisse: { z: 'tiere', name: 'Zahme Hornisse', text: 'Jagt 30 Sekunden lang Gegner' },
+  zucker: { z: 'zucht', name: 'Zuckerregen', text: 'Zucker für 3 deiner Nester' },
+  panzer: { z: 'zucht', name: 'Dicke Panzer', text: 'In der nächsten Welle 30 % mehr Abwehr' },
+  riesen: { z: 'zucht', name: 'Riesenkäfer', text: 'Deine nächsten 10 Käfer zählen dreifach' },
+  vorrat: { z: 'zucht', name: 'Brutschub', text: 'Sofort 5 Käfer in jedem deiner Nester' },
+  fieber: { z: 'abwehr', name: 'Turmfieber', text: 'In der nächsten Welle schiessen deine Türme doppelt so schnell' },
+  honig: { z: 'abwehr', name: 'Honigspur', text: 'Die nächste Welle läuft 35 % langsamer' },
+  schlaf: { z: 'abwehr', name: 'Schlafpilz', text: 'Die nächste Welle kommt 10 Sekunden später' },
+  risiko: { z: 'risiko', name: 'Grosse Beute', text: 'Nächste Welle 30 % grösser, dafür sofort 50 Essenz' },
+  lockruf: { z: 'risiko', name: 'Lockruf', text: 'Nächste Welle kommt sofort, dafür 35 Essenz' }
 };
 /* Skilltree während der Partie: zahlst du mit Essenz. Auf Stufe 2 gilt entweder oder. */
 const BAUM = {
@@ -64,7 +84,8 @@ class Spiel {
     this.spinnen = []; this.spNr = 0; this.vogel = null; this.nebel = 0; this.vogelT = level.vogel ? level.vogel.erst : 1e9; this.astT = level.ast ? level.ast.erst : 1e9; this.nebelT = level.nebel ? level.nebel.erst : 1e9;
     this.horn = null;
     if (level.hornisse) { const h = this.n[level.hornisse.nest]; this.horn = { o: h.o, heim: h.i, x: h.x, y: h.y - 30, hp: 60, max: 60, modus: 'heim', t: level.hornisse.erst || 25, ziel: null, w: 0 }; }
-    this.nebelVon = 0; this.welle = level.endlos ? { nr: 0, t: 22, art: 'ameise' } : null;
+    this.nebelVon = 0; this.welle = level.endlos ? { nr: 0, t: 20, max: 20, art: 'ameise', extra: [], mod: {} } : null; this.jaeger = null;
+    this.labor = level.endlos ? { stufe: 1, karten: null, rest: 0, ziele: [], zuletzt: [], zahl: 0 } : null;
     this.stat = { turmKills: 0, tuerme: 0, zucker: 0, regenErob: 0, pick: 0, strassen: 0, zauber: 0, verloren: 0, erobert: 0, gefallen: 0, besiegt: 0, abgewehrt: 0 };
   }
   // Gegner bringen je nach Level eigene Evolutionspunkte mit (gleiche 5 % pro Punkt wie bei dir)
@@ -83,11 +104,12 @@ class Spiel {
   freund(a, b) { return a === b || !!a && !!b && this.volk[a].team === this.volk[b].team; }
   konter(a, b) { return b && ARTEN[a]?.gut === b ? REGEL.konter : 1; }
   kraft(o, art) { const v = this.volk[o]; return ARTEN[art || v.art].kraft * (1 + 0.05 * v.evo.kraft) * (v.baum.a1 ? 1.08 : 1) * (v.baum.a2a ? 1.05 : 1) * (v.rasend > 0 ? 1.25 : 1); }
-  zaeh(o, art) { if (!o) return 1; const v = this.volk[o]; return ARTEN[art || v.art].zaeh * (1 + 0.05 * v.evo.kraft) * (v.baum.c1 ? 1.15 : 1) * (v.baum.c2a || v.baum.c2b ? 1.05 : 1); }
-  tempo(o, art) { const v = this.volk[o]; return ARTEN[art || v.art].tempo * (1 + 0.05 * v.evo.tempo) * (v.baum.a2b ? 1.12 : 1) * (v.rasend > 0 ? 1.35 : 1); }
+  zaeh(o, art) { if (!o) return 1; const v = this.volk[o]; return ARTEN[art || v.art].zaeh * (1 + 0.05 * v.evo.kraft) * (v.baum.c1 ? 1.15 : 1) * (v.baum.c2a || v.baum.c2b ? 1.05 : 1) * (v.panzer > 0 ? REGEL.panzer : 1); }
+  tempo(o, art) { const v = this.volk[o]; return ARTEN[art || v.art].tempo * (1 + 0.05 * v.evo.tempo) * (v.baum.a2b ? 1.12 : 1) * (v.rasend > 0 ? 1.35 : 1) * (o === 2 && this.welle?.honig ? REGEL.honig : 1); }
   rate(n) { if (!n.o || n.bau || n.fest) return 0; const v = this.volk[n.o]; return n.rate * ARTEN[n.art].brut * (1 + 0.05 * v.evo.brut) * (v.baum.b1 ? 1.08 : 1) * (v.baum.b2a ? 1.08 : 1) * (v.baum.b3 && n.g === 'l' ? 1.3 : 1) * (n.zucker > 0 ? (v.baum.b2b ? 3 : 2) : 1); }
   mutf(o) { return o && this.volk[o].baum.c3 ? 1.4 : REGEL.mutPlus; }
-  reich(n) { return REGEL.turmReich * (n.bau === 'wacht' ? REGEL.wachtReich : 1) * (n.o && this.volk[n.o].baum.c2a ? 1.35 : 1); }
+  reich(n) { return REGEL.turmReich * (n.bau === 'wacht' ? REGEL.wachtReich : 1) * (n.o && this.volk[n.o].baum.c2a ? 1.35 : 1) * (this.welle && this.nebel > 0 && !this.nebelVon ? REGEL.nebelSicht : 1); }
+  schussTakt(n) { return REGEL.turmTakt[n.turm] * (n.o && this.volk[n.o].fieber > 0 ? 0.5 : 1); }
   kill(o) { if (o) this.volk[o].besiegt++; this.gib(o, 0.5); if (o === 1) this.stat.besiegt++; }
   gib(o, x) { if (o) this.volk[o].essenz = Math.min(150, this.volk[o].essenz + x); }
 
@@ -152,16 +174,16 @@ class Spiel {
   }
 
   raus(n, r) {
-    n.z -= 1; const e = this.kante(r[0], r[1]);
-    this.u.push({ o: n.o, art: n.art, e, d: e.a === r[0] ? 1 : -1, s: e.a === r[0] ? 0 : e.len, r, k: 1, hp: 1, mut: n.mut > 0, q: ((n.reihe = ((n.reihe || 0) + 1) % 3) - 1) * 12.5 + (this.rnd() - 0.5) * 4, f: this.rnd() * 6, tot: false });
+    n.z -= 1; const e = this.kante(r[0], r[1]), v = this.volk[n.o], riese = v.riesen > 0; if (riese) v.riesen--;
+    this.u.push({ o: n.o, art: n.art, e, d: e.a === r[0] ? 1 : -1, s: e.a === r[0] ? 0 : e.len, r, k: 1, hp: riese ? REGEL.riesenHp : 1, riese, mut: n.mut > 0, q: ((n.reihe = ((n.reihe || 0) + 1) % 3) - 1) * 12.5 + (this.rnd() - 0.5) * 4, f: this.rnd() * 6, tot: false });
   }
   sterbe(u, warum) { if (u.tot) return; u.tot = true; const p = this.punkt(u.e, u.s); this.melde('tot', { x: p.x, y: p.y, o: u.o, art: u.art, warum }); if (u.o === 1) this.stat.gefallen++; }
 
   ankunft(u) {
     const ni = u.r[u.k], n = this.n[ni];
     if (this.freund(n.o, u.o)) {
-      if (u.k === u.r.length - 1) { n.z += (u.hp >= 0.5 ? 1 : 0.5) * ARTEN[n.art].brut / ARTEN[u.art].brut; u.tot = true; return; }
-      const e = this.kante(ni, u.r[u.k + 1]); if (e.sperre > 0 && !ARTEN[u.art].springt) { n.z += ARTEN[n.art].brut / ARTEN[u.art].brut; u.tot = true; return; } u.k++; u.e = e; u.d = e.a === ni ? 1 : -1; u.s = e.a === ni ? 0 : e.len; if (n.mut > 0) u.mut = true; return;
+      if (u.k === u.r.length - 1) { n.z += (u.riese ? Math.max(1, Math.round(u.hp)) : u.hp >= 0.5 ? 1 : 0.5) * ARTEN[n.art].brut / ARTEN[u.art].brut; u.tot = true; return; }
+      const e = this.kante(ni, u.r[u.k + 1]); if (e.sperre > 0 && !ARTEN[u.art].springt) { n.z += (u.riese ? Math.max(1, Math.round(u.hp)) : 1) * ARTEN[n.art].brut / ARTEN[u.art].brut; u.tot = true; return; } u.k++; u.e = e; u.d = e.a === ni ? 1 : -1; u.s = e.a === ni ? 0 : e.len; if (n.mut > 0) u.mut = true; return;
     }
     if (n.fest) { u.tot = true; return; }
     const at = this.kraft(u.o, u.art) * this.konter(u.art, n.art) * (u.mut ? this.mutf(u.o) : 1) * u.hp, de = this.zaeh(n.o, n.art) * (n.mut > 0 ? this.mutf(n.o) : 1); this.kill(n.o);
@@ -224,15 +246,16 @@ class Spiel {
     for (const n of this.n) if (n.turm && n.o) {
       n.takt -= dt; if (n.takt > 0) continue;
       const RW = this.reich(n); let ziel = null, best = RW, pz;
-      if (this.horn && !this.freund(this.horn.o, n.o) && this.horn.modus !== 'tot' && this.horn.modus !== 'heim') { const d = Math.hypot(this.horn.x - n.x, this.horn.y - n.y); if (d < RW) { this.horn.hp -= 3.5; n.takt = REGEL.turmTakt[n.turm]; this.melde('schuss', { n: n.i, x: this.horn.x, y: this.horn.y, o: n.o }); continue; } }
-      const as = this.spinnen.find(q => { if (this.freund(q.o, n.o)) return false; const p = this.spinneOrt(q); return Math.hypot(p.x - n.x, p.y - n.y) < RW; }); if (as) { const p = this.spinneOrt(as); as.hp -= 0.8; n.takt = REGEL.turmTakt[n.turm]; this.melde('schuss', { n: n.i, x: p.x, y: p.y, o: n.o }); continue; }
+      if (this.horn && !this.freund(this.horn.o, n.o) && this.horn.modus !== 'tot' && this.horn.modus !== 'heim') { const d = Math.hypot(this.horn.x - n.x, this.horn.y - n.y); if (d < RW) { this.horn.hp -= 3.5; n.takt = this.schussTakt(n); this.melde('schuss', { n: n.i, x: this.horn.x, y: this.horn.y, o: n.o }); continue; } }
+      const as = this.spinnen.find(q => { if (this.freund(q.o, n.o)) return false; const p = this.spinneOrt(q); return Math.hypot(p.x - n.x, p.y - n.y) < RW; }); if (as) { const p = this.spinneOrt(as); as.hp -= 0.8; n.takt = this.schussTakt(n); this.melde('schuss', { n: n.i, x: p.x, y: p.y, o: n.o }); continue; }
       for (const u of this.u) { if (u.tot || this.freund(u.o, n.o)) continue; const p = this.punkt(u.e, u.s), d = Math.hypot(p.x - n.x, p.y - n.y); if (d < best) { best = d; ziel = u; pz = p; } }
-      if (ziel) { ziel.hp -= ARTEN[ziel.art].turm * (this.volk[ziel.o].baum.a2a ? 0.5 : 1); this.melde('schuss', { n: n.i, x: pz.x, y: pz.y, o: n.o }); if (ziel.hp <= 0.01) { this.sterbe(ziel, 'turm'); if (n.o === 1) this.stat.turmKills++; this.kill(n.o); } n.takt = REGEL.turmTakt[n.turm]; }
+      if (ziel) { ziel.hp -= ARTEN[ziel.art].turm * (this.volk[ziel.o].baum.a2a ? 0.5 : 1); this.melde('schuss', { n: n.i, x: pz.x, y: pz.y, o: n.o }); if (ziel.hp <= 0.01) { this.sterbe(ziel, 'turm'); if (n.o === 1) this.stat.turmKills++; this.kill(n.o); } n.takt = this.schussTakt(n); }
       else n.takt = 0.06;
     }
     this.u = this.u.filter(u => !u.tot);
     this.ereignisse(dt); this.spinnenschritt(dt);
     if (this.horn) this.hornisse(dt);
+    if (this.jaeger) this.jagd(dt);
     // Gegner denken
     for (let o = this.mp ? 1 : 2; o < this.volk.length; o++) { const v = this.volk[o]; if (!v.lebt || v.stil === 'mensch') continue; v.denk -= dt; if (v.denk <= 0) { denke(this, o); v.denk = STUFEN[this.stufe].takt * (0.75 + this.rnd() * 0.5); } }
     this.siegpruefung(dt);
@@ -246,7 +269,7 @@ class Spiel {
     }
     const zeit = q => q.alle * (0.8 + this.rnd() * 0.4);
     if (t > this.vogelT) { this.vogelT = t + zeit(L.vogel); const z = [...this.n].filter(n => n.o && !n.fest).sort((a, b) => b.z - a.z)[0]; if (z && z.z > 14) { this.vogel = { n: z.i, t: REGEL.vogelWarn }; this.melde('vogel', { n: z.i }); } }
-    if (this.vogel) { this.vogel.t -= dt; if (this.vogel.t <= 0 && !this.vogel.zu) { const n = this.n[this.vogel.n], w = Math.floor(n.z * 0.6); n.z -= w; this.vogel.zu = true; if (n.o === 1 && w > 0) this.stat.pick++; this.melde('pick', { n: n.i, z: w, o: n.o }); } if (this.vogel.t < -1.2) this.vogel = null; }
+    if (this.vogel) { this.vogel.t -= dt; if (this.vogel.t <= 0 && !this.vogel.zu && this.vogel.fuer) { this.vogel.zu = true; this.welle.leer = this.vogel.n; this.melde('pick', { n: this.vogel.n, z: 0, o: 2 }); } if (this.vogel.t <= 0 && !this.vogel.zu) { const n = this.n[this.vogel.n], w = Math.floor(n.z * 0.6); n.z -= w; this.vogel.zu = true; if (n.o === 1 && w > 0) this.stat.pick++; this.melde('pick', { n: n.i, z: w, o: n.o }); } if (this.vogel.t < -1.2) this.vogel = null; }
     if (t > this.astT) { this.astT = t + zeit(L.ast); const k = this.w.filter(e => !e.spinne && !(e.sperre > 0) && this.nb[e.a].length > 1 && this.nb[e.b].length > 1); if (k.length) { const e = k[Math.floor(this.rnd() * k.length)], m = this.punkt(e, e.len / 2); e.sperre = REGEL.astZeit; this.melde('ast', { x: m.x, y: m.y }); } }
     if (t > this.nebelT) { this.nebelT = t + REGEL.nebelZeit + zeit(L.nebel); if (!(this.nebel > 0)) { this.nebel = REGEL.nebelZeit; this.nebelVon = 0; this.melde('nebel', {}); } } if (this.nebel > 0) this.nebel -= dt;
     if (t > this.regenT - 4 && !this.regen && L.regen) { this.regen = { an: false, t: 4 }; this.melde('wolken', {}); }
@@ -283,7 +306,7 @@ class Spiel {
     else if (h.modus === 'frisst') {
       const z = this.n[h.ziel]; if (z.o === h.o) h.t = 0; z.z = Math.max(0, z.z - 2.4 * dt); h.hp -= (0.6 + z.z * 0.24) * dt; h.t -= dt; z.treffer = this.t;
       if (h.t <= 0 || h.hp < 18) h.modus = 'rueck';
-    } else if (h.modus === 'rueck') { const eig = heim.o === h.o ? heim : this.n.find(n => n.o === h.o); if (!eig) { h.hp = 0; return; } h.heim = eig.i; if (flieg(eig.x, eig.y - 30, 150)) { h.modus = 'heim'; h.t = (this.level.hornisse.alle || 26); } }
+    } else if (h.modus === 'rueck') { const eig = heim.o === h.o ? heim : this.n.find(n => n.o === h.o); if (!eig) { h.hp = 0; return; } h.heim = eig.i; if (flieg(eig.x, eig.y - 30, 150)) { if (h.einmal) { this.horn = null; return; } h.modus = 'heim'; h.t = (this.level.hornisse.alle || 26); } }
   }
   siegpruefung(dt) {
     if (this.welle) { this.wellen(dt); return; }
@@ -299,15 +322,66 @@ class Spiel {
     if (!this.fertig && (this.mp ? this.menschen && !leb.some(v => v.stil === 'mensch') : !this.volk[1].lebt)) this.ende(this.volk.findIndex((v, i) => i > 1 && v.lebt), 'alle');
   }
   // Endlosmodus: Aus den Erdlöchern kommen immer grössere Wellen
+  wellenZahl(nr) { return 10 + nr * 22 + nr * nr * 0.8; }
+  wellenZeit(nr) { return Math.max(17, 24 - nr * 0.35); }
+  laborVon(o) { return this.n.some(n => n.bau === 'labor' && n.o === o); }
+  // Was die nächste Welle mitbringt, steht schon vorher fest. Die Anzeige oben warnt davor.
+  wellenPlan() {
+    const w = this.welle, nr = w.nr + 1, A = ['ameise', 'wanze', 'kaefer', 'hopser']; w.art = A[Math.floor(this.rnd() * A.length)]; w.extra = []; w.ziel = nr % 4 === 0 ? 'labor' : null;
+    if (nr % 3 === 0) { const pool = ['meise', 'ast', 'regen', 'nebel', ...(nr >= 9 ? ['hornisse'] : [])].filter(k => !w.vorher?.includes(k)); for (let i = nr >= 12 ? 2 : 1; i > 0; i--) w.extra.push(...pool.splice(Math.floor(this.rnd() * pool.length), 1)); w.vorher = w.extra; }
+  }
   wellen(dt) {
-    const w = this.welle, A = ['ameise', 'wanze', 'kaefer', 'hopser']; w.t -= dt;
+    const w = this.welle, V = this.volk[1]; w.t -= dt; for (const k of ['panzer', 'fieber']) if (V[k] > 0) V[k] -= dt;
+    const L = this.n.filter(n => n.fest), ziel = (h, labor) => { const suche = hupf => this.n.filter(n => n.o !== 2 && !n.fest).map(n => ({ n, r: this.route(h.i, n.i, 2, hupf) })).filter(q => q.r).sort((a, b) => wert(a) - wert(b))[0], wert = q => (q.n.o === 1 ? 0 : 300) + q.r.d - (labor && q.n.bau === 'labor' && q.n.o === 1 ? 5000 : 0); return suche(ARTEN[w.art].springt) || suche(true); };
+    if (w.mod.meise && !this.vogel && w.t <= REGEL.vogelWarn) { w.mod.meise = false; const q = L.map(h => ({ h, z: ziel(h) })).sort((a, b) => (a.z ? a.z.n.z : 1e9) - (b.z ? b.z.n.z : 1e9))[0]; if (q) { this.vogel = { n: q.h.i, t: Math.max(0.2, w.t - 0.05), fuer: 1 }; this.melde('vogel', { n: q.h.i }); } }
+    if (w.nr >= 1 && w.t <= REGEL.laborVor && !w.angebot) { w.angebot = true; this.laborAngebot(); }
     if (w.t <= 0) {
-      w.nr++; const L = this.n.filter(n => n.fest), zahl = Math.round((7 + w.nr * 4.5 + w.nr * w.nr * 0.35) / L.length); this.volk[2].evo = { tempo: Math.min(5, Math.floor(w.nr / 5)), kraft: Math.min(12, Math.floor(w.nr / 2)), brut: Math.min(5, Math.floor(w.nr / 4)) };
-      for (const h of L) { h.art = w.art; h.z = zahl + 1; const z = this.n.filter(n => n.o !== 2).map(n => ({ n, r: this.route(h.i, n.i, 2) })).filter(q => q.r).sort((a, b) => (a.n.o === 1 ? 0 : 300) + a.r.d - (b.n.o === 1 ? 0 : 300) - b.r.d)[0]; if (z) h.auftrag = [{ z: zahl, r: z.r.r, t: 0 }]; }
+      const m = w.mod; w.mod = {}; w.nr++; w.angebot = false; const zahl = Math.max(1, Math.round(this.wellenZahl(w.nr) * (m.irrnebel ? REGEL.irre : 1) * (m.risiko ? REGEL.risiko : 1) / L.length));
+      this.volk[2].evo = { tempo: Math.min(5, Math.floor(w.nr / 5)), kraft: Math.min(14, Math.floor(w.nr * 0.8)), brut: Math.min(5, Math.floor(w.nr / 4)) }; w.honig = !!m.honig; if (m.panzer) V.panzer = REGEL.schubZeit; if (m.fieber) V.fieber = REGEL.schubZeit;
+      // Kommt ein Loch wegen eines Astes nicht raus, warten die Käfer und brechen mit der nächsten Welle los
+      for (const h of L) { const alt = h.auftrag.reduce((s, a) => s + a.z, 0), neu = w.leer === h.i ? 0 : zahl; h.art = w.art; h.z = alt + neu + 1; const z = ziel(h, w.ziel === 'labor'); h.auftrag = z && alt + neu ? [{ z: alt + neu, r: z.r.r, t: 0 }] : []; }
       if (w.nr % 5 === 0 && L.length) { const h = L[Math.floor(this.rnd() * L.length)]; this.spinnen.push({ id: ++this.spNr, o: 2, hp: 24 + w.nr * 2, max: 24 + w.nr * 2, biss: -9, e: null, ort: h.i }); const q = this.spinnen[this.spinnen.length - 1], z = this.n.filter(n => n.o === 1).map(n => ({ n, r: this.route(h.i, n.i, 2, false) })).filter(x => x.r).sort((a, b) => a.r.d - b.r.d)[0]; if (z) this.schickeSpinne(q, z.n.i, 2); }
-      w.t = Math.max(16, 27 - w.nr * 0.4); w.jetzt = w.art; w.art = A[Math.floor(this.rnd() * A.length)]; this.melde('welle', { nr: w.nr });
+      w.leer = null; w.t = w.max = this.wellenZeit(w.nr); w.jetzt = w.art; const extra = w.extra, zl = w.ziel === 'labor' && this.laborVon(1); this.wellenPlan(); this.melde('welle', { nr: w.nr, labor: zl }); extra.forEach(k => this.wellenEreignis(k));
     }
     if (!this.n.some(n => n.o === 1) && !this.u.some(u => u.o === 1)) { this.volk[1].lebt = false; this.ende(2, 'endlos'); }
+  }
+  wellenEreignis(k) {
+    const w = this.welle, innen = this.w.filter(e => !this.n[e.a].fest && !this.n[e.b].fest && !(e.sperre > 0)), zieh = () => innen.splice(Math.floor(this.rnd() * innen.length), 1)[0];
+    if (k === 'meise') { const z = this.n.filter(n => n.o === 1).sort((a, b) => b.z - a.z)[0]; if (z && !this.vogel) { this.vogel = { n: z.i, t: REGEL.vogelWarn }; this.melde('vogel', { n: z.i }); } }
+    else if (k === 'ast') { const e = zieh(); if (e) { e.sperre = REGEL.astZeit; const m = this.punkt(e, e.len / 2); this.melde('ast', { x: m.x, y: m.y }); } }
+    else if (k === 'regen') { for (let i = 0; i < 3 && innen.length; i++) zieh().nass = REGEL.regenZeit; this.melde('wolkenbruch', {}); }
+    else if (k === 'nebel') { this.nebel = REGEL.nebelZeit; this.nebelVon = 0; this.melde('nebel', { o: 0 }); }
+    else if (k === 'hornisse' && (!this.horn || this.horn.modus === 'tot')) { const L = this.n.filter(n => n.fest), h = L[Math.floor(this.rnd() * L.length)], hp = 45 + w.nr * 2; if (h) this.horn = { o: 2, heim: h.i, x: h.x, y: h.y - 30, hp, max: hp, modus: 'heim', t: 0.1, ziel: null, w: 0, einmal: true }; }
+  }
+  // Labor: Wer es hält, wählt vor jeder Welle ein Experiment aus zufälligen Karten
+  laborAngebot() {
+    const q = this.labor; if (!this.laborVon(1)) { q.karten = null; this.melde('laborleer', {}); return; }
+    const pool = Object.keys(EXPERIMENTE).filter(k => !q.zuletzt.includes(k) && !(k === 'hornisse' && this.jaeger) && !(k === 'spinne' && this.spinnen.filter(s => s.o === 1).length > 1) && !(k === 'fieber' && !this.n.some(n => n.o === 1 && n.turm))), K = [];
+    while (K.length < REGEL.laborKarten[q.stufe] && pool.length) { const k = pool.splice(Math.floor(this.rnd() * pool.length), 1)[0]; K.push(k); if (EXPERIMENTE[k].z === 'risiko' || EXPERIMENTE[k].z === 'wetter' && EXPERIMENTE[k].ziel) for (let i = pool.length - 1; i >= 0; i--) if (EXPERIMENTE[pool[i]].z === EXPERIMENTE[k].z && !!EXPERIMENTE[pool[i]].ziel === !!EXPERIMENTE[k].ziel) pool.splice(i, 1); }
+    q.zuletzt = K; q.karten = [...K]; q.rest = REGEL.laborZahl[q.stufe]; this.melde('labor', {});
+  }
+  laborAusbau(o) { const q = this.labor, v = this.volk[1], p = q && REGEL.laborPreis[q.stufe]; if (o !== 1 || !p || v.essenz < p || !this.laborVon(1)) return false; v.essenz -= p; q.stufe++; if (q.karten) { q.rest = Math.max(q.rest, REGEL.laborZahl[q.stufe] - (REGEL.laborZahl[q.stufe - 1] - q.rest)); const mehr = Object.keys(EXPERIMENTE).filter(k => !q.zuletzt.includes(k) && !['hornisse', 'spinne', 'fieber'].includes(k)); while (q.zuletzt.length < REGEL.laborKarten[q.stufe] && mehr.length) { const k = mehr.splice(Math.floor(this.rnd() * mehr.length), 1)[0]; q.karten.push(k); q.zuletzt.push(k); } } this.melde('laborplus', {}); return true; }
+  // Karten mit Ziel brauchen zwei Schritte: zuerst die Karte, später den Weg (weg = Nummer). Bis dahin liegen sie in ziele bereit
+  experiment(k, o, weg) {
+    const q = this.labor, V = this.volk[1], w = this.welle; if (!q || o !== 1) return false;
+    if (weg != null) { const e = Number.isInteger(weg) ? this.w[weg] : null, zi = q.ziele.indexOf(k); if (zi < 0 || !e || e.sperre > 0 || e.spinne) return false; if (k === 'ast') { e.sperre = REGEL.laborAst; const m = this.punkt(e, e.len / 2); for (const u of this.u) if (u.e === e && !this.freund(u.o, 1)) { this.sterbe(u, 'ast'); this.kill(1); } this.melde('ast', { x: m.x, y: m.y, von: 1, zeit: REGEL.laborAst }); } else { let z = 0; for (const u of this.u) if (u.e === e && !this.freund(u.o, 1) && z++ % 2 === 0) { this.sterbe(u, 'regen'); this.kill(1); } e.nass = REGEL.laborRegen; this.melde('guss', { o: 1, w: e.i, zeit: REGEL.laborRegen }); } q.ziele.splice(zi, 1); return true; }
+    if (!q.karten?.includes(k) || q.rest < 1) return false; q.karten = q.karten.filter(x => x !== k); q.rest--; q.zahl++; if (!q.rest) q.karten = null;
+    const lab = this.n.find(n => n.bau === 'labor' && n.o === 1), mein = this.n.filter(n => n.o === 1 && !n.bau);
+    if (EXPERIMENTE[k].ziel) q.ziele.push(k); else if (k === 'spinne') { if (lab) this.spinnen.push({ id: ++this.spNr, o: 1, hp: REGEL.spinnenHp, max: REGEL.spinnenHp, biss: -9, e: null, ort: lab.i }); }
+    else if (k === 'hornisse') { const p = lab || mein[0]; if (p) this.jaeger = { o: 1, x: p.x, y: p.y - 30, w: 0, hp: 1, max: 1, t: REGEL.jagdZeit, biss: 0, modus: 'hin' }; }
+    else if (k === 'zucker') { mein.filter(n => !(n.zucker > 0)).sort((a, b) => b.rate - a.rate || a.z - b.z).slice(0, 3).forEach(n => { n.zucker = REGEL.zuckerZeit; n.zz = false; this.melde('zucker', { n: n.i }); }); }
+    else if (k === 'riesen') V.riesen = (V.riesen || 0) + REGEL.riesen; else if (k === 'vorrat') mein.forEach(n => { n.z += REGEL.vorratPlus; this.melde('eilbrut', { o: 1, n: n.i }); });
+    else if (k === 'schlaf') { w.t += REGEL.schlaf; w.max = Math.max(w.max, w.t); } else if (k === 'lockruf') { this.gib(1, REGEL.lockLohn); w.t = Math.min(w.t, 1); }
+    else { if (k === 'risiko') this.gib(1, REGEL.risikoLohn); if (k === 'irrnebel') { this.nebel = REGEL.nebelZeit; this.nebelVon = 1; } w.mod[k] = true; }
+    this.melde('experiment', { was: k }); return true;
+  }
+  // Die zahme Hornisse schnappt sich den nächsten fremden Käfer
+  jagd(dt) {
+    const h = this.jaeger; h.t -= dt; h.biss -= dt; if (h.t <= 0) { this.jaeger = null; this.melde('jagdende', { x: h.x, y: h.y }); return; }
+    let z = null, m = 1e9, p = null; for (const u of this.u) if (!u.tot && !this.freund(u.o, 1)) { const x = this.punkt(u.e, u.s), d = Math.hypot(x.x - h.x, x.y - h.y); if (d < m) { m = d; z = u; p = x; } }
+    if (!z) { const n = this.n.find(n => n.bau === 'labor') || this.n[0]; p = { x: n.x, y: n.y - 40 }; m = Math.hypot(p.x - h.x, p.y - h.y); }
+    if (m > 6) { const s = Math.min(m, 190 * dt); h.w = Math.atan2(p.y - h.y, p.x - h.x); h.x += (p.x - h.x) / m * s; h.y += (p.y - h.y) / m * s; }
+    if (z && m < 22 && h.biss <= 0) { h.biss = 0.55; this.sterbe(z, 'hornisse'); this.kill(1); }
   }
   loeseStrasse(i, o) { const n = this.n[i]; if (n.o !== o || n.vorrat == null) return false; n.vorrat = null; n.stau = false; return true; }
   // Einziger Eingang für Befehle von Menschen. Prüft alles, weil Befehle auch übers Netz kommen.
@@ -322,6 +396,9 @@ class Spiel {
       case 'art': return nest(x) && art(y) && this.umbrueten(x, y, o);
       case 'opfer': return nest(x) && this.opfere(x, o);
       case 'boost': return ['raserei', 'eilbrut', 'gift'].includes(x) && (x === 'raserei' || nest(y)) && this.zauber(x, o, x === 'raserei' ? undefined : y);
+      case 'labor': return typeof x === 'string' && this.experiment(x, o, y);
+      case 'laborweg': return !!this.labor?.karten && o === 1 && (this.labor.karten = null, this.labor.rest = 0, true);
+      case 'laborplus': return this.laborAusbau(o);
       case 'lerne': return Object.hasOwn(BAUM, x) && this.lerne(o, x);
       case 'spinne': { const q = this.spinnen.find(q => q.id === x); return !!q && nest(y) && y !== q.ort && this.schickeSpinne(q, y, o); }
       case 'wetter': return nest(x) && ['regen', 'nebel', 'ast'].includes(y) && (y === 'nebel' || Number.isInteger(z) && !!this.w[z]) && this.wetter(x, y, o, z);
