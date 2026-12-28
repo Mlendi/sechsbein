@@ -1,20 +1,17 @@
 # Hinweise für Agents
 
-- Kein Build. Einzige Bibliothek ist PeerJS für den Mehrspieler. Die Skripte teilen sich den globalen Bereich, Reihenfolge: engine, levels, fortschritt, sprache, render, effekte, skins, netz, musik, ton, ui.
-- Vor jedem Push auf `main` `node test/version.js neu` ausführen. Das erhöht die Zahl hinter `?v=` in `index.html` und in `sw.js`. Sonst mischen Browser alte und neue Dateien, und das Spiel startet nicht.
+- Kein Build. Einzige Bibliothek ist PeerJS für den Mehrspieler. Die Skripte teilen sich den globalen Bereich, Reihenfolge: engine, levels, fortschritt, sprache, render, skins, effekte, netz, musik, ton, ui, feedback. `gefuehl.css` wird im Seitenkörper geladen, damit es die Regeln davor überschreibt.
+- Vor jedem Push auf `main` `node test/version.js neu` ausführen. Das erhöht die Zahl hinter `?v=` in `index.html` (Skripte und Stile) und in `sw.js`. Sonst mischen Browser alte und neue Dateien, und das Spiel startet nicht.
 - Neue Texte: im Code auf Deutsch in `spr('…')` oder spr`…${wert}…` setzen und in `EN` (`sprache.js`) übersetzen, danach `node test/sprache.js`. Neue Dateien, die offline nötig sind, in `ALLES` in `sw.js` eintragen.
 - Rangliste ohne Server: `karteIch` und `karteNehmen` in `ui.js`. Punkte kommen von fremden Geräten, also immer prüfen und mit `esc` ausgeben.
 - `engine.js`, `levels.js` und `fortschritt.js` dürfen nichts vom Browser verwenden (kein DOM, kein `window`), sonst laufen die Tests unter Node nicht.
 - Alles, was ein Mensch im Spiel tut, läuft über `tu(...)` in `ui.js` und `Spiel.befehl(...)` in `engine.js`. Neue Aktionen dort ergänzen und Eingaben prüfen, sonst gehen sie im Mehrspieler nicht.
 - Mehrspieler: Auf jedem Gerät ist das eigene Volk die Nummer 1. Neue Zustände in Nestern, Wegen oder Völkern müssen in `schnapp` und `uebernimm` (`netz.js`), sonst sehen Gäste sie nicht. Ändert sich das Format, `NETZ_VERSION` erhöhen. Danach `node test/netz.js`.
 - Im Mehrspieler sieht jede Person dieselben Farben (`farbenFuer`), dieselbe Kartenlage (`festHoch`) und dieselbe Reihenfolge in den Leisten (`platz`). Farben nie fest verdrahten, immer `FARBE[o]` lesen.
-- Geräusche (`ton.js`): neue in `KLANG` eintragen, abspielen mit `ton.spiel('name')`, Spielereignisse in `Ton.ereignis` zuordnen. Töne auf die d-Moll-Pentatonik legen und `gestimmt` auf true setzen, dann passen sie zur Musik. Danach `node test/klang.js`. `muenze` und `skin` sind für Gold und Skins vorbereitet.
-- Bewegung (`effekte.js`): `Saft` für das Spielfeld, `Feier` für das Schlussbild. Ändert nie Regeln und hält sich an `ruhig`. Augen im Nest: `augen`, Lage des Eingangs in `EINGANG`, neue Nestarten dort und in `SPLITTER` eintragen. Zahlen zeichnet `zahl` in `render.js` erst nach den Käfern, damit sie immer lesbar sind.
-- Querformat am Handy (`gefuehl.css`, Klasse `quer`): Karte über das ganze Bild, Knöpfe links und rechts. Neue Leisten dort mitdenken und bei 667 × 375 prüfen.
-- Neue Leute müssen das Spiel ohne Hilfe verstehen: «Spielen» startet Level 1 direkt mit Zeigefinger, Level 1 und 2 blenden alles Überflüssige aus (`data-lern`). Training (`S.geuebt`) bleibt daneben, drei Bilder im Mehrspieler (`kurzregeln`), Hinweise in der ersten Partie (`NEU`).
+- Neue Leute müssen das Spiel ohne Hilfe verstehen: «Spielen» startet direkt Level 1, das Training steht daneben, Level 1 und 2 blenden Überflüssiges aus (`data-lern`), drei Bilder im Mehrspieler (`kurzregeln`), Hinweise in der ersten Partie (`NEU`).
 - Freund oder Feind immer mit `g.freund(a, b)` prüfen, nicht mit `===`. Namen anderer Personen nur mit `esc(...)` in HTML setzen.
 - Die Anleitung (`hilfe()`) liest Zahlen aus `REGEL`, `ARTEN` und `BAUTEN`. Neue Regeln dort erklären.
-- Regeln gehören in die Engine. Sie meldet Ereignisse über `melde(...)`, Grafik und Ton reagieren darauf in `Buehne.ereignis` und `ereignisse()`.
+- Regeln gehören in die Engine. Sie meldet Ereignisse über `melde(...)`, Grafik und Ton reagieren darauf in `Buehne.ereignis`, `Saft.ereignis` (`effekte.js`) und `Ton.ereignis` (`ton.js`), Texte in `ereignisse()`.
 - Die Gegner spielen nach denselben Regeln wie der Mensch. Ausnahmen müssen im Spiel sichtbar erklärt sein: Evolutionspunkte pro Level (`L.evo`), «Hart» startet ab Level 4 mit 10 % und «Albtraum» immer mit 40 % mehr Käfern.
 - Nach jeder Änderung an Werten `node test/sim.js` laufen lassen. Ziel ab Level 5: Die schwere Test-KI gewinnt etwa die Hälfte bis vier Fünftel der Partien.
 - Nach Änderungen an Wegen oder Strassen `node test/strassen.js` laufen lassen, nach Änderungen an Arten `node test/balance.js` (Konter 55 bis 75 %, sonst nahe 50 %). Nach Änderungen an Skills oder Boosts `node test/staerke.js`: Kein einzelnes Element soll mehr als etwa 15 Punkte ausmachen, wenn es fehlt.
@@ -29,3 +26,9 @@
 - Gold in der Partie: Befehl `gold`, Beutel in `volk[o].beutel`. Er zählt nur bei einem Sieg. Obergrenze pro Partie in `REGEL`, pro Tag in `LOHNREGEL`.
 - Skins (`skins.js`, Liste `SKINS` in `fortschritt.js`) sind reine Optik und dürfen nie einen Vorteil geben. Die Volksfarbe muss erkennbar bleiben, sonst `rand: true`. Nur eigene Motive, keine fremden Figuren oder Marken. Neue Skins an allen vier Käferarten und in Spielgrösse ansehen.
 - Ohne Server lassen sich Punkte und Gold auf dem eigenen Gerät fälschen. Für eine öffentliche Rangliste braucht es einen Server, der Partien nachrechnet.
+- Skin des Monats: `monat: 202701` in `SKINS`. Im Monat selbst bringen ihn 10 Tagesaufgaben gratis (`S.monat`, `S.geschenkt`), danach bleibt er für Gold im Laden. Er verschwindet nie. **Gebaut sind Januar bis März 2027, für April 2027 braucht es bis Ende März einen neuen.** Ohne neuen Eintrag blendet sich der Kasten von selbst aus.
+- Geräusche (`ton.js`): neue in `KLANG` eintragen, abspielen mit `ton.spiel('name')`, Spielereignisse in `Ton.ereignis` zuordnen. Töne auf die d-Moll-Pentatonik legen und `gestimmt` auf true setzen, dann passen sie zur Musik. Danach `node test/klang.js`.
+- Bewegung (`effekte.js`): `Saft` für das Spielfeld, `Feier` für das Schlussbild. Ändert nie Regeln und hält sich an `ruhig`. Augen im Nest: `augen`, Lage des Eingangs in `EINGANG`, neue Nestarten dort und in `SPLITTER` eintragen. Zahlen zeichnet `zahl` in `render.js` erst nach den Käfern, damit sie immer lesbar sind.
+- Querformat am Handy: Klasse `quer` in `gefuehl.css`. Neue Knöpfe und Fenster bei 667 × 375 und bei 800 × 450 (CrazyGames) prüfen.
+- Feedback (`feedback.js`): Jeder Knopf mit `data-feedback` öffnet das Fenster. Ohne `FEEDBACK_ZIEL.url` gibt die Person ihren Text selbst weiter, mit Adresse geht er direkt an ein Formular. Keine private Mailadresse oder Telefonnummer eintragen, das Repo ist öffentlich. Neue automatisch mitgeschickte Angaben nur in `technik()` ergänzen, dort sieht die Person sie vor dem Abschicken.
+- Portalversion: `node portal/bauen.js` erzeugt sie aus den normalen Dateien, danach `node test/portal.js`.

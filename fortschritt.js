@@ -5,11 +5,13 @@
 const LOHNREGEL = {
   sieg: 20, siegMp: 40, tagesMax: 300,           // Gold pro Sieg, höchstens so viel Gold pro Tag aus Partien
   faktor: { leicht: 0.5, normal: 1, schwer: 1.5, albtraum: 2 },
+  monat: 10,                                     // so viele Tagesaufgaben im Monat bringen den Skin des Monats gratis
   aufgabe: 40, login: [20, 30, 40, 50, 60, 80, 150], // kommt zusätzlich zum Tagesmaximum
   xpSieg: 60, xpNiederlage: 20, xpAb: 60, xpAufgabe: 40, xpLogin: 20, xpWelle: 5,
   stufenGold: 50, stufenGoldGross: 100            // jede Stufe, jede fünfte Stufe
 };
 const SELTEN = [{ name: 'Gewöhnlich', f: '#b5d3c2' }, { name: 'Selten', f: '#86c6ff' }, { name: 'Episch', f: '#d8adff' }, { name: 'Legendär', f: '#ffcb45' }];
+// monat: Skin des Monats, zum Beispiel 202701. Vorher unsichtbar, im Monat selbst mit Tagesaufgaben zu gewinnen, danach für preis im Laden. Er verschwindet nie.
 // preis: Gold. ab: ab dieser Stufe geschenkt statt käuflich. rand: braucht einen Rand in der Volksfarbe, weil der Körper sie verdeckt. spur: Funken beim Laufen
 const SKINS = {
   punkte: { name: 'Glückskäfer', art: 0, preis: 300, stein: ['#1d1216', '#fff'] },
@@ -23,8 +25,17 @@ const SKINS = {
   neon: { name: 'Neon', art: 2, preis: 1500, rand: true, glut: true, stein: ['#141a2c', '#7dfcff'], spur: ['#7dfcff', '#ff6bf0'] },
   lava: { name: 'Lava', art: 3, preis: 3500, rand: true, glut: true, stein: ['#ff7a1f', '#ffe27a'], spur: ['#ff7a1f', '#ffd23f', '#ff3d1f'] },
   galaxie: { name: 'Galaxie', art: 3, preis: 3500, rand: true, glut: true, stein: ['#5b3fd6', '#ffd9ff'], spur: ['#fff', '#c9a2ff', '#7db8ff'] },
-  midas: { name: 'Goldkrone', art: 3, preis: 3500, rand: true, stein: ['#ffc928', '#fff6c9'], spur: ['#ffd23f', '#fff6c9'] }
+  midas: { name: 'Goldkrone', art: 3, preis: 3500, rand: true, stein: ['#ffc928', '#fff6c9'], spur: ['#ffd23f', '#fff6c9'] },
+  feuerwerk: { name: 'Feuerwerk', art: 2, preis: 1500, monat: 202701, rand: true, glut: true, stein: ['#ff4f7a', '#ffe27a'], spur: ['#ffd23f', '#ff4f7a', '#6fd6ff', '#9dff7a'] },
+  narr: { name: 'Maskenball', art: 2, preis: 1500, monat: 202702, stein: ['#8a3df0', '#ffd23f'], spur: ['#ff5fa2', '#ffd23f', '#58c94a', '#35b8ff'] },
+  bluete: { name: 'Kirschblüte', art: 2, preis: 1500, monat: 202703, rand: true, stein: ['#ffb3d1', '#fff'], spur: ['#ffc4dc', '#fff', '#ff9ec4'] }
 };
+const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const monatVon = d => Math.floor(d / 100), monatsSkin = m => Object.keys(SKINS).find(k => SKINS[k].monat === m) || '';
+// Der nächste Skin des Monats, falls dieser Monat noch keinen hat
+const monatsVorschau = m => Object.keys(SKINS).filter(k => SKINS[k].monat > m).sort((a, b) => SKINS[a].monat - SKINS[b].monat)[0] || '';
+// alt: { m: Monat, z: erledigte Tagesaufgaben }. gewonnen: Schlüssel des Skins, wenn er mit diesen Aufgaben fertig wurde
+function monatWeiter(S, d, neu) { const m = monatVon(d), vor = S.monat?.m === m ? S.monat.z : 0, z = vor + neu, k = monatsSkin(m); return { stand: { m, z }, gewonnen: k && z >= LOHNREGEL.monat && !skinHat(S, k) ? k : '' }; }
 const skinOk = x => typeof x === 'string' && Object.hasOwn(SKINS, x) ? x : '';
 // Titel ab Stufe
 const TITEL = [[1, 'Larve'], [3, 'Puppe'], [5, 'Kundschaft'], [8, 'Nestwache'], [12, 'Leibgarde'], [16, 'Sturmtrupp'], [20, 'Kriegsrat'], [30, 'Krone der Wiese']];
@@ -56,5 +67,5 @@ function partieLohn({ sieg, mp, stufe, beutel, t, heuteSchon, endlos, welle }) {
   return { gold, voll, xp, f };
 }
 const ausgegeben = skins => skins.reduce((a, k) => a + (SKINS[k]?.preis || 0), 0), goldVon = S => Math.max(0, (S.verdient || 0) - ausgegeben(S.skins || []));
-const skinHat = (S, k) => !!SKINS[k] && (SKINS[k].ab ? stufeVon(S.xp).n >= SKINS[k].ab : (S.skins || []).includes(k));
-if (typeof module !== 'undefined') module.exports = { LOHNREGEL, SKINS, stufeVon, aufgabenVon, aufgabenWeiter, loginStand, partieLohn, goldVon, skinHat, skinOk, ausgegeben, stufenLohn };
+const skinHat = (S, k) => !!SKINS[k] && (SKINS[k].ab ? stufeVon(S.xp).n >= SKINS[k].ab : (S.skins || []).includes(k) || (S.geschenkt || []).includes(k));
+if (typeof module !== 'undefined') module.exports = { LOHNREGEL, SKINS, stufeVon, aufgabenVon, aufgabenWeiter, loginStand, partieLohn, goldVon, skinHat, skinOk, monatWeiter, monatsSkin, ausgegeben, stufenLohn };

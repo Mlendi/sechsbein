@@ -40,7 +40,7 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
   <p>Schick deine Käfer los, hol dir die Nester und bring die ganze Wiese zum Krabbeln.</p>
   <nav><p id="neuhier" hidden>Neu hier? Das Training erklärt dir in 2 Minuten alles Wichtige.</p><button class="haupt" id="los">Spiel starten</button>
   <button id="zumehr" class="mehrk">Mit Freunden spielen</button>
-  <div class="zwei"><button id="zuheute">Heute<i id="heutepunkt" hidden></i></button><button id="zuladen">Skins</button><button id="zulevels">Level</button><button id="zufrei">Freies Spiel</button><button id="zurang">Rangliste</button><button id="zuhilfe">So geht’s</button><button id="zutraining" style="grid-column:1/-1" hidden>Training</button></div><button id="quer" hidden>Quer spielen</button></nav>
+  <div class="zwei"><button id="zuheute">Heute<i id="heutepunkt" hidden></i></button><button id="zuladen">Skins</button><button id="zulevels">Level</button><button id="zufrei">Freies Spiel</button><button id="zurang">Rangliste</button><button id="zuhilfe">So geht’s</button><button data-feedback style="grid-column:1/-1">Feedback</button><button id="zutraining" style="grid-column:1/-1" hidden>Training</button></div><button id="quer" hidden>Quer spielen</button></nav>
 </div></section>
 
 <style>
@@ -93,12 +93,12 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
 #hstufe{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}#hstufe b{grid-row:1/3;width:74px;height:74px;border-radius:50%;background:var(--pollen);color:#3b2600;display:grid;place-items:center;font:900 34px/1 var(--t);padding-top:6px;box-shadow:0 4px 0 #a86f00}#hstufe strong{font:900 24px/1.1 var(--t);align-self:end}.balken{height:14px;border-radius:7px;background:#ffffff26;overflow:hidden}.balken i{display:block;height:100%;background:var(--pollen);border-radius:7px}#hstufe small,.auf small{font-size:14px;font-weight:700}
 #hlogin{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}#hlogin div{background:#255733;border-radius:12px;padding:9px 2px 7px;text-align:center;font:800 13px/1.25 var(--t)}#hlogin b{display:block;font-size:18px;color:var(--pollen)}#hlogin .hat{opacity:.45}#hlogin .jetzt{outline:3px solid var(--pollen);background:#3b2a66}
 .auf{display:grid;gap:7px;background:#255733;border-radius:14px;padding:12px 14px}.auf>div:first-child{display:flex;justify-content:space-between;gap:12px;font-weight:800}.auf.ok{background:var(--du)}
-#lliste{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.skin{background:#255733;border-radius:18px;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;border:3px solid var(--sf)}.skin canvas{width:100%;height:132px;display:block}.skin>div{padding:11px 14px 4px}.skin b{font:900 21px/1.1 var(--t);display:block}.skin em{font:800 14px var(--t);font-style:normal;color:var(--sf)}.skin button{margin:8px 12px 14px}.skin.an{background:#0b5c55}.skin .kauf{background:var(--pollen);color:#3b2600;box-shadow:0 4px 0 #a86f00}
+#hmonat>div{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center}#hmonat canvas{width:128px;height:88px;border-radius:14px;display:block}#hmonat b{font:900 20px/1.15 var(--t);display:block;margin-bottom:3px}#hmonat p{font-size:15px;line-height:1.35;margin-bottom:8px}#lliste{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.skin{background:#255733;border-radius:18px;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;border:3px solid var(--sf)}.skin canvas{width:100%;height:132px;display:block}.skin>div{padding:11px 14px 4px}.skin b{font:900 21px/1.1 var(--t);display:block}.skin em{font:800 14px var(--t);font-style:normal;color:var(--sf)}.skin button{margin:8px 12px 14px}.skin.an{background:#0b5c55}.skin .kauf{background:var(--pollen);color:#3b2600;box-shadow:0 4px 0 #a86f00}
 #egold{background:#0b2115;border-radius:16px;padding:9px 14px;display:grid;gap:3px;font-weight:700}#egold .muenze{font-size:25px}#egold small{font-size:14px}#egold strong{color:var(--pollen)}#beutel{background:#0b2115;border-radius:14px;padding:9px 11px 7px;font-size:18px}#ende>div{gap:11px;padding:18px 22px 22px}#ende h2{font-size:34px}#ende #epunkte{padding:9px 12px 7px}#ende #epunkte b{font-size:34px}#ende #esterne{gap:3px}#ende #esterne svg{width:32px;height:32px}#ende #ewerte{padding:8px 6px 6px}#egold .oben{display:flex;gap:16px;justify-content:center;align-items:center}#goldtausch svg{vertical-align:-3px;margin-right:3px}#goldtausch{background:#7a5200;box-shadow:0 4px 0 #3b2600}
 @media(max-width:560px){#hlogin{grid-template-columns:repeat(4,1fr)}#lliste{grid-template-columns:1fr 1fr;gap:11px}.skin canvas{height:104px}.skin b{font-size:18px}.skin button{padding-inline:8px;font-size:15px;margin:6px 8px 11px}#beutel{padding-inline:8px;font-size:16px}}</style>
 <section class="blatt voll" id="heute" hidden><div class="innen"><div class="kopf"><h2>Heute</h2><span class="muenze" data-gold></span><button data-heim>Zurück</button></div>
   <div class="spalten" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr))"><div><div class="kaestchen" id="hstufe"></div><div class="kaestchen"><h3>Login-Bonus</h3><div id="hlogin"></div><button class="haupt" id="hholen"></button><p style="font-size:14px">Sieben Tage, dann beginnt es von vorn. Verpasst du einen Tag, geht es einfach dort weiter.</p></div></div>
-  <div><div class="kaestchen"><h3>Aufgaben von heute</h3><div id="haufgaben" style="display:grid;gap:10px"></div></div><div class="kaestchen"><h3>Gold aus Siegen</h3><div class="balken"><i id="hgold"></i></div><p id="hgoldtext"></p></div><div class="zwei"><button class="mehrk" id="hkarte">Karte des Tages</button><button id="hladen">Skins ansehen</button></div></div></div>
+  <div><div class="kaestchen"><h3>Aufgaben von heute</h3><div id="haufgaben" style="display:grid;gap:10px"></div></div><div class="kaestchen" id="hmonat" hidden></div><div class="kaestchen"><h3>Gold aus Siegen</h3><div class="balken"><i id="hgold"></i></div><p id="hgoldtext"></p></div><div class="zwei"><button class="mehrk" id="hkarte">Karte des Tages</button><button id="hladen">Skins ansehen</button></div></div></div>
 </div></section>
 <section class="blatt voll" id="laden" hidden><div class="innen"><div class="kopf"><h2>Skins</h2><span class="muenze" data-gold></span><button data-heim>Zurück</button></div><p>Skins ändern nur das Aussehen, nie die Stärke. Im Mehrspieler sehen dich alle damit. Deine Volksfarbe bleibt immer erkennbar.</p><div class="wahl" id="larten"></div><p id="lstatus" role="status"></p><div id="lliste"></div></div></section>
 <section class="blatt voll" id="mehr" hidden><div class="innen"><div class="kopf"><h2 id="mtitel">Mehrspieler</h2><button id="mzurueck">Zurück</button></div><p id="mstatus" role="status"></p>
@@ -147,20 +147,41 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
 <div class="fenster" id="baum" role="dialog" aria-label="Skilltree" hidden><div><div class="kopf"><h2>Skilltree</h2><b><span id="bessenz">0</span> Essenz</b><button id="baumzu">Weiterspielen</button></div><p>Essenz bekommst du für besiegte Käfer, eroberte Nester und Opfer. In der mittleren Stufe gilt entweder oder. Gilt nur für diese Partie.</p><div id="baumfeld"></div></div></div>
 <style>@media(max-height:760px){#titel>div:has(#neuhier:not([hidden]))>p{display:none}}@media(max-height:520px){#segen>div{padding:12px 14px;gap:8px}#segen h2{font-size:24px}#skarten canvas{height:64px}#skarten span{font-size:14px}}#segen>div{width:min(860px,100%);gap:14px}#segen h2{font-size:clamp(28px,5vw,42px)}#skarten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}#skarten button{display:grid;gap:7px;justify-items:center;align-content:start;padding:12px 12px 14px;background:#f5efd8;color:#1c3a26;box-shadow:0 6px 0 #0b2115;border-radius:20px}#skarten canvas{width:100%;height:96px;background:#cfe3a4;border-radius:14px}#skarten b{font:900 21px/1.1 var(--t)}#skarten span{font:700 15px/1.35 Nunito,sans-serif}#skarten i{font:800 13px var(--t);background:#1c3a26;color:#fff;border-radius:8px;padding:5px 9px 3px}#shab{font-size:14px}#krone:has(#rufen:not([hidden])){display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center;width:min(500px,96vw);padding:7px 8px 9px 14px}#krone:has(#rufen:not([hidden]))>div{grid-row:2;grid-column:1}#rufen{pointer-events:auto;grid-row:1/3;grid-column:2;min-height:44px;padding:8px 12px 6px;font-size:15px;white-space:nowrap;background:#6a3fc0;box-shadow:0 3px 0 #361a70}#krone:has(#rufen:not([hidden]))~#meldung{top:138px!important}@media(max-width:560px){#segen>div{padding:16px 14px}#skarten{grid-template-columns:minmax(0,1fr);gap:10px}#skarten button{grid-template-columns:92px 1fr;justify-items:start;text-align:left;column-gap:12px;row-gap:3px;align-items:center}#skarten canvas{width:92px;height:74px;grid-row:1/4}}</style>
 <div class="fenster" id="segen" role="dialog" aria-label="Segen wählen" hidden><div><h2>Wähle einen Segen</h2><div id="skarten"></div><p id="shab"></p></div></div>
-<div class="fenster" id="pause" role="dialog" aria-label="Pause" hidden><div><h2 id="ptitel">Pause</h2><p id="phinweis" hidden>Im Mehrspieler läuft das Spiel weiter.</p><button class="haupt" id="pweiter">Weiterspielen</button><div id="peinladen" hidden><p style="margin-bottom:10px">Noch jemanden einladen:</p><div class="zwei"><button id="pkopieren">Link kopieren</button><button id="pwhats">WhatsApp</button></div></div><div class="zwei"><button id="pneu">Neu starten</button><button id="pmenu">Zum Menü</button><button data-ton>Geräusche an</button><button data-musik>Musik an</button></div></div></div>
-<div class="fenster" id="ende" role="dialog" aria-label="Ergebnis" hidden><div><h2 id="etitel"></h2><p id="etext"></p><div id="epunkte" hidden></div><ul class="zl" id="esterne"></ul><div id="ewerte"></div><div id="egold" hidden></div><p id="epunkt">Du hast einen Evolutionspunkt verdient.</p><div id="ebonus"></div><button class="haupt" id="eweiter">Nächstes Level</button><div class="zwei"><button id="enochmal">Nochmals</button><button id="emenu">Zur Auswahl</button></div></div></div>
+<div class="fenster" id="pause" role="dialog" aria-label="Pause" hidden><div><h2 id="ptitel">Pause</h2><p id="phinweis" hidden>Im Mehrspieler läuft das Spiel weiter.</p><button class="haupt" id="pweiter">Weiterspielen</button><div id="peinladen" hidden><p style="margin-bottom:10px">Noch jemanden einladen:</p><div class="zwei"><button id="pkopieren">Link kopieren</button><button id="pwhats">WhatsApp</button></div></div><div class="zwei"><button id="pneu">Neu starten</button><button id="pmenu">Zum Menü</button><button data-ton>Geräusche an</button><button data-musik>Musik an</button></div><button class="leise" data-feedback>Feedback geben</button></div></div>
+<div class="fenster" id="ende" role="dialog" aria-label="Ergebnis" hidden><div><h2 id="etitel"></h2><p id="etext"></p><div id="epunkte" hidden></div><ul class="zl" id="esterne"></ul><div id="ewerte"></div><div id="egold" hidden></div><p id="epunkt">Du hast einen Evolutionspunkt verdient.</p><div id="ebonus"></div><button class="haupt" id="eweiter">Nächstes Level</button><div class="zwei"><button id="enochmal">Nochmals</button><button id="emenu">Zur Auswahl</button></div><button class="leise" data-feedback>Wie war die Runde? Feedback geben</button></div></div>
 
-<link rel="stylesheet" href="gefuehl.css?v=20">
-<script src="engine.js?v=20"></script>
-<script src="levels.js?v=20"></script>
-<script src="fortschritt.js?v=20"></script>
-<script src="sprache.js?v=20"></script>
-<script src="render.js?v=20"></script>
-<script src="skins.js?v=20"></script>
-<script src="effekte.js?v=20"></script>
-<script src="netz.js?v=20"></script>
-<script src="musik.js?v=20"></script>
-<script src="ton.js?v=20"></script>
-<script src="ui.js?v=20"></script>
+<style>
+.leise{background:none;box-shadow:none;font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:4px;min-height:40px}
+#feedback{align-items:safe center}#feedback>div{text-align:left;width:min(520px,100%);gap:14px}#feedback .kopf{flex-wrap:nowrap}#feedback h2{font-size:clamp(20px,6.2vw,36px);flex:1}#fbzu{flex:none;padding-inline:14px}@media(max-width:400px){#feedback{padding:10px}#feedback>div{padding:18px}}
+#fbnoten{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#fbnoten button{padding:7px 4px;background:#0b2115;box-shadow:none;border:3px solid transparent}#fbnoten svg{width:100%;max-width:54px;display:block;margin:auto;overflow:visible}#fbnoten [aria-checked=true]{border-color:var(--pollen);background:#3f7a4a}#fbnote{text-align:center;font-weight:800;margin-top:-6px}
+#fbart button{padding-inline:13px;min-height:44px;font-size:15px}#feedback label{display:grid;gap:6px;font-weight:800}#feedback textarea,#feedback input{font:700 17px/1.4 Nunito,sans-serif;color:#1c3a26;background:var(--creme);border:0;border-radius:12px;padding:12px 14px;width:100%;resize:vertical;-webkit-user-select:text;user-select:text}#feedback ::placeholder{color:#1c3a26a8}#fbtext{min-height:104px}#fbzahl{font-size:13px;justify-self:end}
+#feedback small,#feedback details{font-size:14px;line-height:1.4}#feedback summary{cursor:pointer;font-weight:800;padding:8px 0}#fbtechnik{background:#0b2115;border-radius:10px;padding:9px 12px;overflow-wrap:anywhere}#fbstatus:not(:empty){background:var(--pollen);color:#3b2600;border-radius:12px;padding:11px 16px;font-weight:800}#fbselbst>*{flex:1 1 130px}#fbdirekt{width:100%}
+</style>
+<div class="fenster" id="feedback" role="dialog" aria-modal="true" aria-labelledby="fbtitel" hidden><div>
+  <div class="kopf"><h2 id="fbtitel">Dein Feedback</h2><button id="fbzu">Schliessen</button></div>
+  <div id="fbnoten" role="radiogroup" aria-label="Wie gefällt dir das Spiel?"></div><p id="fbnote"></p>
+  <div class="wahl" id="fbart" role="group" aria-label="Worum geht es?"></div>
+  <label>Deine Nachricht<textarea id="fbtext" rows="4"></textarea><small id="fbzahl"></small></label>
+  <label>Dein Name (freiwillig)<input id="fbname" maxlength="14" autocomplete="off" placeholder="Käferfan"></label>
+  <p id="fbwohin">Schick dein Feedback der Person, von der du das Spiel hast.</p>
+  <div id="fbwege"><button class="haupt" id="fbdirekt" hidden>Abschicken</button><div class="zeile" id="fbselbst"><button id="fbteilen">Teilen</button><button id="fbwhats">WhatsApp</button><button id="fbkopieren">Text kopieren</button></div></div>
+  <textarea id="fbkopie" rows="4" readonly hidden aria-label="Text kopieren"></textarea><p id="fbstatus" role="status"></p>
+  <details><summary>Was wird mitgeschickt?</summary><p id="fbtechnik"></p><small>Das hilft, Fehler zu finden. Schreib keine Adresse und keine Telefonnummer in deine Nachricht.</small></details>
+</div></div>
+
+<link rel="stylesheet" href="gefuehl.css?v=22">
+
+<script src="engine.js?v=22"></script>
+<script src="levels.js?v=22"></script>
+<script src="fortschritt.js?v=22"></script>
+<script src="sprache.js?v=22"></script>
+<script src="render.js?v=22"></script>
+<script src="skins.js?v=22"></script>
+<script src="effekte.js?v=22"></script>
+<script src="netz.js?v=22"></script>
+<script src="musik.js?v=22"></script>
+<script src="ton.js?v=22"></script>
+<script src="ui.js?v=22"></script>
+<script src="feedback.js?v=22"></script>
 </body>
 </html>

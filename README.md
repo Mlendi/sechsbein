@@ -18,15 +18,17 @@ Direkt zum Mehrspieler: https://mlendi.github.io/world-war-bug/#mehrspieler
 | `levels.js` | 16 Level, Training (`TRAINING`), Sternziele (`ZIEL`), Endloskarte, Generator für Zufallskarten |
 | `fortschritt.js` | Gold, Stufen, Login-Bonus, Tagesaufgaben, Skin-Liste: alle Zahlen und Rechnungen |
 | `render.js` | Gesamte Grafik auf Canvas, per Code gezeichnet |
+| `effekte.js` | Federnde Nester, Staub, Serien, Siegkamera und Konfetti |
+| `ton.js` | Alle Geräusche, im Browser erzeugt |
+| `gefuehl.css` | Bewegung der Menüs, Schlussbild, Querformat am Handy |
+| `feedback.js` | Feedback-Fenster |
+| `portal/` | Version für CrazyGames, Einreichtexte in `portal/EINREICHEN.md` |
 | `skins.js` | Zeichnet die Skins über die Käfer und Nester |
 | `netz.js` | Mehrspieler: Verbindung, Warteraum, Abgleich zwischen Gastgeber und Gästen |
 | `peerjs.min.js` | Fremde Bibliothek für die Direktverbindung (MIT, siehe `LIZENZEN.md`), wird erst im Mehrspieler geladen |
 | `musik.js` | Orchestermusik, im Browser erzeugt, passt sich dem Gefecht an (`stufe` 0 bis 3) |
 | `sprache.js` | Englische Fassung (`EN`) und Übersetzungsfunktion `spr` |
 | `sw.js`, `manifest.webmanifest`, `app/` | Installierbare App, Spielen ohne Internet, Icons, Schriften |
-| `effekte.js` | Federnde Nester, Jubel, Serien, Kamera beim Sieg, Schlussfeier |
-| `ton.js` | Alle Geräusche, im Browser erzeugt und auf die Musik gestimmt |
-| `gefuehl.css` | Bewegung der Oberfläche, Schlussbild, Querformat am Handy |
 | `ui.js` | Menüs, Steuerung, Speicherstand |
 | `index.html` | Seite, Menüs, CSS |
 
