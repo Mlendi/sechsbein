@@ -113,7 +113,7 @@ class Ton {
       case 'turm': if (ich) S('turm'); break; case 'gold': if (ich) S('muenze'); break; case 'mut': if (ich) S('mut'); break; case 'strasse': if (ich) S('strasse'); break; case 'umbrut': if (ich) S('tausch'); break; case 'opfer': if (ich) S('opfer'); break; case 'eilbrut': if (ich) S('brut'); break; case 'gelernt': if (ich) this.spiel('gelernt'); break;
       case 'zucker': S('zucker'); break; case 'gift': S('gift'); break; case 'raserei': this.ducke(0.7); this.spiel('raserei', 0.1, { v: ich ? 1 : 0.5 }); break;
       case 'vogel': S('meise', 0.5); break; case 'pick': S('pick'); this.rumpel(30); break; case 'ast': S('ast'); break; case 'nebel': this.spiel('nebel'); break; case 'geladen': if (ich) S('zucker'); break; case 'guss': case 'wolken': S('donner', 0.4, { v: 0.8 }); break;
-      case 'spinnetot': S('spinne'); break; case 'welle': this.spiel('welle'); break; case 'krone': this.ducke(0.6, 0.8); this.spiel(g.freund(e.o, 1) ? 'krone' : 'verloren'); this.zahl = null; break;
+      case 'spinnetot': S('spinne'); break; case 'loch': S('donner'); S('ast'); break; case 'welle': this.spiel('welle'); break; case 'krone': this.ducke(0.6, 0.8); this.spiel(g.freund(e.o, 1) ? 'krone' : 'verloren'); this.zahl = null; break;
       case 'hornisse': S('hornisse', 1, { v: 0.8 }); break; case 'hornissetot': this.ducke(); this.spiel('sieg'); this.rumpel([30, 50, 60]); break;
     }
   }
