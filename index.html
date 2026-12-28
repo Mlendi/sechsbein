@@ -40,7 +40,7 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
   <p>Schick deine Käfer los, hol dir die Nester und bring die ganze Wiese zum Krabbeln.</p>
   <nav><p id="neuhier" hidden>Neu hier? Das Training erklärt dir in 2 Minuten alles Wichtige.</p><button class="haupt" id="los">Spiel starten</button>
   <button id="zumehr" class="mehrk">Mit Freunden spielen</button>
-  <div class="zwei"><button id="zulevels">Level</button><button id="zufrei">Freies Spiel</button><button id="zutraining">Training</button><button id="zurang">Rangliste</button><button id="zuhilfe" style="grid-column:1/-1">So geht’s</button></div><button id="quer" hidden>Quer spielen</button></nav>
+  <div class="zwei"><button id="zuheute">Heute<i id="heutepunkt" hidden></i></button><button id="zuladen">Skins</button><button id="zulevels">Level</button><button id="zufrei">Freies Spiel</button><button id="zurang">Rangliste</button><button id="zutraining">Training</button><button id="zuhilfe" style="grid-column:1/-1">So geht’s</button></div><button id="quer" hidden>Quer spielen</button></nav>
 </div></section>
 
 <style>
@@ -85,6 +85,19 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
   <div class="spalten" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))"><div><div class="wahl" id="rart"></div><div class="wahl" id="rlevel" hidden></div><h3 id="rtitel"></h3><ol id="rliste"></ol><p id="rleer">Noch bist du allein. Schick jemandem deine Herausforderung oder spiel eine Runde zusammen, dann erscheint die Person hier.</p></div>
   <div><div class="kaestchen"><h3>Karte des Tages</h3><p>Heute für alle gleich. Wer holt am meisten Punkte?</p><button class="mehrk" id="rheute">Heute spielen</button></div><div class="kaestchen"><h3>Freunde herausfordern</h3><p>Der Link enthält deine Punkte. Schicken deine Freunde dir ihren zurück, seht ihr euch gegenseitig.</p><div class="zeile"><button id="rkopieren">Link kopieren</button><button id="rwhats">WhatsApp</button></div></div></div></div>
 </div></section>
+<style>#zuheute{position:relative}#heutepunkt{position:absolute;right:-5px;top:-7px;min-width:26px;height:26px;padding:4px 7px 0;border-radius:13px;background:var(--pollen);color:#3b2600;font:900 15px/1.2 var(--t)}
+.muenze{display:inline-flex;align-items:center;gap:6px;font:900 20px/1 var(--t);color:var(--pollen)}.muenze svg{flex:none;margin-top:-3px}
+#hstufe{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}#hstufe b{grid-row:1/3;width:74px;height:74px;border-radius:50%;background:var(--pollen);color:#3b2600;display:grid;place-items:center;font:900 34px/1 var(--t);padding-top:6px;box-shadow:0 4px 0 #a86f00}#hstufe strong{font:900 24px/1.1 var(--t);align-self:end}.balken{height:14px;border-radius:7px;background:#ffffff26;overflow:hidden}.balken i{display:block;height:100%;background:var(--pollen);border-radius:7px}#hstufe small,.auf small{font-size:14px;font-weight:700}
+#hlogin{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}#hlogin div{background:#255733;border-radius:12px;padding:9px 2px 7px;text-align:center;font:800 13px/1.25 var(--t)}#hlogin b{display:block;font-size:18px;color:var(--pollen)}#hlogin .hat{opacity:.45}#hlogin .jetzt{outline:3px solid var(--pollen);background:#3b2a66}
+.auf{display:grid;gap:7px;background:#255733;border-radius:14px;padding:12px 14px}.auf>div:first-child{display:flex;justify-content:space-between;gap:12px;font-weight:800}.auf.ok{background:var(--du)}
+#lliste{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.skin{background:#255733;border-radius:18px;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;border:3px solid var(--sf)}.skin canvas{width:100%;height:132px;display:block}.skin>div{padding:11px 14px 4px}.skin b{font:900 21px/1.1 var(--t);display:block}.skin em{font:800 14px var(--t);font-style:normal;color:var(--sf)}.skin button{margin:8px 12px 14px}.skin.an{background:#0b5c55}.skin .kauf{background:var(--pollen);color:#3b2600;box-shadow:0 4px 0 #a86f00}
+#egold{background:#0b2115;border-radius:16px;padding:9px 14px;display:grid;gap:3px;font-weight:700}#egold .muenze{font-size:25px}#egold small{font-size:14px}#egold strong{color:var(--pollen)}#beutel{background:#0b2115;border-radius:14px;padding:9px 11px 7px;font-size:18px}#ende>div{gap:11px;padding:18px 22px 22px}#ende h2{font-size:34px}#ende #epunkte{padding:9px 12px 7px}#ende #epunkte b{font-size:34px}#ende #esterne{gap:3px}#ende #esterne svg{width:32px;height:32px}#ende #ewerte{padding:8px 6px 6px}#egold .oben{display:flex;gap:16px;justify-content:center;align-items:center}#goldtausch svg{vertical-align:-3px;margin-right:3px}#goldtausch{background:#7a5200;box-shadow:0 4px 0 #3b2600}
+@media(max-width:560px){#hlogin{grid-template-columns:repeat(4,1fr)}#lliste{grid-template-columns:1fr 1fr;gap:11px}.skin canvas{height:104px}.skin b{font-size:18px}.skin button{padding-inline:8px;font-size:15px;margin:6px 8px 11px}#beutel{padding-inline:8px;font-size:16px}}</style>
+<section class="blatt voll" id="heute" hidden><div class="innen"><div class="kopf"><h2>Heute</h2><span class="muenze" data-gold></span><button data-heim>Zurück</button></div>
+  <div class="spalten" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr))"><div><div class="kaestchen" id="hstufe"></div><div class="kaestchen"><h3>Login-Bonus</h3><div id="hlogin"></div><button class="haupt" id="hholen"></button><p style="font-size:14px">Sieben Tage, dann beginnt es von vorn. Verpasst du einen Tag, geht es einfach dort weiter.</p></div></div>
+  <div><div class="kaestchen"><h3>Aufgaben von heute</h3><div id="haufgaben" style="display:grid;gap:10px"></div></div><div class="kaestchen"><h3>Gold aus Siegen</h3><div class="balken"><i id="hgold"></i></div><p id="hgoldtext"></p></div><div class="zwei"><button class="mehrk" id="hkarte">Karte des Tages</button><button id="hladen">Skins ansehen</button></div></div></div>
+</div></section>
+<section class="blatt voll" id="laden" hidden><div class="innen"><div class="kopf"><h2>Skins</h2><span class="muenze" data-gold></span><button data-heim>Zurück</button></div><p>Skins ändern nur das Aussehen, nie die Stärke. Im Mehrspieler sehen dich alle damit. Deine Volksfarbe bleibt immer erkennbar.</p><div class="wahl" id="larten"></div><p id="lstatus" role="status"></p><div id="lliste"></div></div></section>
 <section class="blatt voll" id="mehr" hidden><div class="innen"><div class="kopf"><h2 id="mtitel">Mehrspieler</h2><button id="mzurueck">Zurück</button></div><p id="mstatus" role="status"></p>
   <div id="mnicht" class="kaestchen" hidden><h3>Hier geht es leider nicht</h3><p>Innerhalb von Claude sind Direktverbindungen gesperrt. Öffne World War Bug auf der eigenen Webseite, dort funktioniert der Mehrspieler: <a style="color:var(--pollen)" href="https://mlendi.github.io/world-war-bug/">mlendi.github.io/world-war-bug</a></p></div>
   <div id="mkurz" class="kurz"></div>
@@ -113,14 +126,14 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
 .seitlich #tipp{left:12px;transform:none;width:290px;flex-direction:column;align-items:stretch;padding:14px 14px 16px}@media(max-width:560px){.online #konter{top:102px}.online #sziele{left:12px;right:12px;justify-content:center}.online #sziele .ms{display:none}.online #meldung{top:138px}}
 </style>
 <div id="hud" hidden>
-  <div id="oben"><div id="macht" aria-label="Verteilung der Nester"></div><span id="uhr">0:00</span><button id="tempo" aria-label="Spieltempo">1×</button><button id="pauseknopf">Pause</button></div>
+  <div id="oben"><div id="macht" aria-label="Verteilung der Nester"></div><span id="beutel" class="muenze" title="Gold in dieser Partie. Es zählt nur, wenn du gewinnst" hidden></span><span id="uhr">0:00</span><button id="tempo" aria-label="Spieltempo">1×</button><button id="pauseknopf">Pause</button></div>
   <div id="sziele" hidden></div>
   <div id="konter" title="Ameise schlägt Nashornkäfer, Nashornkäfer schlägt Wanze, Wanze schlägt Ameise" aria-label="Ameise schlägt Nashornkäfer, Nashornkäfer schlägt Wanze, Wanze schlägt Ameise"><canvas data-bild="ameise"></canvas>schlägt<canvas data-bild="kaefer"></canvas>schlägt<canvas data-bild="wanze"></canvas>schlägt<canvas data-bild="ameise"></canvas></div>
   <div id="krone" hidden><span id="kronetext"></span><div><i id="kronebalken"></i></div></div>
   <div id="ansage" role="status"></div>
   <div id="tipp" hidden><span id="tipptext" style="flex:1"></span><button id="tippok">Alles klar</button></div>
   <div id="meldung" role="status"></div>
-  <div id="aktion" hidden><div class="arten3" role="group" aria-label="Käferart in diesem Nest"><button data-art="ameise" aria-label="Waldameisen, stark gegen Nashornkäfer" title="Waldameisen: stark gegen Nashornkäfer"><canvas data-bild="ameise"></canvas>Ameise<small></small></button><button data-art="wanze" aria-label="Feuerwanzen, stark gegen Waldameisen" title="Feuerwanzen: stark gegen Waldameisen"><canvas data-bild="wanze"></canvas>Wanze<small></small></button><button data-art="kaefer" aria-label="Nashornkäfer, stark gegen Feuerwanzen" title="Nashornkäfer: stark gegen Feuerwanzen"><canvas data-bild="kaefer"></canvas>Nashorn<small></small></button><button data-art="hopser" aria-label="Grashüpfer, springen über Hindernisse" title="Grashüpfer: springen über Äste, Wasser und Spinnen"><canvas data-bild="hopser"></canvas>Hüpfer<small></small></button></div><div id="wetter" hidden><span id="wtext"></span><button data-w="regen">Regen</button><button data-w="nebel">Nebel</button><button data-w="ast">Ast</button></div><button id="bauturm"></button><button id="opfern" title="15 Käfer opfern, 15 Essenz bekommen">Opfern <b>15</b></button><button id="eilbrut" title="7 neue Käfer für 25 Essenz">+7 Käfer <em>25</em></button><button id="kappen">Strasse weg</button></div>
+  <div id="aktion" hidden><div class="arten3" role="group" aria-label="Käferart in diesem Nest"><button data-art="ameise" aria-label="Waldameisen, stark gegen Nashornkäfer" title="Waldameisen: stark gegen Nashornkäfer"><canvas data-bild="ameise"></canvas>Ameise<small></small></button><button data-art="wanze" aria-label="Feuerwanzen, stark gegen Waldameisen" title="Feuerwanzen: stark gegen Waldameisen"><canvas data-bild="wanze"></canvas>Wanze<small></small></button><button data-art="kaefer" aria-label="Nashornkäfer, stark gegen Feuerwanzen" title="Nashornkäfer: stark gegen Feuerwanzen"><canvas data-bild="kaefer"></canvas>Nashorn<small></small></button><button data-art="hopser" aria-label="Grashüpfer, springen über Hindernisse" title="Grashüpfer: springen über Äste, Wasser und Spinnen"><canvas data-bild="hopser"></canvas>Hüpfer<small></small></button></div><div id="wetter" hidden><span id="wtext"></span><button data-w="regen">Regen</button><button data-w="nebel">Nebel</button><button data-w="ast">Ast</button></div><button id="bauturm"></button><button id="opfern" title="15 Käfer opfern, 15 Essenz bekommen">Opfern <b>15</b></button><button id="goldtausch" title="15 Käfer gegen 10 Gold tauschen. Das Gold bekommst du nur, wenn du gewinnst"></button><button id="eilbrut" title="7 neue Käfer für 25 Essenz">+7 Käfer <em>25</em></button><button id="kappen">Strasse weg</button></div>
   <div id="unten"><div class="leiste"><span class="zahl"><b id="besiegt">0</b>besiegt</span><button id="baumknopf">Skilltree <span id="essenz">0</span></button><button id="raserei">Raserei<em>25</em></button><button id="gift">Gift<em>30</em></button></div><div class="leiste" id="anteil" role="group" aria-label="Wie viele Käfer mitgehen"><button data-f=".25" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 12V4a8 8 0 0 1 8 8z"/></svg>25 %</button><button data-f=".5" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 4a8 8 0 0 1 0 16z"/></svg>50 %</button><button data-f=".75" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 12V4a8 8 0 1 1-8 8z"/></svg>75 %</button><button data-f="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 4a8 8 0 1 0 .01 0z"/></svg>Alle</button></div><button id="alle">Alle Nester</button></div>
 </div>
 
@@ -130,17 +143,19 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
 </style>
 <div class="fenster" id="baum" role="dialog" aria-label="Skilltree" hidden><div><div class="kopf"><h2>Skilltree</h2><b><span id="bessenz">0</span> Essenz</b><button id="baumzu">Weiterspielen</button></div><p>Essenz bekommst du für besiegte Käfer, eroberte Nester und Opfer. In der mittleren Stufe gilt entweder oder. Gilt nur für diese Partie.</p><div id="baumfeld"></div></div></div>
 <div class="fenster" id="pause" role="dialog" aria-label="Pause" hidden><div><h2 id="ptitel">Pause</h2><p id="phinweis" hidden>Im Mehrspieler läuft das Spiel weiter.</p><button class="haupt" id="pweiter">Weiterspielen</button><div id="peinladen" hidden><p style="margin-bottom:10px">Noch jemanden einladen:</p><div class="zwei"><button id="pkopieren">Link kopieren</button><button id="pwhats">WhatsApp</button></div></div><div class="zwei"><button id="pneu">Neu starten</button><button id="pmenu">Zum Menü</button><button data-ton>Geräusche an</button><button data-musik>Musik an</button></div></div></div>
-<div class="fenster" id="ende" role="dialog" aria-label="Ergebnis" hidden><div><h2 id="etitel"></h2><p id="etext"></p><div id="epunkte" hidden></div><ul class="zl" id="esterne"></ul><div id="ewerte"></div><p id="epunkt">Du hast einen Evolutionspunkt verdient.</p><div id="ebonus"></div><button class="haupt" id="eweiter">Nächstes Level</button><div class="zwei"><button id="enochmal">Nochmals</button><button id="emenu">Zur Auswahl</button></div></div></div>
+<div class="fenster" id="ende" role="dialog" aria-label="Ergebnis" hidden><div><h2 id="etitel"></h2><p id="etext"></p><div id="epunkte" hidden></div><ul class="zl" id="esterne"></ul><div id="ewerte"></div><div id="egold" hidden></div><p id="epunkt">Du hast einen Evolutionspunkt verdient.</p><div id="ebonus"></div><button class="haupt" id="eweiter">Nächstes Level</button><div class="zwei"><button id="enochmal">Nochmals</button><button id="emenu">Zur Auswahl</button></div></div></div>
 
-<link rel="stylesheet" href="gefuehl.css?v=17">
-<script src="engine.js?v=17"></script>
-<script src="levels.js?v=17"></script>
-<script src="sprache.js?v=17"></script>
-<script src="render.js?v=17"></script>
-<script src="effekte.js?v=17"></script>
-<script src="netz.js?v=17"></script>
-<script src="musik.js?v=17"></script>
-<script src="ton.js?v=17"></script>
-<script src="ui.js?v=17"></script>
+<link rel="stylesheet" href="gefuehl.css?v=18">
+<script src="engine.js?v=18"></script>
+<script src="levels.js?v=18"></script>
+<script src="fortschritt.js?v=18"></script>
+<script src="sprache.js?v=18"></script>
+<script src="render.js?v=18"></script>
+<script src="skins.js?v=18"></script>
+<script src="effekte.js?v=18"></script>
+<script src="netz.js?v=18"></script>
+<script src="musik.js?v=18"></script>
+<script src="ton.js?v=18"></script>
+<script src="ui.js?v=18"></script>
 </body>
 </html>

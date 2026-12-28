@@ -30,10 +30,10 @@ function malBein(c, art, ph, dick, spann, xs) {
   c.lineWidth = dick; c.lineCap = 'round'; c.lineJoin = 'round';
   xs.forEach((x, i) => { for (const s of [-1, 1]) { const p = Math.sin(ph + i * 2.1 + (s > 0 ? Math.PI : 0)) * 2.4, vor = (i - 1) * -3.6; linie(c, x, s * 2, x + vor * 0.5 + p * 0.4, s * (spann * 0.62), x + vor + p, s * spann); } });
 }
-function malKrabbler(c, art, o, ph) {
-  const f = FARBE[o]; c.save();
+function malKrabbler(c, art, o, ph, f = FARBE[o]) {
+  c.save();
   if (art === 'ameise') {
-    c.strokeStyle = '#2a1712'; malBein(c, art, ph, 1.25, 8.6, [3, 0.4, -2.2]);
+    c.strokeStyle = f.bein || '#2a1712'; malBein(c, art, ph, 1.25, 8.6, [3, 0.4, -2.2]);
     c.lineWidth = 1; for (const s of [-1, 1]) { linie(c, 8.6, s * 1.6, 11.4, s * 4.4, 14.6, s * 3.7 + Math.sin(ph) * 0.7); }
     c.fillStyle = f.d; ell(c, 0.4, 0, 4.3, 2.7); c.fill(); ell(c, -3.7, 0, 1.6, 1.5); c.fill();
     c.fillStyle = f.a; ell(c, -9, 0, 6, 4.6); c.fill(); c.fillStyle = f.d; for (const x of [-7.6, -10.4]) { c.fillRect(x, -4.1, 0.9, 8.2); }
@@ -41,12 +41,12 @@ function malKrabbler(c, art, o, ph) {
     c.fillStyle = '#1b0f0c'; ell(c, 8, -2.1, 0.9, 1); c.fill(); ell(c, 8, 2.1, 0.9, 1); c.fill();
     c.fillStyle = 'rgba(255,255,255,.55)'; ell(c, -9.6, -1.9, 2.8, 1.1, -0.2); c.fill(); ell(c, 6.4, -1.4, 1.2, 0.7); c.fill();
   } else if (art === 'hopser') {
-    c.strokeStyle = '#1f3315'; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 1.5; for (const s of [-1, 1]) { linie(c, 5, s * 2, 8 + Math.sin(ph) * 2, s * 8); linie(c, 0, s * 2, 1 - Math.sin(ph) * 2, s * 8.5); c.lineWidth = 3; linie(c, -4, s * 3, 1, s * 10.5); c.lineWidth = 1.7; linie(c, 1, s * 10.5, -13, s * 12); c.lineWidth = 1.5; }
+    c.strokeStyle = f.bein || '#1f3315'; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 1.5; for (const s of [-1, 1]) { linie(c, 5, s * 2, 8 + Math.sin(ph) * 2, s * 8); linie(c, 0, s * 2, 1 - Math.sin(ph) * 2, s * 8.5); c.lineWidth = 3; linie(c, -4, s * 3, 1, s * 10.5); c.lineWidth = 1.7; linie(c, 1, s * 10.5, -13, s * 12); c.lineWidth = 1.5; }
     c.lineWidth = 1; for (const s of [-1, 1]) linie(c, 12, s * 1.5, 19, s * 6, 22, s * 5 + Math.sin(ph));
     c.fillStyle = f.d; ell(c, -5, 0, 13, 4.6); c.fill(); c.fillStyle = f.a; c.beginPath(); c.moveTo(5, -4.6); c.quadraticCurveTo(-8, -7, -19, 0); c.quadraticCurveTo(-8, 7, 5, 4.6); c.fill(); c.strokeStyle = f.d; c.lineWidth = 1; linie(c, 5, 0, -18, 0);
     c.fillStyle = f.d; ell(c, 5.4, 0, 4.4, 5); c.fill(); c.fillStyle = f.a; ell(c, 10.8, 0, 4, 4.2); c.fill(); c.fillStyle = '#16210f'; ell(c, 11.6, -3.2, 1.7, 1.5); c.fill(); ell(c, 11.6, 3.2, 1.7, 1.5); c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; ell(c, -4, -2.6, 6, 1, -0.05); c.fill();
   } else if (art === 'wanze') {
-    c.strokeStyle = '#20120f'; malBein(c, art, ph, 1.5, 9.6, [4, 0, -4]);
+    c.strokeStyle = f.bein || '#20120f'; malBein(c, art, ph, 1.5, 9.6, [4, 0, -4]);
     c.lineWidth = 1.2; for (const s of [-1, 1]) linie(c, 10.5, s * 1.4, 14.4, s * 4.6, 17, s * 4.2 + Math.sin(ph) * 0.6);
     c.fillStyle = '#20120f'; ell(c, 9.6, 0, 3, 2.7); c.fill();
     c.fillStyle = f.a; c.beginPath(); c.moveTo(9, -3.6); c.bezierCurveTo(5, -8, -6, -8, -12, -2.4); c.quadraticCurveTo(-13.4, 0, -12, 2.4); c.bezierCurveTo(-6, 8, 5, 8, 9, 3.6); c.closePath(); c.fill();
@@ -54,7 +54,7 @@ function malKrabbler(c, art, o, ph) {
     for (const s of [-1, 1]) { ell(c, -4.6, s * 3.5, 1.9, 1.5); c.fill(); } ell(c, -9.6, 0, 1.7, 1.9); c.fill();
     c.fillStyle = 'rgba(255,255,255,.5)'; ell(c, -1.6, -5, 4, 0.9, -0.05); c.fill();
   } else {
-    c.strokeStyle = '#1d1210'; malBein(c, art, ph, 2.5, 12, [5, -0.5, -6]);
+    c.strokeStyle = f.bein || '#1d1210'; malBein(c, art, ph, 2.5, 12, [5, -0.5, -6]);
     c.fillStyle = '#241512'; ell(c, 12.2, 0, 4.2, 4); c.fill();
     c.strokeStyle = '#241512'; c.lineWidth = 2.7; c.beginPath(); c.moveTo(13, 0); c.quadraticCurveTo(18.5, 0.4, 20.6, -3.4); c.stroke();
     c.fillStyle = f.a; ell(c, -4.4, 0, 11.4, 9.1); c.fill(); c.fillStyle = f.d; c.beginPath(); c.ellipse(-4.4, 0, 11.4, 9.1, 0, 0.25, Math.PI - 0.25); c.quadraticCurveTo(-4, 5, 6.6, 2.3); c.globalAlpha = 0.5; c.fill(); c.globalAlpha = 1;
@@ -65,7 +65,7 @@ function malKrabbler(c, art, o, ph) {
   c.restore();
 }
 const KS = 2.6, kCache = new Map();
-function krabbler(art, o, fr) { const k = art + o + fr; let q = kCache.get(k); if (!q) { q = neu(48 * KS, 36 * KS); const c = q.getContext('2d'); c.scale(KS, KS); c.translate(24, 18); malKrabbler(c, art, o, fr * TAU / 6); kCache.set(k, q); } return q; }
+function krabbler(art, o, fr, skin = '') { const k = art + o + fr + skin; let q = kCache.get(k); if (!q) kCache.set(k, q = skinBild(art, o, fr * TAU / 6, skin, KS)); return q; }
 const KGR = { ameise: 0.92, wanze: 0.86, kaefer: 0.9, hopser: 0.88 };
 
 /* ---------- Nester ---------- */
@@ -122,7 +122,7 @@ function malNest(c, typ, r, o, R) {
   c.restore();
 }
 const NS = 2, nCache = new Map();
-function nestBild(typ, g, o) { const r = GROESSE[g].r, k = typ + g + o; let q = nCache.get(k); if (!q) { const s = r * 3; q = neu(s * NS, s * NS); const c = q.getContext('2d'); c.scale(NS, NS); c.translate(s / 2, s / 2); malNest(c, typ, r, o, rng(typ.length * 31 + r)); nCache.set(k, q); } return q; }
+function nestBild(typ, g, o, skin = '') { const r = GROESSE[g].r, k = typ + g + o + skin; let q = nCache.get(k); if (!q) { const s = r * 3; q = neu(s * NS, s * NS); const c = q.getContext('2d'); c.scale(NS, NS); c.translate(s / 2, s / 2); malNest(c, typ, r, o, rng(typ.length * 31 + r)); if (skin) malNestSkin(c, r, skin); nCache.set(k, q); } return q; }
 
 /* ---------- Pilzturm ---------- */
 function malPilz(c, o, h, puls = 0) {
@@ -210,6 +210,8 @@ class Buehne {
     if (e.k === 'tot') { if (e.warum === 'turm') this.funke(e.x, e.y, 5, ['#d9f08a', '#f6ffd0', f.a], 60); else { this.funke(e.x, e.y, 3, [f.a, f.d], 55); } if (this.teil.length < 380) this.teil.push({ x: e.x, y: e.y, vx: 0, vy: -8, l: 0, m: 1.1, tot: true, o: e.o, art: e.art, w: Math.random() * TAU }); }
     if (e.k === 'schuss') { const u = this.turmOrt(n); this.schuss.push({ x: u.x, y: u.y - 26, zx: e.x, zy: e.y, l: 0, o: e.o }); n.pp = 1; }
     if (e.k === 'erobert') { this.ringe.push({ x: n.x, y: n.y, l: 0, r: n.r, f: f.a }); this.ringe.push({ x: n.x, y: n.y, l: -0.12, r: n.r, f: f.h }); this.funke(n.x, n.y, 34, [f.a, f.h, '#fff7de'], 210, { blatt: true }); this.puls[e.n] = 1; if (e.o === 1 || e.alt === 1) this.wackel = 0.25; }
+    if (e.k === 'erobert') { const sp = SKINS[this.g.volk[e.o]?.skin]?.spur; if (sp) this.funke(n.x, n.y, 26, sp, 260); }
+    if (e.k === 'gold') { this.funke(n.x, n.y, 30, ['#ffd23f', '#fff6c9', '#f0a818'], 190); this.ringe.push({ x: n.x, y: n.y, l: 0, r: n.r * 0.5, f: '#ffd23f' }); }
     if (e.k === 'turm') { const u = this.turmOrt(n); this.funke(u.x, u.y, 16, ['#e8dcae', '#c9b27a', f.a], 90); n.pp = 1; }
     if (e.k === 'mut') { this.ringe.push({ x: n.x, y: n.y, l: 0, r: n.r, f: '#ffd23f' }); this.funke(n.x, n.y, 18, ['#ffd23f', '#fff1b3'], 130, { blatt: true }); }
     if (e.k === 'zucker') { this.funke(n.x, n.y, 14, ['#ffffff', '#dff6ff'], 120); n.fall = 1; }
@@ -236,14 +238,14 @@ class Buehne {
     this.saft.unten(c);
     // Käfer (nach Höhe sortiert ist unnötig, sie sind flach)
     c.fillStyle = 'rgba(16,20,8,.28)'; const pos = [];
-    for (const u of g.u) { const p = g.punkt(u.e, u.s), rand = Math.min(1, Math.min(u.s, u.e.len - u.s) / 60), x = p.x - Math.sin(p.w) * u.q * rand, y = p.y + Math.cos(p.w) * u.q * rand; pos.push([u, x, ruhig ? y : g.fertig ? (g.freund(u.o, g.fertig.o) ? y - Math.abs(Math.sin(t * 9 + u.f)) * 14 : y) : u.art === 'hopser' ? y - Math.abs(Math.sin(t * 7 + u.f)) * 15 : y, u.d > 0 ? p.w : p.w + Math.PI]); c.beginPath(); c.ellipse(x + 3, y + 4, 11, 5.5, p.w, 0, TAU); c.fill(); }
-    for (const [u, x, y, w] of pos) { const art = u.art, fr = Math.floor((t * g.tempo(u.o, art) / 9 + u.f) % 6), q = krabbler(art, u.o, fr), raus = ruhig ? 1 : Math.min(1, 0.45 + (u.d > 0 ? u.s : u.e.len - u.s) / 90), k = KGR[art] / KS * raus * (ruhig ? 1 : 1 + Math.sin(t * 16 + u.f * 3) * 0.05); if (u.mut || g.volk[u.o].rasend > 0) { c.fillStyle = u.mut ? 'rgba(255,214,70,.42)' : 'rgba(255,90,40,.45)'; ell(c, x, y, 16, 13); c.fill(); } c.save(); c.translate(x, y); c.rotate(w + Math.sin(t * 9 + u.f) * (g.fertig && !g.freund(u.o, g.fertig.o) ? 0.5 : 0.1)); c.scale(k, k); c.drawImage(q, -q.width / 2, -q.height / 2); c.restore(); if (u.hp < 0.75) { c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(x - 8, y - 14, 16, 3); c.fillStyle = '#fff'; c.fillRect(x - 8, y - 14, 16 * Math.max(0.05, u.hp), 3); } }
+    for (const u of g.u) { const p = g.punkt(u.e, u.s), rand = Math.min(1, Math.min(u.s, u.e.len - u.s) / 60), x = p.x - Math.sin(p.w) * u.q * rand, y = p.y + Math.cos(p.w) * u.q * rand; { const sp = SKINS[g.volk[u.o].skin]?.spur; if (sp && dt && !ruhig && this.teil.length < 260 && Math.random() < dt * 1.6) this.teil.push({ x: x - Math.cos(p.w) * u.d * 13, y: y - Math.sin(p.w) * u.d * 13, vx: 0, vy: -7, l: 0, m: 0.5 + Math.random() * 0.5, r: 1.4 + Math.random() * 1.8, f: sp[Math.floor(Math.random() * sp.length)] }); } pos.push([u, x, ruhig ? y : g.fertig ? (g.freund(u.o, g.fertig.o) ? y - Math.abs(Math.sin(t * 9 + u.f)) * 14 : y) : u.art === 'hopser' ? y - Math.abs(Math.sin(t * 7 + u.f)) * 15 : y, u.d > 0 ? p.w : p.w + Math.PI]); c.beginPath(); c.ellipse(x + 3, y + 4, 11, 5.5, p.w, 0, TAU); c.fill(); }
+    for (const [u, x, y, w] of pos) { const art = u.art, fr = Math.floor((t * g.tempo(u.o, art) / 9 + u.f) % 6), q = krabbler(art, u.o, fr, g.volk[u.o].skin), raus = ruhig ? 1 : Math.min(1, 0.45 + (u.d > 0 ? u.s : u.e.len - u.s) / 90), k = KGR[art] / KS * raus * (ruhig ? 1 : 1 + Math.sin(t * 16 + u.f * 3) * 0.05); if (u.mut || g.volk[u.o].rasend > 0) { c.fillStyle = u.mut ? 'rgba(255,214,70,.42)' : 'rgba(255,90,40,.45)'; ell(c, x, y, 16, 13); c.fill(); } c.save(); c.translate(x, y); c.rotate(w + Math.sin(t * 9 + u.f) * (g.fertig && !g.freund(u.o, g.fertig.o) ? 0.5 : 0.1)); c.scale(k, k); c.drawImage(q, -q.width / 2, -q.height / 2); c.restore(); if (u.hp < 0.75) { c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(x - 8, y - 14, 16, 3); c.fillStyle = '#fff'; c.fillRect(x - 8, y - 14, 16 * Math.max(0.05, u.hp), 3); } }
     [...g.n].sort((a, b) => a.y - b.y).forEach(n => this.nest(n, t, dt, ui));
     for (const q of g.spinnen) { const p = g.spinneOrt(q); this.spinne({ ...p, w: q.e && q.d < 0 ? p.w + Math.PI : p.w }, q, t, q.o); }
     // Sporen
     this.schuss = this.schuss.filter(s => (s.l += dt * 5.5) < 1); for (const s of this.schuss) { const q = s.l, x = s.x + (s.zx - s.x) * q, y = s.y + (s.zy - s.y) * q - Math.sin(q * Math.PI) * 34; c.fillStyle = FARBE[s.o].h; ell(c, x, y, 4.6, 4.6); c.fill(); c.fillStyle = 'rgba(240,255,190,.55)'; ell(c, x - (s.zx - s.x) * 0.035, y + 2, 3, 3); c.fill(); }
     // Teilchen
-    this.teil = this.teil.filter(p => (p.l += dt) < p.m); for (const p of this.teil) { p.x += p.vx * dt; p.y += p.vy * dt; const a = 1 - p.l / p.m; c.globalAlpha = Math.min(1, a * 1.6); if (p.tot) { const art = p.art, q = krabbler(art, p.o, 0), k = KGR[art] / KS; c.globalAlpha = a * 0.75; c.save(); c.translate(p.x, p.y); c.rotate(p.w); c.scale(k, -k * (0.4 + a * 0.6)); c.drawImage(q, -q.width / 2, -q.height / 2); c.restore(); } else { p.vx *= 1 - 2.2 * dt; p.vy *= 1 - 2.2 * dt; c.fillStyle = p.f; if (p.blatt) { c.beginPath(); c.ellipse(p.x, p.y, p.r * 1.7, p.r * 0.8, p.l * 7 + p.r, 0, TAU); } else ell(c, p.x, p.y, p.r * a + 0.4, p.r * a + 0.4); c.fill(); } } c.globalAlpha = 1;
+    this.teil = this.teil.filter(p => (p.l += dt) < p.m); for (const p of this.teil) { p.x += p.vx * dt; p.y += p.vy * dt; const a = 1 - p.l / p.m; c.globalAlpha = Math.min(1, a * 1.6); if (p.tot) { const art = p.art, q = krabbler(art, p.o, 0, g.volk[p.o]?.skin), k = KGR[art] / KS; c.globalAlpha = a * 0.75; c.save(); c.translate(p.x, p.y); c.rotate(p.w); c.scale(k, -k * (0.4 + a * 0.6)); c.drawImage(q, -q.width / 2, -q.height / 2); c.restore(); } else { p.vx *= 1 - 2.2 * dt; p.vy *= 1 - 2.2 * dt; c.fillStyle = p.f; if (p.blatt) { c.beginPath(); c.ellipse(p.x, p.y, p.r * 1.7, p.r * 0.8, p.l * 7 + p.r, 0, TAU); } else ell(c, p.x, p.y, p.r * a + 0.4, p.r * a + 0.4); c.fill(); } } c.globalAlpha = 1;
     this.ringe = this.ringe.filter(r => (r.l += dt * 1.6) < 1); for (const r of this.ringe) if (r.l > 0) { c.strokeStyle = r.f; c.globalAlpha = 1 - r.l; c.lineWidth = 9 * (1 - r.l) + 1; ell(c, r.x, r.y, r.r + r.l * 105, (r.r + r.l * 105) * 0.86); c.stroke(); } c.globalAlpha = 1;
     this.saft.oben(c);
     if (g.horn && g.horn.modus !== 'tot') this.hornisse(g.horn, t);
@@ -271,7 +273,7 @@ class Buehne {
     if (z.nach != null && z.halt > 0.12) { const n = g.n[z.nach]; c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 13; ell(c, n.x, n.y, n.r + 24, n.r + 24); c.stroke(); c.strokeStyle = '#ffd23f'; c.lineWidth = 9; c.beginPath(); c.arc(n.x, n.y, n.r + 24, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, z.halt)); c.stroke(); }
   }
   nest(n, t, dt, ui) {
-    const c = this.c, g = this.g, f = FARBE[n.o]; this.puls[n.i] = Math.max(0, this.puls[n.i] - dt * 3); const p = this.puls[n.i], v = n.o ? n.art : 'frei', b = nestBild(n.bau || (n.fest ? 'loch' : v), n.g, n.o), s = b.width / NS;
+    const c = this.c, g = this.g, f = FARBE[n.o]; this.puls[n.i] = Math.max(0, this.puls[n.i] - dt * 3); const p = this.puls[n.i], v = n.o ? n.art : 'frei', b = nestBild(n.bau || (n.fest ? 'loch' : v), n.g, n.o, n.fest ? '' : g.volk[n.o]?.skin), s = b.width / NS;
     if (ui.wahl?.has(n.i)) { c.strokeStyle = '#fffbe0'; c.lineWidth = 5; c.setLineDash([18, 10]); c.lineDashOffset = -t * 30; ell(c, n.x, n.y + 6, n.r * 1.42, n.r * 1.16); c.stroke(); c.setLineDash([]); }
     else if (ui.ueber === n.i) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 4; ell(c, n.x, n.y + 6, n.r * 1.4, n.r * 1.14); c.stroke(); }
     if (n.mut > 0) { c.save(); c.translate(n.x, n.y + 4); c.rotate(t * 0.8); c.fillStyle = `rgba(255,210,50,${Math.min(1, n.mut) * (0.75 + Math.sin(t * 6) * 0.2)})`; for (let i = 0; i < 12; i++) { c.rotate(TAU / 12); c.beginPath(); c.moveTo(n.r * 1.25, -5); c.lineTo(n.r * 1.62, 0); c.lineTo(n.r * 1.25, 5); c.fill(); } c.restore(); }
@@ -279,7 +281,7 @@ class Buehne {
     // Krabbler auf dem Nest zeigen, wie voll es ist
     if (n.bau === 'tempel') { const q = n.lad / REGEL.tempelZeit, y = n.y - n.r * 1.05 + Math.sin(t * 2) * 4, s = 9 + q * 9; if (q >= 1) { c.fillStyle = `rgba(150,225,255,${0.35 + Math.sin(t * 5) * 0.15})`; ell(c, n.x, y, s * 2.1, s * 2.1); c.fill(); } c.fillStyle = q >= 1 ? '#d8f6ff' : '#5fb2cf'; c.beginPath(); c.moveTo(n.x, y - s * 1.5); c.quadraticCurveTo(n.x + s * 1.3, y + s * 0.2, n.x, y + s); c.quadraticCurveTo(n.x - s * 1.3, y + s * 0.2, n.x, y - s * 1.5); c.fill(); if (n.o) { c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 7; ell(c, n.x, y, 27, 27); c.stroke(); c.strokeStyle = '#d8f6ff'; c.lineWidth = 4.5; c.beginPath(); c.arc(n.x, y, 27, -Math.PI / 2, -Math.PI / 2 + TAU * q); c.stroke(); } }
     if (n.bau === 'labor' && n.o && !ruhig) for (let i = 0; i < 3; i++) { const q = (t * 0.45 + i / 3) % 1; c.fillStyle = `rgba(201,162,255,${1 - q})`; ell(c, n.x + Math.sin(i * 4 + t) * n.r * 0.5, n.y - n.r * 0.5 - q * 46, 6 - q * 3, 6 - q * 3); c.fill(); }
-    if (n.o && !n.fest) { const k = Math.min(9, Math.floor(n.z / 6)); for (let i = 0; i < k; i++) { const w = t * (0.25 + i % 3 * 0.09) * (i % 2 ? 1 : -1) + i * 2.4, x = n.x + Math.cos(w) * n.r * (0.75 + i % 3 * 0.17), y = n.y + 6 + Math.sin(w) * n.r * (0.52 + i % 3 * 0.13), q = krabbler(v, n.o, Math.floor((t * 6 + i) % 6)), m = KGR[v] / KS * 0.72; c.save(); c.translate(x, y); c.rotate(Math.atan2(Math.cos(w) * 0.7, -Math.sin(w)) + (i % 2 ? 0 : Math.PI)); c.scale(m, m); c.drawImage(q, -q.width / 2, -q.height / 2); c.restore(); } }
+    if (n.o && !n.fest) { const k = Math.min(9, Math.floor(n.z / 6)); for (let i = 0; i < k; i++) { const w = t * (0.25 + i % 3 * 0.09) * (i % 2 ? 1 : -1) + i * 2.4, x = n.x + Math.cos(w) * n.r * (0.75 + i % 3 * 0.17), y = n.y + 6 + Math.sin(w) * n.r * (0.52 + i % 3 * 0.13), q = krabbler(v, n.o, Math.floor((t * 6 + i) % 6), g.volk[n.o].skin), m = KGR[v] / KS * 0.72; c.save(); c.translate(x, y); c.rotate(Math.atan2(Math.cos(w) * 0.7, -Math.sin(w)) + (i % 2 ? 0 : Math.PI)); c.scale(m, m); c.drawImage(q, -q.width / 2, -q.height / 2); c.restore(); } }
     if (n.fest) return;
     if (n.o) this.fahne(n, f, t);
     n.pp = Math.max(0, (n.pp || 0) - dt * 5); if (n.turm && !n.bau) { const u = this.turmOrt(n); if (n.turm > 1) { c.save(); c.translate(u.x + 17, u.y + 11); malPilz(c, n.o, 0.78, n.pp); c.restore(); } c.save(); c.translate(u.x, u.y + 8); malPilz(c, n.o, 1.12, n.pp); c.restore(); }
@@ -288,7 +290,7 @@ class Buehne {
     // Zahl
     const txt = g.nebel > 0 && !g.freund(n.o, 1) && !(g.nebelVon && g.freund(g.nebelVon, 1)) && !this.demo ? '?' : String(Math.max(0, Math.floor(n.z + 0.001))), y = n.y + n.r * 0.86, gr = Math.max(24, 15 / this.s); c.font = `800 ${gr}px Grandstander,"Trebuchet MS",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; const br = Math.max(gr * 1.7, c.measureText(txt).width + gr * 0.8), ho = gr * 1.3; c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(n.x - br / 2, y - ho / 2 + 3, br, ho, ho / 2); c.fill(); c.fillStyle = n.o ? f.d : '#5b4d38'; c.beginPath(); c.roundRect(n.x - br / 2, y - ho / 2, br, ho, ho / 2); c.fill(); if (n.o) { c.save(); c.clip(); c.fillStyle = f.a; c.fillRect(n.x - br / 2, y - ho / 2, br * (txt === '?' ? 0.5 : Math.min(1, n.z / n.cap)), ho); c.restore(); } c.strokeStyle = n.z >= n.cap && n.o && txt !== '?' ? '#ffd23f' : 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.beginPath(); c.roundRect(n.x - br / 2, y - ho / 2, br, ho, ho / 2); c.stroke(); c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = n.o ? f.d : '#3d3222'; c.strokeText(txt, n.x, y + gr * 0.08); c.fillStyle = '#fff'; c.fillText(txt, n.x, y + gr * 0.08);
     // Käferart gross neben der Zahl, damit man die Konter sofort sieht
-    if (n.o && !this.demo) { const R0 = ho * 0.86, ax = n.x - br / 2 - R0 * 0.72; c.fillStyle = 'rgba(0,0,0,.35)'; ell(c, ax, y + 3, R0, R0); c.fill(); c.fillStyle = '#fff8dc'; ell(c, ax, y, R0, R0); c.fill(); c.strokeStyle = f.d; c.lineWidth = 2.5; c.stroke(); const q = krabbler(n.art, n.o, 1), m = R0 * 2.9 / q.width; c.save(); c.translate(ax, y); c.rotate(-0.5); c.scale(m, m); c.drawImage(q, -q.width / 2, -q.height / 2); c.restore(); }
+    if (n.o && !this.demo) { const R0 = ho * 0.86, ax = n.x - br / 2 - R0 * 0.72; c.fillStyle = 'rgba(0,0,0,.35)'; ell(c, ax, y + 3, R0, R0); c.fill(); c.fillStyle = '#fff8dc'; ell(c, ax, y, R0, R0); c.fill(); c.strokeStyle = f.d; c.lineWidth = 2.5; c.stroke(); const q = krabbler(n.art, n.o, 1), m = R0 * 3.14 / q.width; c.save(); c.translate(ax, y); c.rotate(-0.5); c.scale(m, m); c.drawImage(q, -q.width / 2, -q.height / 2); c.restore(); }
     if (ui.zug && ui.zug.nach === n.i && !g.freund(n.o, 1) && !ui.zug.sp) this.vorteil(n, ui.zug);
   }
   vorteil(n, zug) {

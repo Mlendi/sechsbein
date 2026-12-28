@@ -1,10 +1,10 @@
 # Hinweise für Agents
 
-- Kein Build. Einzige Bibliothek ist PeerJS für den Mehrspieler. Die Skripte teilen sich den globalen Bereich, Reihenfolge: engine, levels, sprache, render, effekte, netz, musik, ton, ui.
+- Kein Build. Einzige Bibliothek ist PeerJS für den Mehrspieler. Die Skripte teilen sich den globalen Bereich, Reihenfolge: engine, levels, fortschritt, sprache, render, effekte, skins, netz, musik, ton, ui.
 - Vor jedem Push auf `main` `node test/version.js neu` ausführen. Das erhöht die Zahl hinter `?v=` in `index.html` und in `sw.js`. Sonst mischen Browser alte und neue Dateien, und das Spiel startet nicht.
 - Neue Texte: im Code auf Deutsch in `spr('…')` oder spr`…${wert}…` setzen und in `EN` (`sprache.js`) übersetzen, danach `node test/sprache.js`. Neue Dateien, die offline nötig sind, in `ALLES` in `sw.js` eintragen.
 - Rangliste ohne Server: `karteIch` und `karteNehmen` in `ui.js`. Punkte kommen von fremden Geräten, also immer prüfen und mit `esc` ausgeben.
-- `engine.js` und `levels.js` dürfen nichts vom Browser verwenden (kein DOM, kein `window`), sonst laufen die Tests unter Node nicht.
+- `engine.js`, `levels.js` und `fortschritt.js` dürfen nichts vom Browser verwenden (kein DOM, kein `window`), sonst laufen die Tests unter Node nicht.
 - Alles, was ein Mensch im Spiel tut, läuft über `tu(...)` in `ui.js` und `Spiel.befehl(...)` in `engine.js`. Neue Aktionen dort ergänzen und Eingaben prüfen, sonst gehen sie im Mehrspieler nicht.
 - Mehrspieler: Auf jedem Gerät ist das eigene Volk die Nummer 1. Neue Zustände in Nestern, Wegen oder Völkern müssen in `schnapp` und `uebernimm` (`netz.js`), sonst sehen Gäste sie nicht. Ändert sich das Format, `NETZ_VERSION` erhöhen. Danach `node test/netz.js`.
 - Im Mehrspieler sieht jede Person dieselben Farben (`farbenFuer`), dieselbe Kartenlage (`festHoch`) und dieselbe Reihenfolge in den Leisten (`platz`). Farben nie fest verdrahten, immer `FARBE[o]` lesen.
@@ -24,3 +24,8 @@
 - Musik (`musik.js`): eigenes Thema, keine fremden Melodien. Lautstärken stehen in `MISCHUNG`. Nach Änderungen mit einem `OfflineAudioContext` rendern und prüfen, dass der Bass unter 80 Hz höchstens etwa 45 % der Energie hat, sonst fehlt auf Handys die Melodie.
 - Texte: Schweizer Schreibweise (ss statt ß), Du-Form, keine Gedankenstriche.
 - World War Bug (früher Sechsbein, darum heissen Speicherstand und Raumkennung noch so) ist ein eigenständiges Spiel. Keine Namen, Figuren, Grafiken oder Levels aus anderen Spielen übernehmen.
+- Gold, Stufen, Login-Bonus, Tagesaufgaben: Alle Zahlen und Rechnungen stehen in `fortschritt.js` (`LOHNREGEL`, `AUFGABEN`), Speichern und Anzeige in `ui.js` (`abrechnung`, `heuteSeite`, `laden`). Nach Änderungen `node test/fortschritt.js`, das zeigt auch, nach wie vielen Tagen man welche Skins hat.
+- Gold nie als Kontostand speichern. Gespeichert ist `S.verdient`, davon gehen die Preise von `S.skins` ab (`goldVon`). Sonst lässt es sich mit einem alten Spielstand-Link verdoppeln.
+- Gold in der Partie: Befehl `gold`, Beutel in `volk[o].beutel`. Er zählt nur bei einem Sieg. Obergrenze pro Partie in `REGEL`, pro Tag in `LOHNREGEL`.
+- Skins (`skins.js`, Liste `SKINS` in `fortschritt.js`) sind reine Optik und dürfen nie einen Vorteil geben. Die Volksfarbe muss erkennbar bleiben, sonst `rand: true`. Nur eigene Motive, keine fremden Figuren oder Marken. Neue Skins an allen vier Käferarten und in Spielgrösse ansehen.
+- Ohne Server lassen sich Punkte und Gold auf dem eigenen Gerät fälschen. Für eine öffentliche Rangliste braucht es einen Server, der Partien nachrechnet.
