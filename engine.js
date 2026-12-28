@@ -21,7 +21,7 @@ const REGEL = {
   mutZeit: 10, mutPlus: 1.25, mutAb: 5,
   spinne: 40, zuckerZeit: 30, regenZeit: 15, regenTempo: 0.3,
   vorratMin: 8,
-  konter: 1.12, umbrut: 6, opfer: 15, spinnenHp: 34,
+  konter: 1.12, umbrut: 6, opfer: 15, goldKaefer: 15, goldPro: 10, goldMax: 60, spinnenHp: 34,
   raserei: 25, raserZeit: 12, eilbrut: 25, eilZahl: 7, gift: 30, giftZeit: 6,
   vogelWarn: 6, astZeit: 20, nebelZeit: 16
 };
@@ -51,8 +51,8 @@ class Spiel {
     this.volk = [null, { art: opt.art || 'ameise', stil: 'mensch', evo }];
     level.gegner.forEach(g => this.volk.push({ art: g.art, stil: g.stil || 'normal', evo: { tempo: 0, kraft: 0, brut: 0, ...(this.stufeEvo(level, opt)) } }));
     // Mehrspieler: opt.volk beschreibt alle Völker selbst (Mensch oder KI, Name, Team)
-    if (opt.volk) { this.mp = true; this.menschen = opt.volk.some(q => q.stil === 'mensch'); this.volk = [null, ...opt.volk.map(q => ({ art: q.art, stil: q.stil, name: q.name, team: q.team, evo: { tempo: 0, kraft: 0, brut: 0 } }))]; }
-    this.volk.forEach(v => { if (v) { v.lebt = true; v.team ??= this.volk.indexOf(v); v.besiegt = 0; v.baum = {}; v.essenz = v === this.volk[1] ? opt.startEssenz || 0 : 0; v.rasend = 0; v.krone = 0; v.denk = 1.5 + this.rnd() * 1.5; } });
+    if (opt.volk) { this.mp = true; this.menschen = opt.volk.some(q => q.stil === 'mensch'); this.volk = [null, ...opt.volk.map(q => ({ art: q.art, stil: q.stil, name: q.name, team: q.team, skin: q.skin, evo: { tempo: 0, kraft: 0, brut: 0 } }))]; }
+    this.volk.forEach(v => { if (v) { v.lebt = true; v.team ??= this.volk.indexOf(v); v.besiegt = 0; v.beutel = 0; v.baum = {}; v.essenz = v === this.volk[1] ? opt.startEssenz || 0 : 0; v.rasend = 0; v.krone = 0; v.denk = 1.5 + this.rnd() * 1.5; } });
     this.stufe = opt.stufe || 'normal';
     this.n = level.nester.map((q, i) => ({ i, x: q[0], y: q[1], g: q[2], o: q[3], z: q[4], turm: q[6] === 'wacht' ? 3 : q[5] || 0, bau: BAUTEN[q[6]] ? q[6] : null, fest: q[6] === 'loch', lad: 0, art: q[3] ? this.volk[q[3]].art : null, gift: 0, artT: -99, takt: 0, vorrat: null, vt: 0, auftrag: [], mut: 0, angriff: null, zucker: 0, treffer: -9, ...GROESSE[q[2]], cap0: GROESSE[q[2]].cap }));
     const mehr = { hart: 1.1, albtraum: 1.4 }[this.stufe]; if (mehr) this.n.forEach(n => { if (n.o > 1 && !n.fest) n.z = Math.round(n.z * mehr); });
@@ -104,6 +104,9 @@ class Spiel {
   lerne(o, k) { const v = this.volk[o]; if (!this.kannLernen(o, k) || v.essenz < BAUM[k].preis) return false; v.essenz -= BAUM[k].preis; v.baum[k] = true; this.melde('gelernt', { o, was: k }); return true; }
   umbrueten(i, art, o) { const n = this.n[i]; if (n.o !== o || n.art === art || n.z < REGEL.umbrut + 1) return false; n.z = Math.max(1, (n.z - REGEL.umbrut) * ARTEN[art].brut / ARTEN[n.art].brut); n.art = art; n.artT = this.t; n.auftrag = []; this.melde('umbrut', { n: i, o }); return true; }
   opfere(i, o) { const n = this.n[i]; if (n.o !== o || n.z < REGEL.opfer + 1) return false; n.z -= REGEL.opfer; this.gib(o, REGEL.opfer); this.melde('opfer', { n: i, o }); return true; }
+  // Käfer gegen Gold tauschen. Der Beutel zählt nur bei einem Sieg (fortschritt.js). Wer schon 75 % hält, kann nicht mehr tauschen, sonst liesse sich ein sicherer Sieg ausmelken
+  goldGeht(o) { return !this.level.training && !this.level.endlos && !this.fertig && this.volk[o].beutel < REGEL.goldMax && !this.volk.some((v, i) => v && v.krone > 0 && this.freund(i, o)); }
+  goldopfer(i, o) { const n = this.n[i]; if (n.o !== o || n.z < REGEL.goldKaefer + 1 || !this.goldGeht(o)) return false; n.z -= REGEL.goldKaefer; this.volk[o].beutel += REGEL.goldPro; this.melde('gold', { n: i, o }); return true; }
   zauber(k, o, i) {
     const v = this.volk[o], n = i != null ? this.n[i] : null; if (v.essenz < REGEL[k]) return false;
     if (k === 'raserei') { if (v.rasend > 0) return false; v.rasend = REGEL.raserZeit; } else if (k === 'eilbrut') { if (!n || n.o !== o) return false; n.z += REGEL.eilZahl; } else { if (!n || this.freund(n.o, o) || n.fest || n.gift > 0) return false; n.gift = REGEL.giftZeit; n.giftMenge = n.z * 0.4 / REGEL.giftZeit; n.giftVon = o; }
@@ -321,6 +324,7 @@ class Spiel {
       case 'turm': return nest(x) && this.baueTurm(x, o);
       case 'art': return nest(x) && art(y) && this.umbrueten(x, y, o);
       case 'opfer': return nest(x) && this.opfere(x, o);
+      case 'gold': return nest(x) && this.goldopfer(x, o);
       case 'boost': return ['raserei', 'eilbrut', 'gift'].includes(x) && (x === 'raserei' || nest(y)) && this.zauber(x, o, x === 'raserei' ? undefined : y);
       case 'lerne': return Object.hasOwn(BAUM, x) && this.lerne(o, x);
       case 'spinne': { const q = this.spinnen.find(q => q.id === x); return !!q && nest(y) && y !== q.ort && this.schickeSpinne(q, y, o); }
