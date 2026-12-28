@@ -30,16 +30,16 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
 <style>
 #titel{display:flex;align-items:center;background:linear-gradient(90deg,#0e2a1ae8 0,#0e2a1ab0 38%,#0e2a1a00 72%)}
 #titel>div{display:grid;gap:18px;width:min(430px,100%);margin-left:clamp(0px,3vw,60px)}
-#zuprofil{position:absolute;right:18px;top:16px;display:flex;gap:10px;align-items:center;background:#0b2115d9;z-index:1}#zuprofil span{display:flex;gap:5px;align-items:center;color:var(--pollen)}#titel h1{font-size:clamp(56px,8.6vw,92px);line-height:.92;font-weight:900;letter-spacing:-.03em;color:#fff;text-shadow:0 3px 0 #0b2115,0 7px 0 #0b211588}
+#titel #ecke{position:absolute;right:16px;top:14px;display:flex;gap:9px;margin:0;width:auto;z-index:1;flex-wrap:wrap;justify-content:flex-end}#ecke button{background:#0b2115d9;padding-inline:14px}#ecke [aria-pressed=false]{opacity:.7}#zuprofil{display:flex;gap:10px;align-items:center}@media(max-width:700px){#ecke button{font-size:14px;padding-inline:11px}}@media(max-width:700px) and (max-height:740px){#titel>div>p{display:none}#titel>div:not(#ecke){gap:12px;padding-top:62px}}#zuprofil span{display:flex;gap:5px;align-items:center;color:var(--pollen)}#titel h1{font-size:clamp(56px,8.6vw,92px);line-height:.92;font-weight:900;letter-spacing:-.03em;color:#fff;text-shadow:0 3px 0 #0b2115,0 7px 0 #0b211588}
 #titel p{font-size:18px;font-weight:700;max-width:32ch}#titel nav{display:grid;gap:12px}.mehrk{background:var(--du);box-shadow:0 4px 0 #07605a;font-size:18px}.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:700px){#titel{align-items:end;background:linear-gradient(0deg,#0e2a1af2 0,#0e2a1ad0 48%,#0e2a1a00 82%)}#titel>div{width:100%;margin:0}#titel h1{font-size:17vw}}
 </style>
-<section class="blatt" id="titel"><button id="zuprofil">Profil</button><div>
+<section class="blatt" id="titel"><div id="ecke"><button id="zuprofil">Profil</button><button data-ton>Geräusche an</button><button data-musik>Musik an</button></div><div>
   <h1>World War Bug</h1>
   <p>Schick deine Käfer los, hol dir die Nester und bring die ganze Wiese zum Krabbeln.</p>
   <nav><p id="neuhier" hidden>Neu hier? Das Training erklärt dir in 2 Minuten alles Wichtige.</p><button class="haupt" id="los">Spiel starten</button>
   <button id="zumehr" class="mehrk">Mit Freunden spielen</button>
-  <div class="zwei"><button id="zulevels">Level</button><button id="zufrei">Freies Spiel</button><button id="zutraining">Training</button><button id="zuhilfe">So geht’s</button><button data-ton>Geräusche an</button><button data-musik>Musik an</button></div></nav>
+  <div class="zwei"><button id="zulevels">Level</button><button id="zufrei">Freies Spiel</button><button id="zuendlos">Endlosmodus</button><button id="zutraining">Training</button><button id="zuhilfe" style="grid-column:1/-1">So geht’s</button></div></nav>
 </div></section>
 
 <style>
