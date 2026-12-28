@@ -58,8 +58,10 @@ function verbinde(nester, max = 470) {
   return wege;
 }
 /* Ringkarte: jedes Volk bekommt den gleichen Abschnitt, gedreht um die Mitte */
-function ringkarte(seed, voelker, ziel, bau = null, labore = false) {
-  const R = rng(seed), m = Math.max(3, Math.round((ziel - 1) / voelker)), gr = Math.sqrt(ziel / 18), rx = 860 * gr, ry = 455 * gr, cx = rx + 140, cy = ry + 130, st = Math.PI * 2 / voelker, ort = (r, w, s) => { const a = Math.PI + w + s * st; return [cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r]; };
+// fair: jeder Startplatz ist genau gleich gut. 4 Völker werden gespiegelt, 3, 5 und 6 sitzen auf einem echten Kreis.
+function ringkarte(seed, voelker, ziel, bau = null, labore = false, fair = false) {
+  if (fair && voelker === 4) return spiegelkarte(seed, ziel, bau, labore);
+  const R = rng(seed), m = Math.max(3, Math.round((ziel - 1) / voelker)), gr = Math.sqrt(ziel / 18), rund = fair && voelker > 2, rx = (rund ? 640 : 860) * gr, ry = (rund ? 640 : 455) * gr, cx = rx + 140, cy = ry + 130, st = Math.PI * 2 / voelker, ort = (r, w, s) => { const a = Math.PI + w + s * st; return [cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r]; };
   let bestes = null;
   for (let v = 0; v < 260; v++) {
     const basis = [[0.98, 0, 'l'], [0.94 + R() * 0.06, st * (0.42 + R() * 0.16), 's']]; for (let i = 2; i < m; i++) basis.push([0.4 + R() * 0.42, st * R(), 'mms'[i % 3]]);
@@ -70,6 +72,17 @@ function ringkarte(seed, voelker, ziel, bau = null, labore = false) {
   // Zwei Labore auf gegenüberliegenden Seiten, nur wenn das für alle aufgeht
   if (labore && voelker % 2 === 0) for (const s of [0, voelker / 2]) { const q = nester[s * m + 2]; q[6] = 'labor'; q[4] = 12; }
   return { nester, wege: verbinde(nester, 520) };
+}
+function spiegelkarte(seed, ziel, bau, labore) {
+  const R = rng(seed), m = Math.max(3, Math.round((ziel - 1) / 4)), gr = Math.sqrt(ziel / 18), hx = 880 * gr, hy = 480 * gr, cx = hx + 140, cy = hy + 130, Q = [[-1, -1], [-1, 1], [1, 1], [1, -1]]; let bestes = null;
+  for (let v = 0; v < 400; v++) {
+    const basis = [[0.93, 0.86, 'l']]; for (let i = 1; i < m; i++) basis.push([0.14 + R() * 0.82, 0.2 + R() * 0.78, 'mms'[i % 3]]);
+    const p = [[cx, cy]]; for (const [a, b] of Q) basis.forEach(q => p.push([cx + a * q[0] * hx, cy + b * q[1] * hy])); let eng = 1e9;
+    for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) eng = Math.min(eng, Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1])); if (!bestes || eng > bestes.eng) bestes = { eng, basis };
+  }
+  const nester = []; Q.forEach(([a, b], s) => bestes.basis.forEach((q, i) => nester.push([Math.round(cx + a * q[0] * hx), Math.round(cy + b * q[1] * hy), q[2], i ? 0 : s + 1, i ? (q[2] === 'm' ? 11 : 8) : 22]))); nester.push([Math.round(cx), Math.round(cy), 'l', 0, bau ? 16 : 24, 0, bau]);
+  if (labore) for (const s of [0, 2]) { const q = nester[s * m + 1]; q[6] = 'labor'; q[4] = 12; }
+  return { nester, wege: verbinde(nester, 620) };
 }
 const mitteWege = (K, n) => { const m = K.nester.length - 1; return K.wege.map((w, i) => i).filter(i => K.wege[i][0] === m || K.wege[i][1] === m).slice(0, n).map(i => [i, 0.5]); };
 {
@@ -111,12 +124,24 @@ const ENDLOS = { name: 'Endlos', land: 'daemmer', endlos: true, stufe: 'normal',
   tipps: ['Aus den drei Erdlöchern kommen immer grössere Wellen. Die Löcher kannst du nicht erobern.', 'Oben steht, welche Art als Nächstes kommt. Stell deine Nester rechtzeitig darauf ein.'],
   nester: [[800, 470, 'l', 1, 26], [520, 380, 'm', 1, 14], [1080, 380, 'm', 1, 14], [800, 730, 'm', 0, 8], [500, 640, 's', 0, 8], [1100, 640, 's', 0, 8], [800, 230, 's', 0, 12, 0, 'labor'], [300, 200, 's', 2, 1, 0, 'loch'], [1300, 200, 's', 2, 1, 0, 'loch'], [280, 780, 's', 2, 1, 0, 'loch'], [1320, 780, 'm', 0, 12, 0, 'tempel']],
   wege: [[0, 1, 20], [0, 2, -20], [0, 3, 0], [1, 4, 20], [2, 5, -20], [3, 4, -20], [3, 5, 20], [1, 6, -30], [2, 6, 30], [7, 1, 20], [8, 2, -20], [9, 4, 20], [10, 5, -20], [0, 6, 0]] };
+/* Training: Schritt für Schritt. fertig(g) sagt, wann es weitergeht, vor(g) bereitet den Schritt vor */
+const TRAINING = { name: 'Training', land: 'wiese', training: true, stufe: 'leicht', zeit: 0, gegner: [{ art: 'kaefer', stil: 'mensch' }], tipps: [],
+  nester: [[300, 470, 'l', 1, 26], [660, 300, 'm', 0, 6], [680, 660, 's', 0, 7], [1050, 470, 'm', 0, 9], [1370, 470, 'm', 2, 16]], wege: [[0, 1, -40], [0, 2, 40], [1, 3, -30], [2, 3, 30], [3, 4, 0]],
+  schritte: [
+    { text: 'Zieh von deinem türkisen Nest zum Schneckenhaus, wie es der Finger zeigt, und lass los. Die Hälfte deiner Käfer läuft hin und erobert es.', finger: [0, 1], fertig: g => g.n[1].o === 1 },
+    { text: 'Geschafft! Unten stellst du ein, wie viele mitgehen. Wähle «Alle» und erobere das zweite Schneckenhaus.', finger: [0, 2], vor: g => { g.n[0].z = Math.max(g.n[0].z, 20); }, fertig: g => g.n[2].o === 1 },
+    { text: 'Jetzt eine Nachschubstrasse: Zieh nochmals denselben Weg wie der Finger und halte am Ziel still, bis der gelbe Ring voll ist. Neue Käfer laufen ab dann von selbst.', finger: [0, 1], halt: true, fertig: g => g.n.some(n => n.o === 1 && n.vorrat != null) },
+    { text: 'Tippe das Nest am Ende der Strasse an und baue einen Pilzturm. Er kostet 20 Käfer und schiesst auf alles Fremde in seinem Kreis.', vor: g => { g.n[1].z = Math.max(g.n[1].z, 34); }, fertig: g => g.n.some(n => n.o === 1 && n.turm) },
+    { text: 'Das rote Volk sind Nashornkäfer. Ameisen schlagen sie. Tippe ein Nest an und wechsle dort zu Ameisen, falls es noch keine hat.', vor: g => { g.n[1].z = Math.max(g.n[1].z, 20); }, fertig: g => g.n.some(n => n.o === 1 && n.art === 'ameise') },
+    { text: 'Besiegte Käfer geben Essenz. Ich schenke dir 20. Öffne unten den Skilltree und lerne etwas.', vor: g => { g.volk[1].essenz = Math.max(g.volk[1].essenz, 20); }, fertig: g => Object.keys(g.volk[1].baum).length > 0 },
+    { text: 'Zum Schluss der Angriff: Erobere zuerst das Nest in der Mitte und dann das rote. Tipp: Rahmen ziehen wählt mehrere Nester aus.', vor: g => { for (const n of g.n) if (n.o === 1) n.z = Math.max(n.z, 24); }, fertig: g => g.n[4].o === 1 }
+  ] };
 LEVEL.forEach((L, i) => { L.evo = [0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 3, 3, 3, 3, 4, 4][i]; });
 
 /* Zufallskarte: fair, weil sie in der Mitte gespiegelt bzw. gedreht ist */
 function zufallskarte(seed, gegner, gross = 'klein', wild = false) {
-  if (gross !== 'klein' || gegner > 3) {
-    const Q = rng(seed * 7 + 1), K = ringkarte(seed, gegner + 1, gross === 'riesig' ? 26 : gegner > 3 ? 19 : 16, ['tempel', 'labor', 'wacht'][seed % 3], gross === 'riesig'), st = ['stuermer', 'baumeister', 'sammler', 'normal'], ar = Object.keys(ARTEN), karte = { ...K, name: 'Freies Spiel', land: ['wiese', 'wald', 'daemmer', 'regen', 'glut'][Math.floor(Q() * 5)], gegner: Array.from({ length: gegner }, () => ({ art: ar[Math.floor(Q() * 3)], stil: st[Math.floor(Q() * 4)] })), zeit: 400, tipps: [], zucker: { erst: 14, alle: 26 }, spinnen: mitteWege(K, wild ? 2 : 1) };
+  if (gross !== 'klein' || gegner > 3 || gegner === 2) {
+    const Q = rng(seed * 7 + 1), K = ringkarte(seed, gegner + 1, gross === 'riesig' ? 26 : gross === 'klein' ? (gegner > 3 ? 16 : 13) : gegner > 3 ? 19 : 17, ['tempel', 'labor', 'wacht'][seed % 3], false, true), st = ['stuermer', 'baumeister', 'sammler', 'normal'], ar = Object.keys(ARTEN), karte = { ...K, name: 'Freies Spiel', land: ['wiese', 'wald', 'daemmer', 'regen', 'glut'][Math.floor(Q() * 5)], gegner: Array.from({ length: gegner }, () => ({ art: ar[Math.floor(Q() * 3)], stil: st[Math.floor(Q() * 4)] })), zeit: 400, tipps: [], zucker: { erst: 14, alle: 26 }, spinnen: mitteWege(K, wild ? 2 : 1) };
     return wild ? wildes(karte, Q) : karte;
   }
   const R = rng(seed), land = ['wiese', 'wald', 'daemmer', 'regen', 'glut'][Math.floor(R() * 5)];

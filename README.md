@@ -1,6 +1,8 @@
 # Sechsbein
 
-Echtzeit-Strategiespiel mit Käfervölkern. Läuft ohne Build und ohne Abhängigkeiten direkt im Browser.
+Echtzeit-Strategiespiel mit Käfervölkern. Läuft ohne Build direkt im Browser, allein oder mit bis zu 4 Personen.
+
+Spielen: https://mlendi.github.io/sechsbein/ (sobald GitHub Pages eingeschaltet ist: Settings, Pages, Branch `main`)
 
 ## Starten
 
@@ -11,10 +13,20 @@ Echtzeit-Strategiespiel mit Käfervölkern. Läuft ohne Build und ohne Abhängig
 | Datei | Inhalt |
 |---|---|
 | `engine.js` | Spielregeln, Skilltree (`BAUM`), Gebäude (`BAUTEN`), Werte (`ARTEN`, `REGEL`), Gegner-KI (`denke`, `STUFEN`) |
-| `levels.js` | 16 Level, Sternziele (`ZIEL`), Endloskarte, Generator für Zufallskarten |
+| `levels.js` | 16 Level, Training (`TRAINING`), Sternziele (`ZIEL`), Endloskarte, Generator für Zufallskarten |
 | `render.js` | Gesamte Grafik auf Canvas, per Code gezeichnet |
+| `netz.js` | Mehrspieler: Verbindung, Warteraum, Abgleich zwischen Gastgeber und Gästen |
+| `peerjs.min.js` | Fremde Bibliothek für die Direktverbindung (MIT, siehe `LIZENZEN.md`), wird erst im Mehrspieler geladen |
 | `ui.js` | Ton, Menüs, Steuerung, Speicherstand |
 | `index.html` | Seite, Menüs, CSS |
+
+## Mehrspieler
+
+Wer eröffnet, ist Gastgeber und schickt den Link weiter. Beim Gastgeber läuft das echte Spiel, Gäste schicken nur Befehle und bekommen fünfmal pro Sekunde den Stand. Die Browser verbinden sich direkt über WebRTC. Der öffentliche Vermittlungsdienst von PeerJS bringt sie nur zusammen, einen eigenen Server braucht es nicht.
+
+Grenzen: Die Geräte sehen gegenseitig ihre IP-Adresse. Manche Firmen-, Schul- oder Handynetze blockieren Direktverbindungen, dann hilft ein anderes WLAN oder ein Hotspot. Schliesst der Gastgeber die Seite, ist die Partie vorbei.
+
+Lokal testen: `npx peer --port 9000` starten und vor den Skripten `window.SECHSBEIN_PEER = { host: 'localhost', port: 9000, path: '/', secure: false }` setzen.
 
 ## Testen
 
@@ -24,4 +36,7 @@ node test/balance.js  # vergleicht die Käferarten und misst Türme
 node test/stufen.js   # prüft, ob jede Schwierigkeitsstufe schwerer ist
 node test/strassen.js # Nachschubstrassen in allen Störfällen
 node test/ziele.js    # drittes Sternziel pro Level und Endlosmodus
+node test/staerke.js  # wie viel jeder Skill und Boost wert ist
+node test/mehrspieler.js # faire Startplätze und Teams
+node test/netz.js     # Abgleich Gastgeber und Gast, Befehle, Training
 ```
