@@ -5,11 +5,18 @@ const W = 1600, H = 900;
 const ARTEN = {
   ameise: { name: 'Waldameisen', gut: 'kaefer', tempo: 82, kraft: 1.0, zaeh: 1.0, brut: 1.14, turm: 1, kurz: 'Schnell und viele', text: 'Flitzen über die Wiese und vermehren sich rasch. Türme fegen sie weg.' },
   wanze: { name: 'Feuerwanzen', gut: 'ameise', tempo: 69, kraft: 1.17, zaeh: 1.12, brut: 0.98, turm: 1, kurz: 'Von allem etwas', text: 'Solide in allem. Gut, wenn du die Karte noch nicht kennst.' },
-  kaefer: { name: 'Nashornkäfer', gut: 'wanze', tempo: 53, kraft: 1.44, zaeh: 1.27, brut: 0.88, turm: 0.5, kurz: 'Langsam, stark, gepanzert', text: 'Türme machen ihnen nur halben Schaden. Ideal gegen befestigte Engpässe.' }
+  kaefer: { name: 'Nashornkäfer', gut: 'wanze', tempo: 53, kraft: 1.44, zaeh: 1.27, brut: 0.88, turm: 0.5, kurz: 'Langsam, stark, gepanzert', text: 'Türme machen ihnen nur halben Schaden. Ideal gegen befestigte Engpässe.' },
+  hopser: { name: 'Grashüpfer', gut: null, tempo: 88, kraft: 1.05, zaeh: 1.0, brut: 1.0, turm: 1, springt: true, kurz: 'Springt über alles', text: 'Hüpft über Äste, Wasser und Spinnen hinweg.' }
+};
+// Gebäude brüten nicht und zählen nicht für die 75 %. Wer sie halten will, muss dort Käfer opfern.
+const BAUTEN = {
+  tempel: { name: 'Tempel', text: 'Lädt 40 Sekunden, dann beschwörst du Regen, Nebel oder einen Ast.' },
+  labor: { name: 'Labor', text: 'Gibt 0,4 Essenz pro Sekunde.' },
+  wacht: { name: 'Alter Wachturm', text: 'Schiesst weiter als jeder Pilzturm. Lässt sich nur erobern.' }
 };
 const GROESSE = { s: { rate: 0.5, cap: 24, r: 40 }, m: { rate: 0.78, cap: 40, r: 50 }, l: { rate: 1.1, cap: 60, r: 62 } };
 const REGEL = {
-  turmKosten: 20, turm2Kosten: 25, turmReich: 165, turmTakt: [0, 0.36, 0.23],
+  turmKosten: 20, turm2Kosten: 25, turmReich: 165, turmTakt: [0, 0.36, 0.23, 0.3], tempelZeit: 40, labor: 0.4, wachtReich: 1.5,
   sieg: 0.75, siegZeit: 20,
   mutZeit: 10, mutPlus: 1.25, mutAb: 5,
   spinne: 40, zuckerZeit: 30, regenZeit: 15, regenTempo: 0.3,
@@ -43,10 +50,10 @@ class Spiel {
     const evo = opt.evo || { tempo: 0, kraft: 0, brut: 0 };
     this.volk = [null, { art: opt.art || 'ameise', stil: 'mensch', evo }];
     level.gegner.forEach(g => this.volk.push({ art: g.art, stil: g.stil || 'normal', evo: { tempo: 0, kraft: 0, brut: 0, ...(this.stufeEvo(level, opt)) } }));
-    this.volk.forEach(v => { if (v) { v.lebt = true; v.baum = {}; v.essenz = 0; v.rasend = 0; v.krone = 0; v.denk = 1.5 + this.rnd() * 1.5; } });
+    this.volk.forEach(v => { if (v) { v.lebt = true; v.baum = {}; v.essenz = v === this.volk[1] ? opt.startEssenz || 0 : 0; v.rasend = 0; v.krone = 0; v.denk = 1.5 + this.rnd() * 1.5; } });
     this.stufe = opt.stufe || 'normal';
-    this.n = level.nester.map((q, i) => ({ i, x: q[0], y: q[1], g: q[2], o: q[3], z: q[4], turm: q[5] || 0, art: q[3] ? this.volk[q[3]].art : null, gift: 0, artT: -99, takt: 0, vorrat: null, vt: 0, auftrag: [], mut: 0, angriff: null, zucker: 0, treffer: -9, ...GROESSE[q[2]], cap0: GROESSE[q[2]].cap }));
-    if (this.stufe === 'albtraum') this.n.forEach(n => { if (n.o > 1) n.z = Math.round(n.z * 1.4); });
+    this.n = level.nester.map((q, i) => ({ i, x: q[0], y: q[1], g: q[2], o: q[3], z: q[4], turm: q[6] === 'wacht' ? 3 : q[5] || 0, bau: BAUTEN[q[6]] ? q[6] : null, fest: q[6] === 'loch', lad: 0, art: q[3] ? this.volk[q[3]].art : null, gift: 0, artT: -99, takt: 0, vorrat: null, vt: 0, auftrag: [], mut: 0, angriff: null, zucker: 0, treffer: -9, ...GROESSE[q[2]], cap0: GROESSE[q[2]].cap }));
+    const mehr = { hart: 1.1, albtraum: 1.4 }[this.stufe]; if (mehr) this.n.forEach(n => { if (n.o > 1 && !n.fest) n.z = Math.round(n.z * mehr); });
     this.w = level.wege.map((q, i) => this.weg(i, q));
     this.nb = this.n.map(() => []);
     this.w.forEach(e => { this.nb[e.a].push([e.b, e]); this.nb[e.b].push([e.a, e]); });
@@ -54,16 +61,17 @@ class Spiel {
     this.u = []; this.regen = null; this.zuckerT = level.zucker ? level.zucker.erst : 1e9; this.regenT = level.regen ? level.regen.erst : 1e9;
     this.spinnen = []; this.vogel = null; this.nebel = 0; this.vogelT = level.vogel ? level.vogel.erst : 1e9; this.astT = level.ast ? level.ast.erst : 1e9; this.nebelT = level.nebel ? level.nebel.erst : 1e9;
     this.horn = null;
-    if (level.hornisse) { const h = this.n[level.hornisse.nest]; this.horn = { o: h.o, heim: h.i, x: h.x, y: h.y - 30, hp: 90, max: 90, modus: 'heim', t: level.hornisse.erst || 25, ziel: null, w: 0 }; }
-    this.stat = { verloren: 0, erobert: 0, gefallen: 0, besiegt: 0, abgewehrt: 0 };
+    if (level.hornisse) { const h = this.n[level.hornisse.nest]; this.horn = { o: h.o, heim: h.i, x: h.x, y: h.y - 30, hp: 60, max: 60, modus: 'heim', t: level.hornisse.erst || 25, ziel: null, w: 0 }; }
+    this.nebelVon = 0; this.welle = level.endlos ? { nr: 0, t: 22, art: 'ameise' } : null;
+    this.stat = { turmKills: 0, tuerme: 0, zucker: 0, regenErob: 0, pick: 0, strassen: 0, zauber: 0, verloren: 0, erobert: 0, gefallen: 0, besiegt: 0, abgewehrt: 0 };
   }
   // Gegner bringen je nach Level eigene Evolutionspunkte mit (gleiche 5 % pro Punkt wie bei dir)
-  stufeEvo(L, opt) { const e = Math.max(0, (L.evo || 0) + ({ leicht: -9, schwer: 0, albtraum: 1 }[opt.stufe] ?? -1)); return { tempo: Math.min(5, Math.floor(e * 0.6)), kraft: Math.min(5, e), brut: Math.min(5, e) }; }
+  stufeEvo(L, opt) { const e = Math.max(0, (L.evo || 0) + ({ leicht: -9, schwer: 0, hart: 0, albtraum: 1 }[opt.stufe] ?? -1)); return { tempo: Math.min(5, Math.floor(e * 0.6)), kraft: Math.min(5, e), brut: Math.min(5, e) }; }
   weg(i, [a, b, bog = 0]) {
     const A = this.level.nester[a], B = this.level.nester[b], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy);
     const cx = (A[0] + B[0]) / 2 - dy / L * bog, cy = (A[1] + B[1]) / 2 + dx / L * bog, p = [], N = 28; let len = 0;
     for (let k = 0; k <= N; k++) { const t = k / N, q = 1 - t, x = q * q * A[0] + 2 * q * t * cx + t * t * B[0], y = q * q * A[1] + 2 * q * t * cy + t * t * B[1]; if (k) len += Math.hypot(x - p[k - 1].x, y - p[k - 1].y); p.push({ x, y, l: len }); }
-    return { i, a, b, p, len, cx, cy, flut: false, sperre: 0 };
+    return { i, a, b, p, len, cx, cy, flut: false, nass: 0, sperre: 0 };
   }
   punkt(e, s) { const p = e.p; s = Math.max(0, Math.min(e.len, s)); let k = Math.min(p.length - 2, Math.floor(s / e.len * (p.length - 1))); while (k > 0 && p[k].l > s) k--; while (k < p.length - 2 && p[k + 1].l < s) k++; const A = p[k], B = p[k + 1], f = (s - A.l) / (B.l - A.l || 1); return { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f, w: Math.atan2(B.y - A.y, B.x - A.x) }; }
   melde(k, d) { this.ev.push({ k, ...d }); }
@@ -73,12 +81,20 @@ class Spiel {
   kraft(o, art) { const v = this.volk[o]; return ARTEN[art || v.art].kraft * (1 + 0.05 * v.evo.kraft) * (v.baum.a1 ? 1.15 : 1) * (v.rasend > 0 ? 1.25 : 1); }
   zaeh(o, art) { if (!o) return 1; const v = this.volk[o]; return ARTEN[art || v.art].zaeh * (1 + 0.05 * v.evo.kraft) * (v.baum.c1 ? 1.15 : 1); }
   tempo(o, art) { const v = this.volk[o]; return ARTEN[art || v.art].tempo * (1 + 0.05 * v.evo.tempo) * (v.baum.a2b ? 1.2 : 1) * (v.rasend > 0 ? 1.35 : 1); }
-  rate(n) { if (!n.o) return 0; const v = this.volk[n.o]; return n.rate * ARTEN[n.art].brut * (1 + 0.05 * v.evo.brut) * (v.baum.b1 ? 1.15 : 1) * (v.baum.b3 && n.g === 'l' ? 1.35 : 1) * (n.zucker > 0 ? (v.baum.b2b ? 3 : 2) : 1); }
+  rate(n) { if (!n.o || n.bau || n.fest) return 0; const v = this.volk[n.o]; return n.rate * ARTEN[n.art].brut * (1 + 0.05 * v.evo.brut) * (v.baum.b1 ? 1.15 : 1) * (v.baum.b3 && n.g === 'l' ? 1.35 : 1) * (n.zucker > 0 ? (v.baum.b2b ? 3 : 2) : 1); }
   mutf(o) { return o && this.volk[o].baum.c3 ? 1.4 : REGEL.mutPlus; }
-  reich(n) { return REGEL.turmReich * (n.o && this.volk[n.o].baum.c2a ? 1.25 : 1); }
+  reich(n) { return REGEL.turmReich * (n.bau === 'wacht' ? REGEL.wachtReich : 1) * (n.o && this.volk[n.o].baum.c2a ? 1.25 : 1); }
   kill(o) { this.gib(o, 0.5); if (o === 1) this.stat.besiegt++; }
   gib(o, x) { if (o) this.volk[o].essenz = Math.min(150, this.volk[o].essenz + x); }
 
+  // Wetter aus dem Tempel: Regen und Ast treffen einen Weg, Nebel verwirrt alle anderen Völker
+  wetter(i, was, o, weg) {
+    const n = this.n[i], e = weg != null ? this.w[weg] : null; if (n.bau !== 'tempel' || n.o !== o || n.lad < REGEL.tempelZeit) return false;
+    if (was === 'nebel') { if (this.nebel > 0) return false; this.nebel = REGEL.nebelZeit; this.nebelVon = o; this.melde('nebel', { o }); }
+    else if (!e) return false; else if (was === 'regen') { e.nass = REGEL.regenZeit; this.melde('guss', { o, w: e.i }); }
+    else { if (e.sperre > 0 || e.spinne) return false; e.sperre = REGEL.astZeit; const m = this.punkt(e, e.len / 2); this.melde('ast', { x: m.x, y: m.y, von: o }); }
+    n.lad = 0; return true;
+  }
   // Entscheidungen während der Partie
   kannLernen(o, k) { const b = this.volk[o].baum, q = BAUM[k]; return !b[k] && !(q.oder && b[q.oder]) && (!q.nach || b[q.nach] || b[q.nach + 'a'] || b[q.nach + 'b']); }
   lerne(o, k) { const v = this.volk[o]; if (!this.kannLernen(o, k) || v.essenz < BAUM[k].preis) return false; v.essenz -= BAUM[k].preis; v.baum[k] = true; this.melde('gelernt', { o, was: k }); return true; }
@@ -87,21 +103,21 @@ class Spiel {
   zauber(k, o, i) {
     const v = this.volk[o], n = i != null ? this.n[i] : null; if (v.essenz < REGEL[k]) return false;
     if (k === 'raserei') { if (v.rasend > 0) return false; v.rasend = REGEL.raserZeit; } else if (k === 'eilbrut') { if (!n || n.o !== o) return false; n.z += REGEL.eilZahl; } else { if (!n || n.o === o || n.gift > 0) return false; n.gift = REGEL.giftZeit; n.giftMenge = n.z * 0.4 / REGEL.giftZeit; n.giftVon = o; }
-    v.essenz -= REGEL[k]; this.melde(k, { o, n: i }); return true;
+    if (o === 1 && k !== 'eilbrut') this.stat.zauber++; v.essenz -= REGEL[k]; this.melde(k, { o, n: i }); return true;
   }
-  schickeSpinne(sp, nach, o) { if (sp.o !== o || sp.e) return false; const r = this.route(sp.ort, nach, o); if (!r) return false; sp.r = r.r; sp.k = 0; this.spinneLos(sp); this.melde('los', { o, n: r.r[0], z: 1 }); return true; }
+  schickeSpinne(sp, nach, o) { if (sp.o !== o || sp.e) return false; const r = this.route(sp.ort, nach, o, false); if (!r) return false; sp.r = r.r; sp.k = 0; this.spinneLos(sp); this.melde('los', { o, n: r.r[0], z: 1 }); return true; }
   spinneLos(sp) { const a = sp.r[sp.k], b = sp.r[sp.k + 1], e = this.kante(a, b); sp.e = e; sp.d = e.a === a ? 1 : -1; sp.s = e.a === a ? 0 : e.len; sp.k++; }
   spinneOrt(sp) { if (sp.e) return this.punkt(sp.e, sp.s); const n = this.n[sp.ort]; return { x: n.x - n.r * 1.15, y: n.y + n.r * 0.35, w: 0.4 }; }
 
   // Kürzester Weg über eigene Nester
-  route(von, nach, o) {
-    if (von === nach) return null;
+  route(von, nach, o, hupf = this.n[von].o === o && ARTEN[this.n[von].art]?.springt) {
+    if (von === nach || this.n[nach].fest) return null;
     const d = this.n.map(() => 1e9), vor = [], off = new Set(this.n.map(n => n.i)); d[von] = 0;
     while (off.size) {
       let u = -1, m = 1e9; for (const i of off) if (d[i] < m) { m = d[i]; u = i; }
       if (u < 0 || u === nach) break; off.delete(u);
       if (u !== von && this.n[u].o !== o) continue;
-      for (const [v, e] of this.nb[u]) { if (e.sperre > 0) continue; const k = d[u] + e.len + (e.spinne ? 420 : 0) + (e.flut ? 160 : 0); if (k < d[v]) { d[v] = k; vor[v] = u; } }
+      for (const [v, e] of this.nb[u]) { if (e.sperre > 0 && !hupf) continue; const k = d[u] + e.len + (hupf ? 0 : (e.spinne ? 420 : 0) + (e.flut || e.nass > 0 ? 160 : 0)); if (k < d[v]) { d[v] = k; vor[v] = u; } }
     }
     if (d[nach] >= 1e9) return null;
     const r = [nach]; while (r[0] !== von) r.unshift(vor[r[0]]);
@@ -125,10 +141,10 @@ class Spiel {
     const z = this.n[nach]; if (z.o === o && z.vorrat === von) z.vorrat = null;
     n.vorrat = nach; n.stau = false; n.vr = this.route(von, nach, o).r; this.melde('strasse', { o, n: von }); return true;
   }
-  turmPreis(n) { const f = n.o && this.volk[n.o].baum.c2b ? 0.6 : 1; return n.turm === 0 ? Math.round(REGEL.turmKosten * f) : n.turm === 1 ? Math.round(REGEL.turm2Kosten * f) : null; }
+  turmPreis(n) { if (n.bau || n.fest) return null; const f = n.o && this.volk[n.o].baum.c2b ? 0.6 : 1; return n.turm === 0 ? Math.round(REGEL.turmKosten * f) : n.turm === 1 ? Math.round(REGEL.turm2Kosten * f) : null; }
   baueTurm(i, o) {
     const n = this.n[i], p = this.turmPreis(n); if (n.o !== o || p == null || n.z < p + 1) return false;
-    n.z -= p; n.turm++; n.takt = 0.4; this.melde('turm', { n: i, o }); return true;
+    n.z -= p; n.turm++; if (o === 1) this.stat.tuerme++; n.takt = 0.4; this.melde('turm', { n: i, o }); return true;
   }
 
   raus(n, r) {
@@ -141,16 +157,18 @@ class Spiel {
     const ni = u.r[u.k], n = this.n[ni];
     if (n.o === u.o) {
       if (u.k === u.r.length - 1) { n.z += (u.hp >= 0.5 ? 1 : 0.5) * ARTEN[n.art].brut / ARTEN[u.art].brut; u.tot = true; return; }
-      const e = this.kante(ni, u.r[u.k + 1]); if (e.sperre > 0) { n.z += ARTEN[n.art].brut / ARTEN[u.art].brut; u.tot = true; return; } u.k++; u.e = e; u.d = e.a === ni ? 1 : -1; u.s = e.a === ni ? 0 : e.len; if (n.mut > 0) u.mut = true; return;
+      const e = this.kante(ni, u.r[u.k + 1]); if (e.sperre > 0 && !ARTEN[u.art].springt) { n.z += ARTEN[n.art].brut / ARTEN[u.art].brut; u.tot = true; return; } u.k++; u.e = e; u.d = e.a === ni ? 1 : -1; u.s = e.a === ni ? 0 : e.len; if (n.mut > 0) u.mut = true; return;
     }
+    if (n.fest) { u.tot = true; return; }
     const at = this.kraft(u.o, u.art) * this.konter(u.art, n.art) * (u.mut ? this.mutf(u.o) : 1) * u.hp, de = this.zaeh(n.o, n.art) * (n.mut > 0 ? this.mutf(n.o) : 1); this.kill(n.o);
     n.z -= at / de; n.treffer = this.t; u.tot = true; if (u.o === 1) this.stat.gefallen++;
     if (!n.angriff || n.angriff.o !== u.o) n.angriff = { o: u.o, z: 0, t: this.t }; n.angriff.z++; n.angriff.t = this.t;
     this.melde('treffer', { n: ni, o: u.o });
     if (n.z < 0) {
-      const alt = n.o; n.o = u.o; n.art = u.art; n.z = Math.min(1, -n.z + 0.3) + (this.volk[u.o].baum.a3 ? 6 : 0); n.gift = 0; this.gib(u.o, 8); n.turm = 0; n.vorrat = null; n.auftrag = []; n.mut = 0; n.angriff = null;
+      const alt = n.o; if (alt === 1 && n.vorrat != null) n.merk = n.vorrat; n.o = u.o; n.art = u.art; n.z = Math.min(1, -n.z + 0.3) + (this.volk[u.o].baum.a3 ? 6 : 0); n.gift = 0; n.lad = 0; this.gib(u.o, 8); if (u.o === 1 && (this.regen?.an || this.w.some(e => e.nass > 0))) this.stat.regenErob++; n.turm = n.bau === 'wacht' ? 3 : 0; n.vorrat = null; n.auftrag = []; n.mut = 0; n.angriff = null;
       if (alt === 1) this.stat.verloren++; if (u.o === 1) this.stat.erobert++;
       this.melde('erobert', { n: ni, o: u.o, alt });
+      if (u.o === 1 && n.merk != null) { const z = n.merk; n.merk = null; if (this.strasse(ni, z, 1) === true) this.melde('wieder', { n: ni }); }
     }
   }
 
@@ -158,14 +176,16 @@ class Spiel {
     if (this.fertig) return; this.t += dt; const t = this.t;
     // Nester
     for (const v of this.volk) if (v?.lebt) { v.essenz = Math.min(150, v.essenz + 0.12 * dt); if (v.rasend > 0) v.rasend -= dt; }
+    for (const e of this.w) if (e.nass > 0) e.nass -= dt;
+    { let s = 0; for (const n of this.n) { if (n.o === 1 && n.vorrat != null) s++; if (n.o && n.bau === 'labor') this.gib(n.o, REGEL.labor * dt); if (n.o && n.bau === 'tempel' && n.lad < REGEL.tempelZeit) { n.lad += dt; if (n.lad >= REGEL.tempelZeit) this.melde('geladen', { n: n.i, o: n.o }); } } this.stat.strassen = Math.max(this.stat.strassen, s); }
     for (const e of this.w) if (e.sperre > 0) { e.sperre -= dt; if (e.sperre <= 0) this.melde('astweg', {}); }
     for (const n of this.n) {
       n.cap = n.cap0 * (n.o && this.volk[n.o].baum.b2a ? 1.4 : 1); if (n.gift > 0) { n.gift -= dt; n.z = Math.max(0, n.z - n.giftMenge * dt); }
-      if (n.o) { if (n.z < n.cap && !(n.gift > 0)) n.z = Math.min(n.cap, n.z + this.rate(n) * dt); if (n.zucker > 0) { n.zucker -= dt; if (n.zucker <= 0) this.melde('zuckerweg', { n: n.i }); } }
+      if (n.o) { if (n.z < n.cap && !(n.gift > 0) && !n.bau && !n.fest) n.z = Math.min(n.cap, n.z + this.rate(n) * dt); if (n.zucker > 0) { if (n.o === 1 && !n.zz) { n.zz = true; this.stat.zucker++; } n.zucker -= dt; if (n.zucker <= 0) this.melde('zuckerweg', { n: n.i }); } }
       if (n.mut > 0) n.mut -= dt;
       if (n.angriff && t - n.angriff.t > 1.3) { if (n.o && n.angriff.z >= REGEL.mutAb) { n.mut = REGEL.mutZeit * (n.o && this.volk[n.o].baum.c3 ? 2 : 1); if (n.o === 1) this.stat.abgewehrt++; this.melde('mut', { n: n.i, o: n.o }); } n.angriff = null; }
       if (n.auftrag.length) {
-        const a = n.auftrag[0]; if (!(this.kante(a.r[0], a.r[1]).sperre > 0)) a.t -= dt;
+        const a = n.auftrag[0]; if (ARTEN[n.art].springt || !(this.kante(a.r[0], a.r[1]).sperre > 0)) a.t -= dt;
         while (a.t <= 0 && a.z > 0) { if (n.z < 1) { a.z = 0; break; } this.raus(n, a.r); a.z--; a.t += 9 / this.tempo(n.o, n.art); }
         if (a.z <= 0) n.auftrag.shift();
       } else if (n.vorrat != null) {
@@ -175,9 +195,9 @@ class Spiel {
     }
     // Laufen
     for (const u of this.u) {
-      const alt = u.s; u.s += u.d * this.tempo(u.o, u.art) * (u.e.flut ? REGEL.regenTempo : 1) * dt;
+      const alt = u.s; u.s += u.d * this.tempo(u.o, u.art) * ((u.e.flut || u.e.nass > 0) && !ARTEN[u.art].springt ? REGEL.regenTempo : 1) * dt;
       const sp = u.e.spinne;
-      if (sp && (alt - sp.s) * (u.s - sp.s) <= 0 && alt !== sp.s) {
+      if (sp && !ARTEN[u.art].springt && (alt - sp.s) * (u.s - sp.s) <= 0 && alt !== sp.s) {
         sp.hp -= this.kraft(u.o, u.art) * (u.mut ? this.mutf(u.o) : 1); sp.biss = t; u.s = sp.s; this.sterbe(u, 'spinne');
         if (sp.hp <= 0) { const p = this.punkt(u.e, sp.s); this.melde('spinnetot', { x: p.x, y: p.y, o: u.o }); u.e.spinne = null; this.gib(u.o, 10); const z = u.r[u.k - 1]; this.spinnen.push({ o: u.o, hp: REGEL.spinnenHp, max: REGEL.spinnenHp, biss: -9, e: u.e, s: sp.s, d: -u.d, r: [u.r[u.k], z], k: 1, ort: z }); }
         continue;
@@ -200,10 +220,10 @@ class Spiel {
     for (const n of this.n) if (n.turm && n.o) {
       n.takt -= dt; if (n.takt > 0) continue;
       const RW = this.reich(n); let ziel = null, best = RW, pz;
-      if (this.horn && this.horn.o !== n.o && this.horn.modus !== 'tot' && this.horn.modus !== 'heim') { const d = Math.hypot(this.horn.x - n.x, this.horn.y - n.y); if (d < RW) { this.horn.hp -= 2; n.takt = REGEL.turmTakt[n.turm]; this.melde('schuss', { n: n.i, x: this.horn.x, y: this.horn.y, o: n.o }); continue; } }
+      if (this.horn && this.horn.o !== n.o && this.horn.modus !== 'tot' && this.horn.modus !== 'heim') { const d = Math.hypot(this.horn.x - n.x, this.horn.y - n.y); if (d < RW) { this.horn.hp -= 3.5; n.takt = REGEL.turmTakt[n.turm]; this.melde('schuss', { n: n.i, x: this.horn.x, y: this.horn.y, o: n.o }); continue; } }
       const as = this.spinnen.find(q => { if (q.o === n.o) return false; const p = this.spinneOrt(q); return Math.hypot(p.x - n.x, p.y - n.y) < RW; }); if (as) { const p = this.spinneOrt(as); as.hp -= 0.8; n.takt = REGEL.turmTakt[n.turm]; this.melde('schuss', { n: n.i, x: p.x, y: p.y, o: n.o }); continue; }
       for (const u of this.u) { if (u.tot || u.o === n.o) continue; const p = this.punkt(u.e, u.s), d = Math.hypot(p.x - n.x, p.y - n.y); if (d < best) { best = d; ziel = u; pz = p; } }
-      if (ziel) { ziel.hp -= ARTEN[ziel.art].turm * (this.volk[ziel.o].baum.a2a ? 0.67 : 1); this.melde('schuss', { n: n.i, x: pz.x, y: pz.y, o: n.o }); if (ziel.hp <= 0.01) { this.sterbe(ziel, 'turm'); this.kill(n.o); } n.takt = REGEL.turmTakt[n.turm]; }
+      if (ziel) { ziel.hp -= ARTEN[ziel.art].turm * (this.volk[ziel.o].baum.a2a ? 0.67 : 1); this.melde('schuss', { n: n.i, x: pz.x, y: pz.y, o: n.o }); if (ziel.hp <= 0.01) { this.sterbe(ziel, 'turm'); if (n.o === 1) this.stat.turmKills++; this.kill(n.o); } n.takt = REGEL.turmTakt[n.turm]; }
       else n.takt = 0.06;
     }
     this.u = this.u.filter(u => !u.tot);
@@ -217,14 +237,14 @@ class Spiel {
   ereignisse(dt) {
     const L = this.level, t = this.t;
     if (t > this.zuckerT) {
-      this.zuckerT = t + L.zucker.alle; const kand = this.n.filter(n => !n.zucker && (!n.o || this.nb[n.i].some(([j]) => this.n[j].o !== n.o)));
-      if (kand.length) { const n = kand[Math.floor(this.rnd() * kand.length)]; n.zucker = REGEL.zuckerZeit; this.melde('zucker', { n: n.i }); }
+      this.zuckerT = t + L.zucker.alle; const kand = this.n.filter(n => !(n.zucker > 0) && !n.bau && !n.fest && (!n.o || this.nb[n.i].some(([j]) => this.n[j].o !== n.o)));
+      if (kand.length) { const n = kand[Math.floor(this.rnd() * kand.length)]; n.zucker = REGEL.zuckerZeit; n.zz = false; this.melde('zucker', { n: n.i }); }
     }
     const zeit = q => q.alle * (0.8 + this.rnd() * 0.4);
-    if (t > this.vogelT) { this.vogelT = t + zeit(L.vogel); const z = [...this.n].filter(n => n.o).sort((a, b) => b.z - a.z)[0]; if (z && z.z > 14) { this.vogel = { n: z.i, t: REGEL.vogelWarn }; this.melde('vogel', { n: z.i }); } }
-    if (this.vogel) { this.vogel.t -= dt; if (this.vogel.t <= 0 && !this.vogel.zu) { const n = this.n[this.vogel.n], w = Math.floor(n.z * 0.6); n.z -= w; this.vogel.zu = true; this.melde('pick', { n: n.i, z: w, o: n.o }); } if (this.vogel.t < -1.2) this.vogel = null; }
+    if (t > this.vogelT) { this.vogelT = t + zeit(L.vogel); const z = [...this.n].filter(n => n.o && !n.fest).sort((a, b) => b.z - a.z)[0]; if (z && z.z > 14) { this.vogel = { n: z.i, t: REGEL.vogelWarn }; this.melde('vogel', { n: z.i }); } }
+    if (this.vogel) { this.vogel.t -= dt; if (this.vogel.t <= 0 && !this.vogel.zu) { const n = this.n[this.vogel.n], w = Math.floor(n.z * 0.6); n.z -= w; this.vogel.zu = true; if (n.o === 1 && w > 0) this.stat.pick++; this.melde('pick', { n: n.i, z: w, o: n.o }); } if (this.vogel.t < -1.2) this.vogel = null; }
     if (t > this.astT) { this.astT = t + zeit(L.ast); const k = this.w.filter(e => !e.spinne && !(e.sperre > 0) && this.nb[e.a].length > 1 && this.nb[e.b].length > 1); if (k.length) { const e = k[Math.floor(this.rnd() * k.length)], m = this.punkt(e, e.len / 2); e.sperre = REGEL.astZeit; this.melde('ast', { x: m.x, y: m.y }); } }
-    if (t > this.nebelT) { this.nebelT = t + REGEL.nebelZeit + zeit(L.nebel); this.nebel = REGEL.nebelZeit; this.melde('nebel', {}); } if (this.nebel > 0) this.nebel -= dt;
+    if (t > this.nebelT) { this.nebelT = t + REGEL.nebelZeit + zeit(L.nebel); if (!(this.nebel > 0)) { this.nebel = REGEL.nebelZeit; this.nebelVon = 0; this.melde('nebel', {}); } } if (this.nebel > 0) this.nebel -= dt;
     if (t > this.regenT - 4 && !this.regen && L.regen) { this.regen = { an: false, t: 4 }; this.melde('wolken', {}); }
     if (this.regen) {
       this.regen.t -= dt;
@@ -243,7 +263,7 @@ class Spiel {
         q.s += q.d * 48 * dt; if (!(q.s <= 0 && q.d < 0 || q.s >= q.e.len && q.d > 0)) continue; const i = q.r[q.k], n = this.n[i];
         if (n.o === q.o) { if (q.k < q.r.length - 1 && !(this.kante(i, q.r[q.k + 1]).sperre > 0)) { this.spinneLos(q); } else { q.ort = i; q.e = null; } continue; }
         q.s = Math.max(0, Math.min(q.e.len, q.s)); n.z -= 4 * dt; q.hp -= 1.7 * dt * this.zaeh(n.o, n.art); n.treffer = this.t; if (this.t - q.biss > 0.3) { q.biss = this.t; this.melde('treffer', { n: i, o: q.o }); }
-        if (n.z < 0) { const alt = n.o; n.o = q.o; n.art = this.volk[q.o].art; n.z = 1; n.turm = 0; n.vorrat = null; n.auftrag = []; n.mut = n.gift = 0; n.angriff = null; this.gib(q.o, 8); if (alt === 1) this.stat.verloren++; if (q.o === 1) this.stat.erobert++; this.melde('erobert', { n: i, o: q.o, alt }); }
+        if (n.z < 0) { const alt = n.o; n.o = q.o; n.art = this.volk[q.o].art; n.z = 1; n.lad = 0; n.turm = n.bau === 'wacht' ? 3 : 0; n.vorrat = null; n.auftrag = []; n.mut = n.gift = 0; n.angriff = null; this.gib(q.o, 8); if (alt === 1) this.stat.verloren++; if (q.o === 1) this.stat.erobert++; this.melde('erobert', { n: i, o: q.o, alt }); }
       } else { const n = this.n[q.ort]; if (n.o === q.o) q.hp = Math.min(q.max, q.hp + 0.7 * dt); else { const w = this.nb[q.ort].find(([j]) => this.n[j].o === q.o); if (w) { q.r = [q.ort, w[0]]; q.k = 0; this.spinneLos(q); } else q.hp -= 2 * dt; } }
     }
     this.spinnen = this.spinnen.filter(q => { if (q.hp > 0) return true; const p = this.spinneOrt(q); this.melde('spinneaus', { x: p.x, y: p.y, o: q.o }); return false; });
@@ -253,19 +273,20 @@ class Spiel {
     const flieg = (x, y, v) => { const dx = x - h.x, dy = y - h.y, d = Math.hypot(dx, dy); if (d < v * dt) { h.x = x; h.y = y; return true; } h.x += dx / d * v * dt; h.y += dy / d * v * dt; h.w = Math.atan2(dy, dx); return false; };
     if (h.hp <= 0) { h.modus = 'tot'; this.melde('hornissetot', { x: h.x, y: h.y }); return; }
     if (h.modus === 'heim') {
-      h.hp = Math.min(h.max, h.hp + 1.2 * dt); if (heim.o !== h.o) { h.t = Math.min(h.t, 0.1); }
+      h.hp = Math.min(h.max, h.hp + 0.15 * dt); if (heim.o !== h.o) { h.t = Math.min(h.t, 0.1); }
       h.t -= dt; if (h.t <= 0) { const z = this.n.filter(n => n.o && n.o !== h.o).sort((a, b) => b.z - a.z)[0]; if (z) { h.ziel = z.i; h.modus = 'hin'; this.melde('hornisse', { n: z.i }); } else h.t = 3; }
     } else if (h.modus === 'hin') { const z = this.n[h.ziel]; if (flieg(z.x, z.y - 26, 135)) { h.modus = 'frisst'; h.t = 5; } }
     else if (h.modus === 'frisst') {
-      const z = this.n[h.ziel]; if (z.o === h.o) h.t = 0; z.z = Math.max(0, z.z - 2.4 * dt); h.hp -= (0.6 + z.z * 0.16) * dt; h.t -= dt; z.treffer = this.t;
+      const z = this.n[h.ziel]; if (z.o === h.o) h.t = 0; z.z = Math.max(0, z.z - 2.4 * dt); h.hp -= (0.6 + z.z * 0.24) * dt; h.t -= dt; z.treffer = this.t;
       if (h.t <= 0 || h.hp < 18) h.modus = 'rueck';
     } else if (h.modus === 'rueck') { const eig = heim.o === h.o ? heim : this.n.find(n => n.o === h.o); if (!eig) { h.hp = 0; return; } h.heim = eig.i; if (flieg(eig.x, eig.y - 30, 150)) { h.modus = 'heim'; h.t = (this.level.hornisse.alle || 26); } }
   }
   siegpruefung(dt) {
-    const N = this.n.length, soll = this.soll = Math.ceil(N * REGEL.sieg - 1e-9);
+    if (this.welle) { this.wellen(dt); return; }
+    const N = this.n.filter(n => !n.bau).length, soll = this.soll = Math.ceil(N * REGEL.sieg - 1e-9);
     for (let o = 1; o < this.volk.length; o++) {
-      const v = this.volk[o]; if (!v.lebt) continue; const z = this.n.filter(n => n.o === o).length; v.nester = z;
-      if (!z && !this.u.some(u => u.o === o) && !this.spinnen.some(q => q.o === o && q.e)) { v.lebt = false; this.melde('aus', { o }); }
+      const v = this.volk[o]; if (!v.lebt) continue; const z = this.n.filter(n => n.o === o && !n.bau).length; v.nester = z;
+      if (!this.n.some(n => n.o === o) && !this.u.some(u => u.o === o) && !this.spinnen.some(q => q.o === o && q.e)) { v.lebt = false; this.melde('aus', { o }); }
       if (z >= soll) { if (!v.krone) this.melde('krone', { o }); v.krone += dt; } else { if (v.krone > 0.5) this.melde('kroneweg', { o }); v.krone = 0; }
       if (v.krone >= REGEL.siegZeit) this.ende(o, 'krone');
     }
@@ -273,14 +294,26 @@ class Spiel {
     if (!this.fertig && leb.length === 1) this.ende(this.volk.indexOf(leb[0]), 'alle');
     if (!this.fertig && !this.volk[1].lebt) this.ende(this.volk.findIndex((v, i) => i > 1 && v.lebt), 'alle');
   }
+  // Endlosmodus: Aus den Erdlöchern kommen immer grössere Wellen
+  wellen(dt) {
+    const w = this.welle, A = ['ameise', 'wanze', 'kaefer', 'hopser']; w.t -= dt;
+    if (w.t <= 0) {
+      w.nr++; const L = this.n.filter(n => n.fest), zahl = Math.round((7 + w.nr * 4.5 + w.nr * w.nr * 0.35) / L.length); this.volk[2].evo = { tempo: Math.min(5, Math.floor(w.nr / 5)), kraft: Math.min(12, Math.floor(w.nr / 2)), brut: Math.min(5, Math.floor(w.nr / 4)) };
+      for (const h of L) { h.art = w.art; h.z = zahl + 1; const z = this.n.filter(n => n.o !== 2).map(n => ({ n, r: this.route(h.i, n.i, 2) })).filter(q => q.r).sort((a, b) => (a.n.o === 1 ? 0 : 300) + a.r.d - (b.n.o === 1 ? 0 : 300) - b.r.d)[0]; if (z) h.auftrag = [{ z: zahl, r: z.r.r, t: 0 }]; }
+      if (w.nr % 5 === 0 && L.length) { const h = L[Math.floor(this.rnd() * L.length)]; this.spinnen.push({ o: 2, hp: 24 + w.nr * 2, max: 24 + w.nr * 2, biss: -9, e: null, ort: h.i }); const q = this.spinnen[this.spinnen.length - 1], z = this.n.filter(n => n.o === 1).map(n => ({ n, r: this.route(h.i, n.i, 2, false) })).filter(x => x.r).sort((a, b) => a.r.d - b.r.d)[0]; if (z) this.schickeSpinne(q, z.n.i, 2); }
+      w.t = Math.max(16, 27 - w.nr * 0.4); w.jetzt = w.art; w.art = A[Math.floor(this.rnd() * A.length)]; this.melde('welle', { nr: w.nr });
+    }
+    if (!this.n.some(n => n.o === 1) && !this.u.some(u => u.o === 1)) { this.volk[1].lebt = false; this.ende(2, 'endlos'); }
+  }
   ende(o, art) { if (this.fertig) return; this.fertig = { o, art, t: this.t }; this.melde('ende', { o }); }
 }
 
-/* ===== Gegner-KI: gleiche Regeln wie für dich. Nur «Albtraum» startet mit 40 % mehr Käfern ===== */
+/* ===== Gegner-KI: gleiche Regeln wie für dich. Auf «Hart» starten sie ab Level 4 mit 10 % mehr Käfern, auf «Albtraum» immer mit 40 % mehr ===== */
 const STUFEN = {
   leicht: { takt: 3.6, reserve: 9, mut: 1.45, fehler: 0.5, verteidigt: 0.35, turm: 0.15, strasse: false, wellen: 1, klug: 0.1 },
   normal: { takt: 1.7, reserve: 5, mut: 1.25, fehler: 0.18, verteidigt: 0.85, turm: 0.4, strasse: true, wellen: 1, klug: 0.45 },
   schwer: { takt: 0.6, reserve: 2, mut: 1.3, fehler: 0.04, verteidigt: 1, turm: 0.4, strasse: true, wellen: 3, klug: 1, p: [90, 25, 3, 0.05] },
+  hart: { takt: 0.5, reserve: 2, mut: 1.28, fehler: 0.03, verteidigt: 1, turm: 0.5, strasse: true, wellen: 3, klug: 1, p: [90, 25, 3, 0.05] },
   albtraum: { takt: 0.4, reserve: 2, mut: 1.27, fehler: 0.02, verteidigt: 1, turm: 0.5, strasse: true, wellen: 4, klug: 1, p: [90, 25, 3, 0.05] }
 };
 const STILE = { normal: { gier: 1, turm: 1, rache: 1, baum: 'bac' }, stuermer: { gier: 1.25, turm: 0.35, rache: 1.4, baum: 'abc' }, baumeister: { gier: 0.9, turm: 2.4, rache: 0.8, baum: 'cba' }, sammler: { gier: 1.4, turm: 0.8, rache: 0.6, baum: 'bca' } };
@@ -295,8 +328,8 @@ function lage(g) {
 }
 function denke(g, ich) {
   const V = g.volk[ich], st = STUFEN[g.stufe], stil = STILE[V.stil] || STILE.normal, R = g.rnd;
-  const mein = g.n.filter(n => n.o === ich); if (!mein.length) return; const { k, eta } = lage(g), klug = () => R() < st.klug;
-  const sicht = g.n.map(n => n.z * (g.nebel > 0 && n.o !== ich ? 0.65 + R() * 0.7 : 1)), wehr = n => g.zaeh(n.o, n.art) * (n.mut > 0 ? g.mutf(n.o) : 1);
+  const mein = g.n.filter(n => n.o === ich && !n.fest); if (!mein.length) return; const { k, eta } = lage(g), klug = () => R() < st.klug;
+  const sicht = g.n.map(n => n.z * (g.nebel > 0 && n.o !== ich && g.nebelVon !== ich ? 0.65 + R() * 0.7 : 1)), wehr = n => g.zaeh(n.o, n.art) * (n.mut > 0 ? g.mutf(n.o) : 1);
   const feind = i => { let s = 0; for (let o = 1; o < g.volk.length; o++) if (o !== ich) s += k[i][o]; return s / wehr(g.n[i]); };
   const front = n => g.nb[n.i].some(([j]) => g.n[j].o !== ich), feindnah = n => g.nb[n.i].some(([j]) => g.n[j].o && g.n[j].o !== ich);
   const gebunden = n => n.auftrag.reduce((s, a) => s + a.z, 0);
@@ -313,11 +346,11 @@ function denke(g, ich) {
     }
   }
   // 2. Bestes Ziel suchen und genug Truppen bündeln
-  const N = g.n.length, spitze = g.volk.map((q, o) => q ? g.n.filter(n => n.o === o).length / N : 0);
+  const N = g.n.filter(n => !n.bau).length, spitze = g.volk.map((q, o) => q ? g.n.filter(n => n.o === o && !n.bau).length / N : 0);
   for (let welle = 0; welle < st.wellen; welle++) {
     let best = null;
     for (const z of g.n) {
-      if (z.o === ich) continue;
+      if (z.o === ich || z.fest) continue;
       const quellen = mein.map(m => ({ m, r: g.route(m.i, z.i, ich), f: frei(m), w: g.kraft(ich, m.art) * g.konter(m.art, z.art) * (m.mut > 0 ? g.mutf(ich) : 1) })).filter(q => q.r && q.f >= 2).sort((a, b) => a.r.d / a.w - b.r.d / b.w); if (!quellen.length) continue;
       let summe = 0, weit = 0, bedarf = 0; const nimm = [], zaeh = wehr(z), unterwegs = k[z.i][ich]; let dritte = 0; for (let o = 1; o < g.volk.length; o++) if (o !== ich && o !== z.o) dritte += k[z.i][o] * 0.4;
       const wache = g.spinnen.some(q => q.o === z.o && !q.e && q.ort === z.i) ? 24 : 0;
@@ -328,7 +361,7 @@ function denke(g, ich) {
         nimm.push(q); summe += q.f * q.w; if (summe >= bedarf) break;
       }
       if (bedarf <= 0) continue;
-      const P = st.p || [60, 12, 7, 0.028]; let wert = z.rate * P[0] + (z.zucker > 0 ? 26 : 0) + (z.o ? P[1] : 0) * stil.rache + g.nb[z.i].length * 3 + (z.gift > 0 ? 20 : 0);
+      const P = st.p || [60, 12, 7, 0.028]; let wert = z.rate * P[0] + (z.zucker > 0 ? 26 : 0) + (z.o ? P[1] : 0) * stil.rache + g.nb[z.i].length * 3 + (z.gift > 0 ? 20 : 0) + ({ labor: 48, tempel: 34, wacht: 34 }[z.bau] || 0);
       if (z.o && spitze[z.o] >= REGEL.sieg - 0.13) wert += 70;
       if (z.o && spitze[z.o] > 0.45) wert += 14 * st.klug;
       if (spitze[ich] + 1 / N >= REGEL.sieg) wert += 25;
@@ -355,7 +388,12 @@ function denke(g, ich) {
   if (klug()) { const plan = [...stil.baum].flatMap(z => [z + '1', z + (V.stil === 'baumeister' || V.stil === 'normal' ? '2a' : '2b'), z + '3']), stufe1 = [stil.baum[0] + '1', stil.baum[1] + '1', ...plan], q = stufe1.find(x => g.kannLernen(ich, x)); if (q) g.lerne(ich, q); }
   // 6. Volle Nester im Hinterland opfern, Art an den Nachbarn anpassen
   if (klug() && R() < 0.3) { const n = mein.find(n => !feindnah(n) && n.z > n.cap * 0.95 && n.z > 22); if (n) g.opfere(n.i, ich); }
-  if (R() < 0.25 && klug()) { const n = mein.find(n => feindnah(n) && n.z > 15 && !n.auftrag.length && feind(n.i) < 3 && g.t - n.artT > 28); if (n) { const zahl = {}; g.nb[n.i].forEach(([j]) => { const m = g.n[j]; if (m.o && m.o !== ich) zahl[m.art] = (zahl[m.art] || 0) + m.z + 5; }); const meist = Object.keys(zahl).sort((a, b) => zahl[b] - zahl[a])[0], gut = Object.keys(ARTEN).find(a => ARTEN[a].gut === meist); if (gut && gut !== n.art && ARTEN[n.art].gut !== meist) g.umbrueten(n.i, gut, ich); n.artT = g.t; } }
+  if (R() < 0.25 && klug()) { const n = mein.find(n => feindnah(n) && n.z > 15 && !n.auftrag.length && feind(n.i) < 3 && g.t - n.artT > 28); if (n) { const zahl = {}; g.nb[n.i].forEach(([j]) => { const m = g.n[j]; if (m.o && m.o !== ich) zahl[m.art] = (zahl[m.art] || 0) + m.z + 5; }); const meist = Object.keys(zahl).sort((a, b) => zahl[b] - zahl[a])[0], gut = meist && Object.keys(ARTEN).find(a => ARTEN[a].gut === meist); if (gut && gut !== n.art && ARTEN[n.art].gut !== meist) g.umbrueten(n.i, gut, ich); n.artT = g.t; } }
+  // Tempel: Angriffe auf mich aufhalten, sonst Nebel
+  for (const n of mein) if (n.bau === 'tempel' && n.lad >= REGEL.tempelZeit && klug()) {
+    const druck = g.w.map(e => { let s = 0; for (const u of g.u) if (u.e === e && u.o !== ich && g.n[u.r[u.r.length - 1]].o === ich) s++; return s; }), m = druck.indexOf(Math.max(...druck));
+    if (druck[m] > 5) g.wetter(n.i, 'regen', ich, m); else if (R() < 0.12) { const e = g.w.filter(e => !(e.sperre > 0) && !e.spinne && (g.n[e.a].o === ich) !== (g.n[e.b].o === ich) && g.n[e.a].o && g.n[e.b].o).sort((a, b) => Math.max(g.n[b.a].z, g.n[b.b].z) - Math.max(g.n[a.a].z, g.n[a.b].z))[0]; if (e && R() < 0.6) g.wetter(n.i, 'ast', ich, e.i); else g.wetter(n.i, 'nebel', ich); }
+  }
   // 7. Verbündete Spinne einsetzen
-  for (const q of g.spinnen) if (q.o === ich && !q.e && q.hp > q.max * 0.8 && klug()) { const z = g.n.filter(n => n.o !== ich && n.z < 26 && !n.turm).map(n => ({ n, r: g.route(q.ort, n.i, ich) })).filter(x => x.r).sort((a, b) => a.r.d + a.n.z * 12 - b.r.d - b.n.z * 12)[0]; if (z) g.schickeSpinne(q, z.n.i, ich); }
+  for (const q of g.spinnen) if (q.o === ich && !q.e && q.hp > q.max * 0.8 && klug()) { const z = g.n.filter(n => n.o !== ich && n.z < 26 && !n.turm && !n.fest).map(n => ({ n, r: g.route(q.ort, n.i, ich) })).filter(x => x.r).sort((a, b) => a.r.d + a.n.z * 12 - b.r.d - b.n.z * 12)[0]; if (z) g.schickeSpinne(q, z.n.i, ich); }
 }

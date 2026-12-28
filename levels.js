@@ -34,8 +34,8 @@ const LEVEL = [
     nester: [[800, 700, 'l', 1, 30], [540, 560, 's', 0, 8], [1060, 560, 's', 0, 8], [800, 420, 'l', 0, 18], [260, 660, 'm', 0, 10], [1340, 660, 'm', 0, 10], [270, 270, 'l', 2, 17], [1330, 270, 'l', 3, 17], [580, 210, 's', 0, 9], [1020, 210, 's', 0, 9]],
     wege: [[0, 1, 10], [0, 2, -10], [0, 3, 0], [1, 3, -10], [2, 3, 10], [1, 4, 20], [2, 5, -20], [4, 6, 30], [5, 7, -30], [6, 8, -20], [7, 9, 20], [8, 9, -30], [8, 3, 10], [9, 3, -10], [1, 6, 10], [2, 7, -10]], gegner: [{ art: 'ameise', stil: 'stuermer' }, { art: 'wanze', stil: 'baumeister' }] },
   { name: 'Alle gegen alle', land: 'daemmer', neu: 'Drei Gegner', zeit: 360, stufe: 'schwer', zucker: { erst: 15, alle: 30 }, spinnen: [[12, 0.5], [15, 0.5]],
-    tipps: ['Drei Völker, eine Wiese. Wer in der Mitte sitzt, wird von allen Seiten angegriffen.', 'Sobald jemand 75 % der Nester hat, läuft die Krone. Dann musst du dort angreifen.'],
-    nester: [[230, 690, 'l', 1, 24], [230, 230, 'l', 2, 20], [1370, 230, 'l', 3, 20], [1370, 690, 'l', 4, 20], [230, 460, 's', 0, 8], [1370, 460, 's', 0, 8], [560, 200, 'm', 0, 10], [1040, 200, 'm', 0, 10], [560, 710, 'm', 0, 10], [1040, 710, 'm', 0, 10], [580, 450, 'm', 0, 11], [1020, 450, 'm', 0, 11]],
+    tipps: ['Drei Völker, eine Wiese. Die zwei alten Wachtürme in der Mitte schiessen weit, brüten aber keine Käfer.', 'Sobald jemand 75 % der Nester hat, läuft die Krone. Dann musst du dort angreifen.'],
+    nester: [[230, 690, 'l', 1, 24], [230, 230, 'l', 2, 20], [1370, 230, 'l', 3, 20], [1370, 690, 'l', 4, 20], [230, 460, 's', 0, 8], [1370, 460, 's', 0, 8], [560, 200, 'm', 0, 10], [1040, 200, 'm', 0, 10], [560, 710, 'm', 0, 10], [1040, 710, 'm', 0, 10], [580, 450, 'm', 0, 13, 0, 'wacht'], [1020, 450, 'm', 0, 13, 0, 'wacht']],
     wege: [[0, 4, -20], [4, 1, -20], [1, 6, -20], [2, 7, 20], [2, 5, 20], [5, 3, 20], [3, 9, 20], [0, 8, 20], [4, 10, 10], [5, 11, -10], [6, 10, 10], [8, 10, -10], [6, 7, -30], [7, 11, -10], [9, 11, 10], [8, 9, 30], [10, 11, 0]], gegner: [{ art: 'ameise', stil: 'sammler' }, { art: 'kaefer', stil: 'baumeister' }, { art: 'wanze', stil: 'stuermer' }] },
   { name: 'Die Hornisse', land: 'glut', neu: 'Endgegnerin', zeit: 360, stufe: 'schwer', zucker: { erst: 14, alle: 32 }, regen: { erst: 55, alle: 45, wege: [6, 7] }, hornisse: { nest: 9, erst: 30, alle: 24 },
     tipps: ['Die Hornisse fliegt immer dein vollstes Nest an und frisst dort Käfer.', 'Pilztürme treffen sie besonders hart. Volle Nester stechen zurück. Ist sie einmal besiegt, kommt sie nicht wieder.'],
@@ -58,7 +58,7 @@ function verbinde(nester, max = 470) {
   return wege;
 }
 /* Ringkarte: jedes Volk bekommt den gleichen Abschnitt, gedreht um die Mitte */
-function ringkarte(seed, voelker, ziel) {
+function ringkarte(seed, voelker, ziel, bau = null, labore = false) {
   const R = rng(seed), m = Math.max(3, Math.round((ziel - 1) / voelker)), gr = Math.sqrt(ziel / 18), rx = 860 * gr, ry = 455 * gr, cx = rx + 140, cy = ry + 130, st = Math.PI * 2 / voelker, ort = (r, w, s) => { const a = Math.PI + w + s * st; return [cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r]; };
   let bestes = null;
   for (let v = 0; v < 260; v++) {
@@ -66,28 +66,57 @@ function ringkarte(seed, voelker, ziel) {
     const p = []; for (let s = 0; s < voelker; s++) basis.forEach(b => p.push(ort(b[0], b[1], s))); p.push([cx, cy]);
     let eng = 1e9; for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) eng = Math.min(eng, Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1])); if (!bestes || eng > bestes.eng) bestes = { eng, basis };
   }
-  const nester = []; for (let s = 0; s < voelker; s++) bestes.basis.forEach((b, i) => { const [x, y] = ort(b[0], b[1], s); nester.push([Math.round(x), Math.round(y), b[2], i ? 0 : s + 1, i ? (b[2] === 'm' ? 11 : 8) : 22]); }); nester.push([Math.round(cx), Math.round(cy), 'l', 0, 24]);
+  const nester = []; for (let s = 0; s < voelker; s++) bestes.basis.forEach((b, i) => { const [x, y] = ort(b[0], b[1], s); nester.push([Math.round(x), Math.round(y), b[2], i ? 0 : s + 1, i ? (b[2] === 'm' ? 11 : 8) : 22]); }); nester.push([Math.round(cx), Math.round(cy), 'l', 0, bau ? 16 : 24, 0, bau]);
+  // Zwei Labore auf gegenüberliegenden Seiten, nur wenn das für alle aufgeht
+  if (labore && voelker % 2 === 0) for (const s of [0, voelker / 2]) { const q = nester[s * m + 2]; q[6] = 'labor'; q[4] = 12; }
   return { nester, wege: verbinde(nester, 520) };
 }
 const mitteWege = (K, n) => { const m = K.nester.length - 1; return K.wege.map((w, i) => i).filter(i => K.wege[i][0] === m || K.wege[i][1] === m).slice(0, n).map(i => [i, 0.5]); };
 {
-  const gross = (seed, voelker, ziel, rest) => { const K = ringkarte(seed, voelker, ziel); return { ...K, stufe: 'schwer', ...rest, ...(rest.spinnenZahl ? { spinnen: mitteWege(K, rest.spinnenZahl) } : {}) }; };
+  const gross = (seed, voelker, ziel, rest) => { const K = ringkarte(seed, voelker, ziel, rest.mitte, rest.labore); return { ...K, stufe: 'schwer', ...rest, ...(rest.spinnenZahl ? { spinnen: mitteWege(K, rest.spinnenZahl) } : {}) }; };
   LEVEL.push(
-    gross(11, 3, 13, { name: 'Gemischtes Volk', land: 'wiese', neu: 'Arten kontern sich', zeit: 300, zucker: { erst: 14, alle: 28 }, gegner: [{ art: 'kaefer', stil: 'normal' }, { art: 'wanze', stil: 'stuermer' }], tipps: ['Ameisen schlagen Nashornkäfer, Nashornkäfer schlagen Wanzen, Wanzen schlagen Ameisen: je 12 % mehr Kraft.', 'Tippe ein Nest an und wechsle dort die Art. Das kostet 6 Käfer, und jedes Nest kann eine andere haben.', 'Schau, welche Art gegenüber sitzt, bevor du angreifst.'] }),
-    gross(22, 3, 16, { name: 'Hungrige Meise', land: 'glut', neu: 'Der Vogel', zeit: 330, vogel: { erst: 26, alle: 26 }, zucker: { erst: 16, alle: 30 }, gegner: [{ art: 'ameise', stil: 'sammler' }, { art: 'kaefer', stil: 'baumeister' }], tipps: ['Eine Meise kreist über der Wiese. Sie pickt 60 % aus dem vollsten Nest, egal wem es gehört.', 'Du hast 6 Sekunden Vorwarnung. Schick die Käfer weg, oder sorge dafür, dass ein Gegner das vollste Nest hat.'] }),
-    gross(5, 4, 17, { name: 'Sturmholz', land: 'wald', neu: 'Umgestürzte Äste', zeit: 390, ast: { erst: 18, alle: 17 }, zucker: { erst: 20, alle: 32 }, spinnenZahl: 1, gegner: [{ art: 'wanze', stil: 'stuermer' }, { art: 'ameise', stil: 'baumeister' }, { art: 'kaefer', stil: 'normal' }], tipps: ['Der Sturm wirft Äste auf die Wege. Ein gesperrter Weg bleibt 20 Sekunden zu.', 'Deine Käfer nehmen dann von selbst den Umweg, falls es einen gibt. Der Gegner auch.'] }),
-    gross(31, 4, 21, { name: 'Nebelmoor', land: 'daemmer', neu: 'Dichter Nebel', zeit: 420, nebel: { erst: 22, alle: 22 }, zucker: { erst: 14, alle: 30 }, spinnenZahl: 2, gegner: [{ art: 'kaefer', stil: 'stuermer' }, { art: 'wanze', stil: 'sammler' }, { art: 'ameise', stil: 'normal' }], tipps: ['Im Nebel siehst du nicht mehr, wie viele Käfer in fremden Nestern sitzen. Merk dir die Zahlen vorher.', 'In der Mitte warten zwei Spinnen. Wer sie besiegt, führt sie in den Kampf.'] }),
-    gross(8, 5, 21, { name: 'Fünf Völker', land: 'regen', neu: 'Vier Gegner', zeit: 480, vogel: { erst: 40, alle: 38 }, ast: { erst: 30, alle: 28 }, zucker: { erst: 12, alle: 22 }, gegner: [{ art: 'ameise', stil: 'stuermer' }, { art: 'kaefer', stil: 'baumeister' }, { art: 'wanze', stil: 'sammler' }, { art: 'ameise', stil: 'normal' }], tipps: ['Vier Gegner. Wer früh gross wird, zieht alle auf sich.', 'Opfere volle Nester im Hinterland. Mit der Essenz lernst du mitten in der Partie dazu.'] }),
-    gross(14, 6, 25, { name: 'Krone der Wiese', land: 'glut', neu: 'Fünf Gegner, alles auf einmal', zeit: 540, vogel: { erst: 35, alle: 34 }, ast: { erst: 26, alle: 26 }, nebel: { erst: 60, alle: 55 }, zucker: { erst: 12, alle: 20 }, spinnenZahl: 2, gegner: [{ art: 'wanze', stil: 'stuermer' }, { art: 'ameise', stil: 'sammler' }, { art: 'kaefer', stil: 'baumeister' }, { art: 'wanze', stil: 'normal' }, { art: 'ameise', stil: 'stuermer' }], tipps: ['Fünf Gegner und jedes Ereignis, das die Wiese kennt.', 'Such dir einen schwachen Nachbarn und lass die anderen einander bekämpfen.'] })
+    gross(11, 3, 13, { mitte: 'labor', name: 'Gemischtes Volk', land: 'wiese', neu: 'Arten kontern sich', zeit: 300, zucker: { erst: 14, alle: 28 }, gegner: [{ art: 'kaefer', stil: 'normal' }, { art: 'wanze', stil: 'stuermer' }], tipps: ['Ameisen schlagen Nashornkäfer, Nashornkäfer schlagen Wanzen, Wanzen schlagen Ameisen: je 12 % mehr Kraft.', 'Tippe ein Nest an und wechsle dort die Art. Das kostet 6 Käfer, und jedes Nest kann eine andere haben.', 'In der Mitte steht ein Labor. Es brütet nicht, gibt aber laufend Essenz für den Skilltree.'] }),
+    gross(22, 3, 16, { mitte: 'wacht', name: 'Hungrige Meise', land: 'glut', neu: 'Der Vogel', zeit: 330, vogel: { erst: 26, alle: 26 }, zucker: { erst: 16, alle: 30 }, gegner: [{ art: 'ameise', stil: 'sammler' }, { art: 'kaefer', stil: 'baumeister' }], tipps: ['Eine Meise kreist über der Wiese. Sie pickt 60 % aus dem vollsten Nest, egal wem es gehört.', 'Du hast 6 Sekunden Vorwarnung. Schick die Käfer weg, oder sorge dafür, dass ein Gegner das vollste Nest hat.', 'Der alte Wachturm in der Mitte schiesst weiter als jeder Pilzturm.'] }),
+    gross(5, 4, 17, { mitte: 'tempel', name: 'Sturmholz', land: 'wald', neu: 'Umgestürzte Äste', zeit: 390, ast: { erst: 18, alle: 17 }, zucker: { erst: 20, alle: 32 }, spinnenZahl: 1, gegner: [{ art: 'wanze', stil: 'stuermer' }, { art: 'ameise', stil: 'baumeister' }, { art: 'kaefer', stil: 'normal' }], tipps: ['Der Sturm wirft Äste auf die Wege. Ein gesperrter Weg bleibt 20 Sekunden zu.', 'Deine Käfer nehmen dann von selbst den Umweg, falls es einen gibt. Der Gegner auch.', 'Wer den Tempel hält, macht nach 40 Sekunden selbst Wetter: Regen, Nebel oder einen Ast.'] }),
+    gross(31, 4, 21, { mitte: 'tempel', labore: true, name: 'Nebelmoor', land: 'daemmer', neu: 'Dichter Nebel', zeit: 420, nebel: { erst: 22, alle: 22 }, zucker: { erst: 14, alle: 30 }, spinnenZahl: 2, gegner: [{ art: 'kaefer', stil: 'stuermer' }, { art: 'wanze', stil: 'sammler' }, { art: 'ameise', stil: 'normal' }], tipps: ['Im Nebel siehst du nicht mehr, wie viele Käfer in fremden Nestern sitzen. Merk dir die Zahlen vorher.', 'In der Mitte warten zwei Spinnen. Wer sie besiegt, führt sie in den Kampf.'] }),
+    gross(8, 5, 21, { mitte: 'labor', name: 'Fünf Völker', land: 'regen', neu: 'Vier Gegner', zeit: 480, vogel: { erst: 40, alle: 38 }, ast: { erst: 30, alle: 28 }, zucker: { erst: 12, alle: 22 }, gegner: [{ art: 'ameise', stil: 'stuermer' }, { art: 'kaefer', stil: 'baumeister' }, { art: 'wanze', stil: 'sammler' }, { art: 'ameise', stil: 'normal' }], tipps: ['Vier Gegner. Wer früh gross wird, zieht alle auf sich.', 'Opfere volle Nester im Hinterland. Mit der Essenz lernst du mitten in der Partie dazu.'] }),
+    gross(14, 6, 25, { mitte: 'tempel', labore: true, name: 'Krone der Wiese', land: 'glut', neu: 'Fünf Gegner, alles auf einmal', zeit: 540, vogel: { erst: 35, alle: 34 }, ast: { erst: 26, alle: 26 }, nebel: { erst: 60, alle: 55 }, zucker: { erst: 12, alle: 20 }, spinnenZahl: 2, gegner: [{ art: 'wanze', stil: 'stuermer' }, { art: 'ameise', stil: 'sammler' }, { art: 'kaefer', stil: 'baumeister' }, { art: 'wanze', stil: 'normal' }, { art: 'ameise', stil: 'stuermer' }], tipps: ['Fünf Gegner und jedes Ereignis, das die Wiese kennt.', 'Such dir einen schwachen Nachbarn und lass die anderen einander bekämpfen.'] })
   );
 }
 
-LEVEL.forEach((L, i) => { L.evo = [0, 0, 1, 1, 1, 1, 0, 1, 2, 1, 3, 4, 3, 3, 4, 4][i]; });
+/* Drittes Sternziel: auf jedes Level zugeschnitten. ist(g) liefert den Stand, ziel den Wert, der reicht */
+const artenVon = g => new Set(g.n.filter(n => n.o === 1).map(n => n.art)).size, hat = (g, b) => g.n.some(n => n.o === 1 && n.bau === b) ? 1 : 0;
+const ZIEL = [
+  { text: 'Kein Nest verlieren', nie: g => g.stat.verloren },
+  { text: '3 Nachschubstrassen gleichzeitig', ist: g => g.stat.strassen, ziel: 3 },
+  { text: 'Einen Pilzturm auf Stufe 2 ausbauen', ist: g => Math.max(0, ...g.n.filter(n => n.o === 1 && !n.bau).map(n => n.turm)), ziel: 2 },
+  { text: 'Nur mit Nashornkäfern gewinnen', ist: g => g.n.every(n => n.o !== 1 || n.art === 'kaefer') ? 1 : 0, ziel: 1, ende: true },
+  { text: '2 Zuckerwürfel sichern', ist: g => g.stat.zucker, ziel: 2 },
+  { text: 'Mit der Spinne auf deiner Seite gewinnen', ist: g => g.spinnen.some(q => q.o === 1) ? 1 : 0, ziel: 1, ende: true },
+  { text: '2 Nester bei Regen erobern', ist: g => g.stat.regenErob, ziel: 2 },
+  { text: '3 Angriffe abwehren', ist: g => g.stat.abgewehrt, ziel: 3 },
+  { text: 'Mit 2 Käferarten gewinnen', ist: artenVon, ziel: 2, ende: true },
+  { text: 'Die Hornisse besiegen', ist: g => g.horn?.modus === 'tot' ? 1 : 0, ziel: 1 },
+  { text: 'Mit 3 Käferarten gewinnen', ist: artenVon, ziel: 3, ende: true },
+  { text: 'Die Meise frisst nie bei dir', nie: g => g.stat.pick },
+  { text: '3 Skills lernen', ist: g => Object.keys(g.volk[1].baum).length, ziel: 3 },
+  { text: 'Mit dem Tempel gewinnen', ist: g => hat(g, 'tempel'), ziel: 1, ende: true },
+  { text: 'Mit dem Labor gewinnen', ist: g => hat(g, 'labor'), ziel: 1, ende: true },
+  { text: 'Ohne Raserei und Gift gewinnen', nie: g => g.stat.zauber }
+];
+LEVEL.forEach((L, i) => { L.ziel3 = ZIEL[i]; });
+const zielErfuellt = (g, z) => z.nie ? !z.nie(g) : z.ist(g) >= z.ziel;
+/* Endlosmodus: drei Erdlöcher am Rand, aus denen die Wellen kommen */
+const ENDLOS = { name: 'Endlos', land: 'daemmer', endlos: true, stufe: 'normal', evo: 0, zeit: 0, gegner: [{ art: 'ameise', stil: 'stuermer' }], zucker: { erst: 16, alle: 30 },
+  tipps: ['Aus den drei Erdlöchern kommen immer grössere Wellen. Die Löcher kannst du nicht erobern.', 'Oben steht, welche Art als Nächstes kommt. Stell deine Nester rechtzeitig darauf ein.'],
+  nester: [[800, 470, 'l', 1, 26], [520, 380, 'm', 1, 14], [1080, 380, 'm', 1, 14], [800, 730, 'm', 0, 8], [500, 640, 's', 0, 8], [1100, 640, 's', 0, 8], [800, 230, 's', 0, 12, 0, 'labor'], [300, 200, 's', 2, 1, 0, 'loch'], [1300, 200, 's', 2, 1, 0, 'loch'], [280, 780, 's', 2, 1, 0, 'loch'], [1320, 780, 'm', 0, 12, 0, 'tempel']],
+  wege: [[0, 1, 20], [0, 2, -20], [0, 3, 0], [1, 4, 20], [2, 5, -20], [3, 4, -20], [3, 5, 20], [1, 6, -30], [2, 6, 30], [7, 1, 20], [8, 2, -20], [9, 4, 20], [10, 5, -20], [0, 6, 0]] };
+LEVEL.forEach((L, i) => { L.evo = [0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 3, 3, 3, 3, 4, 4][i]; });
 
 /* Zufallskarte: fair, weil sie in der Mitte gespiegelt bzw. gedreht ist */
 function zufallskarte(seed, gegner, gross = 'klein', wild = false) {
   if (gross !== 'klein' || gegner > 3) {
-    const Q = rng(seed * 7 + 1), K = ringkarte(seed, gegner + 1, gross === 'riesig' ? 26 : gegner > 3 ? 19 : 16), st = ['stuermer', 'baumeister', 'sammler', 'normal'], ar = Object.keys(ARTEN), karte = { ...K, name: 'Freies Spiel', land: ['wiese', 'wald', 'daemmer', 'regen', 'glut'][Math.floor(Q() * 5)], gegner: Array.from({ length: gegner }, () => ({ art: ar[Math.floor(Q() * 3)], stil: st[Math.floor(Q() * 4)] })), zeit: 400, tipps: [], zucker: { erst: 14, alle: 26 }, spinnen: mitteWege(K, wild ? 2 : 1) };
+    const Q = rng(seed * 7 + 1), K = ringkarte(seed, gegner + 1, gross === 'riesig' ? 26 : gegner > 3 ? 19 : 16, ['tempel', 'labor', 'wacht'][seed % 3], gross === 'riesig'), st = ['stuermer', 'baumeister', 'sammler', 'normal'], ar = Object.keys(ARTEN), karte = { ...K, name: 'Freies Spiel', land: ['wiese', 'wald', 'daemmer', 'regen', 'glut'][Math.floor(Q() * 5)], gegner: Array.from({ length: gegner }, () => ({ art: ar[Math.floor(Q() * 3)], stil: st[Math.floor(Q() * 4)] })), zeit: 400, tipps: [], zucker: { erst: 14, alle: 26 }, spinnen: mitteWege(K, wild ? 2 : 1) };
     return wild ? wildes(karte, Q) : karte;
   }
   const R = rng(seed), land = ['wiese', 'wald', 'daemmer', 'regen', 'glut'][Math.floor(R() * 5)];

@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm');
-const src=fs.readFileSync(__dirname+'/../engine.js','utf8')+fs.readFileSync(__dirname+'/../levels.js','utf8').replace(/if \(typeof module.*/,'')+';({Spiel,LEVEL,zufallskarte,ARTEN,STUFEN,denke,REGEL,rng})';
+const src=fs.readFileSync(__dirname+'/../engine.js','utf8')+fs.readFileSync(__dirname+'/../levels.js','utf8').replace(/if \(typeof module.*/,'')+';({Spiel,LEVEL,ENDLOS,zielErfuellt,zufallskarte,ARTEN,STUFEN,denke,REGEL,rng})';
 const G=vm.runInNewContext(src,{Math,console});
 function match(level,opt,ich){ // ich: Stufe des Test-Spielers
   const g=new G.Spiel(level,opt);g.volk[1].stil='normal';let d=2,max=0,front=0;

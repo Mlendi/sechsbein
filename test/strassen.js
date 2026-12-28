@@ -1,0 +1,12 @@
+// Nachschubstrassen in allen Störfällen. Bricht mit Fehler ab, wenn etwas nicht stimmt.
+const assert = require('assert'), { G } = require('./sim.js');
+const neu = () => { const g = new G.Spiel({ nester: [[100, 400, 'l', 1, 30], [500, 200, 's', 1, 5], [500, 600, 's', 1, 5], [900, 400, 'm', 1, 5], [1500, 400, 'l', 2, 30]], wege: [[0, 1, 0], [0, 2, 40], [1, 3, 0], [2, 3, 40], [3, 4, 0]], gegner: [{ art: 'ameise' }] }, { art: 'wanze' }); g.volk[2].denk = 1e9; return g; };
+const lauf = (g, s) => { for (let i = 0; i < s * 60; i++) g.schritt(1 / 60); }, ok = (n, f) => { f(); console.log('ok ', n); };
+ok('liefert Nachschub und lässt 8 Käfer zurück', () => { const g = neu(); g.strasse(0, 3, 1); lauf(g, 25); assert(g.n[3].z > 25); assert(g.n[0].z >= 7.9); });
+ok('Umweg bei Ast, danach wieder kurzer Weg', () => { const g = neu(); g.strasse(0, 3, 1); lauf(g, 2); g.w[0].sperre = 10; lauf(g, 2); assert.deepEqual([...g.n[0].vr], [0, 2, 3]); assert(!g.n[0].stau); lauf(g, 12); assert.deepEqual([...g.n[0].vr], [0, 1, 3]); });
+ok('pausiert, wenn alles versperrt ist, und läuft wieder an', () => { const g = neu(); g.strasse(0, 3, 1); lauf(g, 1); g.w[0].sperre = g.w[1].sperre = 5; lauf(g, 2); assert(g.n[0].stau && g.n[0].vorrat === 3); lauf(g, 5); assert(!g.n[0].stau && g.n[0].vorrat === 3); });
+ok('Zwischennest verloren: nimmt den anderen Weg', () => { const g = neu(); g.strasse(0, 3, 1); lauf(g, 1); g.n[1].o = 2; g.n[1].art = 'ameise'; lauf(g, 2); assert.deepEqual([...g.n[0].vr], [0, 2, 3]); });
+ok('Ziel verloren: Strasse greift es an und holt es zurück', () => { const g = neu(); g.strasse(0, 3, 1); lauf(g, 1); g.n[3].o = 2; g.n[3].art = 'ameise'; g.n[3].z = 6; lauf(g, 25); assert.equal(g.n[3].o, 1); assert.equal(g.n[0].vorrat, 3); });
+ok('Startnest verloren und zurückerobert: Strasse kommt wieder', () => { const g = neu(); g.strasse(1, 3, 1); g.n[1].z = 1; g.n[4].z = 200; g.n[3].z = 0; const n = g.n[1]; g.u.push({ o: 2, art: 'kaefer', e: g.w[0], d: 1, s: g.w[0].len - 1, r: [0, 1], k: 1, hp: 3, q: 0, f: 0 }); lauf(g, 0.3); assert.equal(n.o, 2); assert.equal(n.vorrat, null); n.z = 1; g.n[0].z = 40; g.schicke(0, 1, 20, 1); lauf(g, 9); assert.equal(n.o, 1); assert.equal(n.vorrat, 3); });
+ok('Kette aus zwei Strassen liefert bis ganz nach vorne', () => { const g = neu(); g.strasse(0, 1, 1); g.strasse(1, 3, 1); lauf(g, 30); assert(g.n[3].z > 25); });
+ok('Gegenrichtung ersetzt die alte Strasse', () => { const g = neu(); g.strasse(0, 1, 1); g.strasse(1, 0, 1); assert.equal(g.n[0].vorrat, null); assert.equal(g.n[1].vorrat, 0); });
