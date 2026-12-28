@@ -85,10 +85,10 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
   <div class="kaestchen" id="appkasten" hidden><h3>Als App</h3><p id="apptext"></p><button id="appknopf" hidden>Installieren</button></div>
 </div></div></section>
 <section class="blatt voll" id="rang" hidden><div class="innen"><div class="kopf"><h2>Rangliste</h2><button data-heim>Zurück</button></div><p id="rstatus" role="status"></p>
-  <div class="spalten" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))"><div><div class="wahl" id="rart"></div><div class="wahl" id="rlevel" hidden></div><h3 id="rtitel"></h3><ol id="rliste"></ol><p id="rleer">Noch bist du allein. Schick jemandem deine Herausforderung oder spiel eine Runde zusammen, dann erscheint die Person hier.</p></div>
+  <div class="spalten" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))"><div><div class="wahl" id="rart"></div><div class="wahl" id="rlevel" hidden></div><h3 id="rtitel"></h3><div class="wahl" id="rwelt" hidden></div><p id="rwinfo" hidden></p><ol id="rliste"></ol><p id="rleer">Noch bist du allein. Schick jemandem deine Herausforderung oder spiel eine Runde zusammen, dann erscheint die Person hier.</p></div>
   <div><div class="kaestchen"><h3>Karte des Tages</h3><p>Heute für alle gleich. Wer holt am meisten Punkte?</p><button class="mehrk" id="rheute">Heute spielen</button></div><div class="kaestchen"><h3>Freunde herausfordern</h3><p>Der Link enthält deine Punkte. Schicken deine Freunde dir ihren zurück, seht ihr euch gegenseitig.</p><div class="zeile"><button id="rkopieren">Link kopieren</button><button id="rwhats">WhatsApp</button></div></div></div></div>
 </div></section>
-<style>#zuheute{position:relative}#heutepunkt{position:absolute;right:-5px;top:-7px;min-width:26px;height:26px;padding:4px 7px 0;border-radius:13px;background:var(--pollen);color:#3b2600;font:900 15px/1.2 var(--t)}
+<style>#erang{background:#0b2115;border-radius:16px;padding:10px 14px;display:grid;gap:8px;text-align:center}#erang[hidden]{display:none}#erang strong{font:900 19px/1.2 var(--t);color:var(--pollen)}#erang form{display:flex;gap:8px}#erang input{flex:1;min-width:0;min-height:44px;font:800 17px Nunito,sans-serif;background:#f5efd8;color:#1c3a26;border:0;border-radius:12px;padding:8px 12px}#erang input::placeholder{color:#5c6f5f}#erang small{font-size:14px;line-height:1.3;font-weight:700}#erang .rot{color:#ffb3a6}#rwinfo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 4px}#rwinfo span{flex:1 1 220px}#rwinfo button{font-size:14px}#rwinfo[hidden]{display:none}#rwelt{margin:0}#rliste span small{display:block;font:700 13px/1.2 Nunito,sans-serif;opacity:.85}#zuheute{position:relative}#heutepunkt{position:absolute;right:-5px;top:-7px;min-width:26px;height:26px;padding:4px 7px 0;border-radius:13px;background:var(--pollen);color:#3b2600;font:900 15px/1.2 var(--t)}
 .muenze{display:inline-flex;align-items:center;gap:6px;font:900 20px/1 var(--t);color:var(--pollen)}.muenze svg{flex:none;margin-top:-3px}
 #hstufe{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}#hstufe b{grid-row:1/3;width:74px;height:74px;border-radius:50%;background:var(--pollen);color:#3b2600;display:grid;place-items:center;font:900 34px/1 var(--t);padding-top:6px;box-shadow:0 4px 0 #a86f00}#hstufe strong{font:900 24px/1.1 var(--t);align-self:end}.balken{height:14px;border-radius:7px;background:#ffffff26;overflow:hidden}.balken i{display:block;height:100%;background:var(--pollen);border-radius:7px}#hstufe small,.auf small{font-size:14px;font-weight:700}
 #hlogin{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}#hlogin div{background:#255733;border-radius:12px;padding:9px 2px 7px;text-align:center;font:800 13px/1.25 var(--t)}#hlogin b{display:block;font-size:18px;color:var(--pollen)}#hlogin .hat{opacity:.45}#hlogin .jetzt{outline:3px solid var(--pollen);background:#3b2a66}
@@ -150,7 +150,7 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
 <style>#labor>div{width:min(860px,100%);background:#241540;box-shadow:0 8px 0 #0b0618}#labor p{font-weight:700}#laborkarten{display:grid;grid-template-columns:repeat(var(--k,3),minmax(0,1fr));gap:12px}#laborkarten[data-n="4"]{--k:4}#laborkarten[data-n="2"]{--k:2}#laborkarten button{display:grid;justify-items:center;align-content:start;gap:8px;padding:16px 12px 16px;background:var(--l);color:#fff;border-radius:20px;box-shadow:0 5px 0 #0b0618}#laborkarten svg{width:84px;height:84px;padding:10px;background:#0000002e;border-radius:50%}#laborkarten b{font-size:21px;line-height:1.1}#laborkarten span{font:700 15px/1.35 Nunito,sans-serif}#laborfuss{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}#laborplus em{background:#c9a2ff;color:#2a1050;border-radius:8px;padding:4px 7px 2px;margin-left:4px;font:900 14px/1 var(--t)}#laboressenz{font:800 15px var(--t);color:#d9c2ff}#wurf{align-self:center;display:flex;align-items:center;gap:7px;padding:5px 14px 5px 7px;background:var(--pollen);color:#3b2600;box-shadow:0 4px 0 #a86f00;pointer-events:auto}#wurf svg{width:36px;height:36px;background:#2f7f9c;border-radius:50%;padding:3px}#wellenplus{font:800 14px/1.2 var(--t);color:var(--pollen);grid-column:1/-1}#wellenplus[hidden]{display:none}#krone#krone#krone.plus:not([hidden])~#meldung{top:154px!important}body:not(.quer) #krone #wellenplus{order:9;margin-top:4px}@media(max-width:620px){#krone#krone#krone.plus:not([hidden])~#meldung{top:172px!important}}.quer #krone#krone#krone.plus:not([hidden])~#meldung{top:112px!important}.quer #krone #wellenplus{grid-column:1;font-size:12px;line-height:1.1}.quer #krone.plus #kronetext{line-height:1.15}.quer #krone.plus>div{margin-top:1px!important;height:6px}.quer #krone.plus>#rufen{grid-row:1/4}@media(max-width:900px){.wurf #tipp{display:none}#wurf{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%)}.quer #wurf{position:fixed;left:8px;bottom:80px;transform:none}}@media(max-width:620px){#labor>div{padding:20px 16px;gap:12px}#labor h2{font-size:32px}#laborkarten,#laborkarten[data-n]{--k:1;gap:10px}#laborkarten button{grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:12px;row-gap:2px;padding:9px 12px 10px 9px}#laborkarten svg{width:58px;height:58px;padding:7px;grid-row:1/3}#laborkarten b{align-self:end;font-size:19px}#laborkarten span{font-size:14px;line-height:1.3}}@media(max-height:560px) and (min-width:621px){#labor>div{padding:10px 14px;gap:8px}#labor h2{font-size:24px}#laborkarten{gap:9px}#laborkarten button{padding:8px 9px 9px;gap:3px}#laborkarten svg{width:52px;height:52px;padding:6px}#laborkarten b{font-size:17px}#laborkarten span{font-size:13.5px;line-height:1.25}#laborfuss button{min-height:44px;padding-block:8px}}</style>
 <div class="fenster" id="labor" role="dialog" aria-label="Labor" hidden><div><h2>Labor</h2><p id="labortext"></p><div id="laborkarten"></div><div id="laborfuss"><button id="laborplus"></button><button id="laborzu">Nichts davon</button><span id="laboressenz"></span></div></div></div>
 <div class="fenster" id="pause" role="dialog" aria-label="Pause" hidden><div><h2 id="ptitel">Pause</h2><p id="phinweis" hidden>Im Mehrspieler läuft das Spiel weiter.</p><button class="haupt" id="pweiter">Weiterspielen</button><div id="peinladen" hidden><p style="margin-bottom:10px">Noch jemanden einladen:</p><div class="zwei"><button id="pkopieren">Link kopieren</button><button id="pwhats">WhatsApp</button></div></div><div class="zwei"><button id="pneu">Neu starten</button><button id="pmenu">Zum Menü</button><button data-ton>Geräusche an</button><button data-musik>Musik an</button></div><button class="leise" data-feedback>Feedback geben</button></div></div>
-<div class="fenster" id="ende" role="dialog" aria-label="Ergebnis" hidden><div><h2 id="etitel"></h2><p id="etext"></p><div id="epunkte" hidden></div><ul class="zl" id="esterne"></ul><div id="ewerte"></div><div id="egold" hidden></div><p id="epunkt">Du hast einen Evolutionspunkt verdient.</p><div id="ebonus"></div><button class="haupt" id="eweiter">Nächstes Level</button><div class="zwei"><button id="enochmal">Nochmals</button><button id="emenu">Zur Auswahl</button></div><button class="leise" data-feedback>Wie war die Runde? Feedback geben</button></div></div>
+<div class="fenster" id="ende" role="dialog" aria-label="Ergebnis" hidden><div><h2 id="etitel"></h2><p id="etext"></p><div id="epunkte" hidden></div><div id="erang" hidden></div><ul class="zl" id="esterne"></ul><div id="ewerte"></div><div id="egold" hidden></div><p id="epunkt">Du hast einen Evolutionspunkt verdient.</p><div id="ebonus"></div><button class="haupt" id="eweiter">Nächstes Level</button><div class="zwei"><button id="enochmal">Nochmals</button><button id="emenu">Zur Auswahl</button></div><button class="leise" data-feedback>Wie war die Runde? Feedback geben</button></div></div>
 
 <style>
 .leise{background:none;box-shadow:none;font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:4px;min-height:40px}
@@ -171,22 +171,24 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
   <details><summary>Was wird mitgeschickt?</summary><p id="fbtechnik"></p><small>Das hilft, Fehler zu finden. Schreib keine Adresse und keine Telefonnummer in deine Nachricht.</small></details>
 </div></div>
 
-<link rel="stylesheet" href="gefuehl.css?v=25">
+<link rel="stylesheet" href="gefuehl.css?v=26">
 
-<script src="engine.js?v=25"></script>
-<script src="levels.js?v=25"></script>
-<script src="fortschritt.js?v=25"></script>
-<script src="sprache.js?v=25"></script>
-<script src="render.js?v=25"></script>
-<script src="skins.js?v=25"></script>
-<script src="effekte.js?v=25"></script>
-<script src="netz.js?v=25"></script>
-<script src="musik.js?v=25"></script>
-<script src="ton.js?v=25"></script>
-<script src="server.js?v=25"></script>
-<script src="messung.js?v=25"></script>
-<script src="ui.js?v=25"></script>
-<script src="konto.js?v=25"></script>
-<script src="feedback.js?v=25"></script>
+<script src="engine.js?v=26"></script>
+<script src="levels.js?v=26"></script>
+<script src="fortschritt.js?v=26"></script>
+<script src="sprache.js?v=26"></script>
+<script src="render.js?v=26"></script>
+<script src="skins.js?v=26"></script>
+<script src="effekte.js?v=26"></script>
+<script src="netz.js?v=26"></script>
+<script src="musik.js?v=26"></script>
+<script src="ton.js?v=26"></script>
+<script src="server.js?v=26"></script>
+<script src="messung.js?v=26"></script>
+<script src="rang.js?v=26"></script>
+<script src="wertung.js?v=26"></script>
+<script src="ui.js?v=26"></script>
+<script src="konto.js?v=26"></script>
+<script src="feedback.js?v=26"></script>
 </body>
 </html>

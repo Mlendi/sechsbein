@@ -6,6 +6,7 @@ Bis Adresse und Schlüssel in `server.js` stehen, ist beides aus, und das Spiel 
 
 1. Bei Supabase ein Projekt anlegen, Region Zürich (`eu-central-2`).
 2. Im SQL-Editor den ganzen Inhalt von `einrichten.sql` ausführen. Die letzte Zeile zeigt den Schlüssel für die Auswertung, einmal und nie wieder. Ging er verloren: `select wwb.schluessel_neu();`
+   Danach `wertung.sql` (Rangliste der Konten) und `rangliste.sql` (Online-Rangliste im Endlosmodus) ausführen.
 3. In den API-Einstellungen Projektadresse und **öffentlichen** Schlüssel (`publishable` oder `anon`) kopieren und in `server.js` eintragen. Nie den geheimen (`secret`, `service_role`).
 4. In `datenschutz.html` die Stellen in eckigen Klammern ausfüllen.
 5. Auswertung öffnen: `statistik.html`. Beispiel mit erfundenen Zahlen: `statistik.html#beispiel`.
