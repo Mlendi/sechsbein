@@ -73,7 +73,7 @@ const mitteWege = (K, n) => { const m = K.nester.length - 1; return K.wege.map((
 {
   const gross = (seed, voelker, ziel, rest) => { const K = ringkarte(seed, voelker, ziel); return { ...K, stufe: 'schwer', ...rest, ...(rest.spinnenZahl ? { spinnen: mitteWege(K, rest.spinnenZahl) } : {}) }; };
   LEVEL.push(
-    gross(11, 3, 13, { name: 'Gemischtes Volk', land: 'wiese', neu: 'Arten kontern sich', zeit: 300, zucker: { erst: 14, alle: 28 }, gegner: [{ art: 'kaefer', stil: 'normal' }, { art: 'wanze', stil: 'stuermer' }], tipps: ['Ameisen schlagen Nashornkäfer, Nashornkäfer schlagen Wanzen, Wanzen schlagen Ameisen: je 35 % mehr Kraft.', 'Tippe ein Nest an und wechsle dort die Art. Das kostet 6 Käfer, und jedes Nest kann eine andere haben.', 'Schau, welche Art gegenüber sitzt, bevor du angreifst.'] }),
+    gross(11, 3, 13, { name: 'Gemischtes Volk', land: 'wiese', neu: 'Arten kontern sich', zeit: 300, zucker: { erst: 14, alle: 28 }, gegner: [{ art: 'kaefer', stil: 'normal' }, { art: 'wanze', stil: 'stuermer' }], tipps: ['Ameisen schlagen Nashornkäfer, Nashornkäfer schlagen Wanzen, Wanzen schlagen Ameisen: je 12 % mehr Kraft.', 'Tippe ein Nest an und wechsle dort die Art. Das kostet 6 Käfer, und jedes Nest kann eine andere haben.', 'Schau, welche Art gegenüber sitzt, bevor du angreifst.'] }),
     gross(22, 3, 16, { name: 'Hungrige Meise', land: 'glut', neu: 'Der Vogel', zeit: 330, vogel: { erst: 26, alle: 26 }, zucker: { erst: 16, alle: 30 }, gegner: [{ art: 'ameise', stil: 'sammler' }, { art: 'kaefer', stil: 'baumeister' }], tipps: ['Eine Meise kreist über der Wiese. Sie pickt 60 % aus dem vollsten Nest, egal wem es gehört.', 'Du hast 6 Sekunden Vorwarnung. Schick die Käfer weg, oder sorge dafür, dass ein Gegner das vollste Nest hat.'] }),
     gross(5, 4, 17, { name: 'Sturmholz', land: 'wald', neu: 'Umgestürzte Äste', zeit: 390, ast: { erst: 18, alle: 17 }, zucker: { erst: 20, alle: 32 }, spinnenZahl: 1, gegner: [{ art: 'wanze', stil: 'stuermer' }, { art: 'ameise', stil: 'baumeister' }, { art: 'kaefer', stil: 'normal' }], tipps: ['Der Sturm wirft Äste auf die Wege. Ein gesperrter Weg bleibt 20 Sekunden zu.', 'Deine Käfer nehmen dann von selbst den Umweg, falls es einen gibt. Der Gegner auch.'] }),
     gross(31, 4, 21, { name: 'Nebelmoor', land: 'daemmer', neu: 'Dichter Nebel', zeit: 420, nebel: { erst: 22, alle: 22 }, zucker: { erst: 14, alle: 30 }, spinnenZahl: 2, gegner: [{ art: 'kaefer', stil: 'stuermer' }, { art: 'wanze', stil: 'sammler' }, { art: 'ameise', stil: 'normal' }], tipps: ['Im Nebel siehst du nicht mehr, wie viele Käfer in fremden Nestern sitzen. Merk dir die Zahlen vorher.', 'In der Mitte warten zwei Spinnen. Wer sie besiegt, führt sie in den Kampf.'] }),
@@ -82,7 +82,7 @@ const mitteWege = (K, n) => { const m = K.nester.length - 1; return K.wege.map((
   );
 }
 
-LEVEL.forEach((L, i) => { L.evo = [0, 0, 1, 1, 2, 1, 0, 1, 2, 3, 3, 4, 3, 3, 5, 5][i]; });
+LEVEL.forEach((L, i) => { L.evo = [0, 0, 1, 1, 1, 1, 0, 1, 2, 1, 3, 4, 3, 3, 4, 4][i]; });
 
 /* Zufallskarte: fair, weil sie in der Mitte gespiegelt bzw. gedreht ist */
 function zufallskarte(seed, gegner, gross = 'klein', wild = false) {

@@ -3,8 +3,8 @@ const W = 1600, H = 900;
 
 // Drei Arten. Tempo in Pixel/s, Kraft beim Angreifen, Zähigkeit beim Verteidigen, Brut = Nachwuchs.
 const ARTEN = {
-  ameise: { name: 'Waldameisen', gut: 'kaefer', tempo: 82, kraft: 1.0, zaeh: 1.0, brut: 1.08, turm: 1, kurz: 'Schnell und viele', text: 'Flitzen über die Wiese und vermehren sich rasch. Türme fegen sie weg.' },
-  wanze: { name: 'Feuerwanzen', gut: 'ameise', tempo: 69, kraft: 1.17, zaeh: 1.12, brut: 1.0, turm: 1, kurz: 'Von allem etwas', text: 'Solide in allem. Gut, wenn du die Karte noch nicht kennst.' },
+  ameise: { name: 'Waldameisen', gut: 'kaefer', tempo: 82, kraft: 1.0, zaeh: 1.0, brut: 1.14, turm: 1, kurz: 'Schnell und viele', text: 'Flitzen über die Wiese und vermehren sich rasch. Türme fegen sie weg.' },
+  wanze: { name: 'Feuerwanzen', gut: 'ameise', tempo: 69, kraft: 1.17, zaeh: 1.12, brut: 0.98, turm: 1, kurz: 'Von allem etwas', text: 'Solide in allem. Gut, wenn du die Karte noch nicht kennst.' },
   kaefer: { name: 'Nashornkäfer', gut: 'wanze', tempo: 53, kraft: 1.44, zaeh: 1.27, brut: 0.88, turm: 0.5, kurz: 'Langsam, stark, gepanzert', text: 'Türme machen ihnen nur halben Schaden. Ideal gegen befestigte Engpässe.' }
 };
 const GROESSE = { s: { rate: 0.5, cap: 24, r: 40 }, m: { rate: 0.78, cap: 40, r: 50 }, l: { rate: 1.1, cap: 60, r: 62 } };
@@ -14,7 +14,7 @@ const REGEL = {
   mutZeit: 10, mutPlus: 1.25, mutAb: 5,
   spinne: 40, zuckerZeit: 30, regenZeit: 15, regenTempo: 0.3,
   vorratMin: 8,
-  konter: 1.35, umbrut: 6, opfer: 15, spinnenHp: 34,
+  konter: 1.12, umbrut: 6, opfer: 15, spinnenHp: 34,
   raserei: 25, raserZeit: 12, eilbrut: 20, eilZahl: 15, gift: 30, giftZeit: 6,
   vogelWarn: 6, astZeit: 20, nebelZeit: 16
 };
@@ -143,7 +143,7 @@ class Spiel {
       if (u.k === u.r.length - 1) { n.z += (u.hp >= 0.5 ? 1 : 0.5) * ARTEN[n.art].brut / ARTEN[u.art].brut; u.tot = true; return; }
       const e = this.kante(ni, u.r[u.k + 1]); if (e.sperre > 0) { n.z += ARTEN[n.art].brut / ARTEN[u.art].brut; u.tot = true; return; } u.k++; u.e = e; u.d = e.a === ni ? 1 : -1; u.s = e.a === ni ? 0 : e.len; if (n.mut > 0) u.mut = true; return;
     }
-    const at = this.kraft(u.o, u.art) * this.konter(u.art, n.art) * (u.mut ? this.mutf(u.o) : 1) * u.hp, de = this.zaeh(n.o, n.art) * this.konter(n.art || 'x', u.art) ** 0.5 * (n.mut > 0 ? this.mutf(n.o) : 1); this.kill(n.o);
+    const at = this.kraft(u.o, u.art) * this.konter(u.art, n.art) * (u.mut ? this.mutf(u.o) : 1) * u.hp, de = this.zaeh(n.o, n.art) * (n.mut > 0 ? this.mutf(n.o) : 1); this.kill(n.o);
     n.z -= at / de; n.treffer = this.t; u.tot = true; if (u.o === 1) this.stat.gefallen++;
     if (!n.angriff || n.angriff.o !== u.o) n.angriff = { o: u.o, z: 0, t: this.t }; n.angriff.z++; n.angriff.t = this.t;
     this.melde('treffer', { n: ni, o: u.o });
