@@ -1,6 +1,6 @@
 // Macht das Spiel offline spielbar. VERSION muss dieselbe Zahl sein wie hinter ?v= in index.html (node test/version.js prüft und setzt sie)
-const VERSION = 22, LAGER = 'wwb-' + VERSION, SKRIPTE = ['engine', 'levels', 'fortschritt', 'sprache', 'render', 'skins', 'effekte', 'netz', 'musik', 'ton', 'ui', 'feedback'].map(n => `${n}.js?v=${VERSION}`);
-const ALLES = ['./', ...SKRIPTE, `gefuehl.css?v=${VERSION}`, 'peerjs.min.js', 'manifest.webmanifest', 'app/grandstander.woff2', 'app/nunito.woff2', 'app/icon-192.png', 'app/icon-512.png', 'app/favicon.png'];
+const VERSION = 22, LAGER = 'wwb-' + VERSION, SKRIPTE = ['engine', 'levels', 'fortschritt', 'sprache', 'render', 'skins', 'effekte', 'netz', 'musik', 'ton', 'server', 'messung', 'ui', 'konto', 'feedback'].map(n => `${n}.js?v=${VERSION}`);
+const ALLES = ['./', ...SKRIPTE, `gefuehl.css?v=${VERSION}`, 'peerjs.min.js', 'manifest.webmanifest', 'datenschutz.html', 'app/grandstander.woff2', 'app/nunito.woff2', 'app/icon-192.png', 'app/icon-512.png', 'app/favicon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(LAGER).then(c => c.addAll(ALLES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('wwb-') && n !== LAGER).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
