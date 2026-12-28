@@ -12,4 +12,4 @@
 - Nach Änderungen an Wegen oder Strassen `node test/strassen.js` laufen lassen, nach Änderungen an Arten `node test/balance.js` (Konter 55 bis 75 %, sonst nahe 50 %). Nach Änderungen an Skills oder Boosts `node test/staerke.js`: Kein einzelnes Element soll mehr als etwa 15 Punkte ausmachen, wenn es fehlt.
 - Speicherstand: localStorage-Schlüssel `sechsbein1`. Bestehende Felder nicht umbenennen, `sterne`, `ziele` und `meister` sind nach Levelnummer geordnet. `ziele` und `meister` sind Bitmasken der drei Sternziele.
 - Texte: Schweizer Schreibweise (ss statt ß), Du-Form, keine Gedankenstriche.
-- Sechsbein ist ein eigenständiges Spiel. Keine Namen, Figuren, Grafiken oder Levels aus anderen Spielen übernehmen.
+- World War Bug (früher Sechsbein, darum heissen Repository, Speicherstand und Raumkennung noch so) ist ein eigenständiges Spiel. Keine Namen, Figuren, Grafiken oder Levels aus anderen Spielen übernehmen.

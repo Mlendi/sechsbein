@@ -103,7 +103,7 @@ class Ton {
   $('meroeffnen').onclick = () => { klick(); S.name = $('mname').value.trim(); sichern(); netz = new Netz(netzMeldung); netz.eroeffne(ichJetzt()); netz.raum = [ichJetzt()]; lobby(); };
   $('mbeitreten').onclick = () => { klick(); S.name = $('mname').value.trim(); sichern(); const c = ($('mcode').value.trim().match(/([a-z0-9]{6})$/i) || [])[1]; if (!c) { $('mstatus').textContent = 'Füge den Link oder den Code mit 6 Zeichen ein.'; return; } netz = new Netz(netzMeldung); netz.tritt(c.toLowerCase(), ichJetzt()); $('mstatus').textContent = 'Verbinde …'; };
   $('mkopieren').onclick = async () => { klick(); try { await navigator.clipboard.writeText($('mlink').value); $('mkopieren').textContent = 'Kopiert!'; } catch (e) { $('mlink').select(); $('mkopieren').textContent = 'Markiert, jetzt kopieren'; } setTimeout(() => $('mkopieren').textContent = 'Link kopieren', 2200); };
-  $('mteilen').onclick = () => { klick(); navigator.share({ title: 'Sechsbein', text: 'Spiel mit mir Sechsbein!', url: $('mlink').value }).catch(() => { }); };
+  $('mteilen').onclick = () => { klick(); navigator.share({ title: 'World War Bug', text: 'Spiel mit mir World War Bug!', url: $('mlink').value }).catch(() => { }); };
   $('mstart').onclick = () => { klick(); netz.starte(S.mehr); }; $('mzurueck').onclick = () => { klick(); titel(); };
 
   /* ----- Anleitung: alle Zahlen kommen direkt aus den Regeln ----- */

@@ -1,4 +1,4 @@
-# Sechsbein
+# World War Bug
 
 Echtzeit-Strategiespiel mit Käfervölkern. Läuft ohne Build direkt im Browser, allein oder mit bis zu 4 Personen.
 

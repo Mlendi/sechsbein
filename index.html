@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Sechsbein</title>
-<meta name="claude:search" content="Sechsbein ist ein Echtzeit-Strategiespiel im Browser, in dem Käfervölker um Nester auf einer gemalten Wiese kämpfen. Man zieht Käferströme von Nest zu Nest, baut Pilztürme und Nachschubstrassen und spielt 16 Level oder zufällige Karten gegen bis zu fünf Computergegner. Auf der eigenen Webseite geht auch Mehrspieler per Einladungslink. Genre: Nester erobern, Tower Defense, Insektenspiel.">
+<title>World War Bug</title>
+<meta name="claude:search" content="World War Bug ist ein Echtzeit-Strategiespiel im Browser, in dem Käfervölker um Nester auf einer gemalten Wiese kämpfen. Man zieht Käferströme von Nest zu Nest, baut Pilztürme und Nachschubstrassen und spielt 16 Level oder zufällige Karten gegen bis zu fünf Computergegner. Auf der eigenen Webseite geht auch Mehrspieler per Einladungslink. Genre: Nester erobern, Tower Defense, Insektenspiel.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800;900&family=Nunito:wght@500;700;800&display=swap">
 <style>
@@ -28,12 +28,12 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
 <style>
 #titel{display:flex;align-items:center;background:linear-gradient(90deg,#0e2a1ae8 0,#0e2a1ab0 38%,#0e2a1a00 72%)}
 #titel>div{display:grid;gap:18px;width:min(430px,100%);margin-left:clamp(0px,3vw,60px)}
-#titel h1{font-size:clamp(58px,11vw,104px);font-weight:900;letter-spacing:-.03em;color:#fff;text-shadow:0 3px 0 #0b2115,0 7px 0 #0b211588}
+#titel h1{font-size:clamp(56px,8.6vw,92px);line-height:.92;font-weight:900;letter-spacing:-.03em;color:#fff;text-shadow:0 3px 0 #0b2115,0 7px 0 #0b211588}
 #titel p{font-size:18px;font-weight:700;max-width:32ch}#titel nav{display:grid;gap:12px}.mehrk{background:var(--du);box-shadow:0 4px 0 #07605a;font-size:18px}.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:700px){#titel{align-items:end;background:linear-gradient(0deg,#0e2a1af2 0,#0e2a1ad0 48%,#0e2a1a00 82%)}#titel>div{width:100%;margin:0}#titel h1{font-size:19vw}}
+@media(max-width:700px){#titel{align-items:end;background:linear-gradient(0deg,#0e2a1af2 0,#0e2a1ad0 48%,#0e2a1a00 82%)}#titel>div{width:100%;margin:0}#titel h1{font-size:17vw}}
 </style>
 <section class="blatt" id="titel"><div>
-  <h1>Sechsbein</h1>
+  <h1>World War Bug</h1>
   <p>Schick deine Käfer los, hol dir die Nester und bring die ganze Wiese zum Krabbeln.</p>
   <nav><button class="haupt" id="los">Spiel starten</button>
   <button id="zumehr" class="mehrk">Mehrspieler</button>
@@ -71,7 +71,7 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
 #mleute{list-style:none;margin:0;padding:0;display:grid;gap:8px}#mleute li{display:grid;grid-template-columns:60px auto 1fr;gap:12px;align-items:center;background:#255733;border-radius:14px;padding:8px 14px 8px 8px}#mleute canvas{width:60px;height:40px;background:#fff8dc;border-radius:10px}#mleute b{font:800 19px var(--t)}#mleute span{font-size:14px;opacity:.9}
 </style>
 <section class="blatt voll" id="mehr" hidden><div class="innen"><div class="kopf"><h2 id="mtitel">Mehrspieler</h2><button id="mzurueck">Zurück</button></div><p id="mstatus" role="status"></p>
-  <div id="mnicht" class="kaestchen" hidden><h3>Hier geht es leider nicht</h3><p>Innerhalb von Claude sind Direktverbindungen gesperrt. Öffne Sechsbein auf der eigenen Webseite, dort funktioniert der Mehrspieler: <a style="color:var(--pollen)" href="https://mlendi.github.io/sechsbein/">mlendi.github.io/sechsbein</a></p></div>
+  <div id="mnicht" class="kaestchen" hidden><h3>Hier geht es leider nicht</h3><p>Innerhalb von Claude sind Direktverbindungen gesperrt. Öffne World War Bug auf der eigenen Webseite, dort funktioniert der Mehrspieler: <a style="color:var(--pollen)" href="https://mlendi.github.io/sechsbein/">mlendi.github.io/sechsbein</a></p></div>
   <div id="mwahl" class="spalten"><div><label>Dein Name<input id="mname" maxlength="14" autocomplete="off" placeholder="Käferfan"></label><button class="haupt" id="meroeffnen">Spiel eröffnen</button><label id="mcodefeld">Link oder Code von jemand anderem<input id="mcode" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button id="mbeitreten">Beitreten</button><p>Bis zu 4 Personen. Niemand braucht ein Konto. Die Browser verbinden sich direkt, dabei sehen die Geräte gegenseitig ihre Internetadresse. Spiel darum nur mit Leuten, die du kennst.</p></div><div><h3>Dein Volk</h3><div class="arten" id="marten"></div></div></div>
   <div id="mraum" class="spalten" hidden><div><div id="mlinkfeld" class="kaestchen"><h3>Schick diesen Link</h3><input id="mlink" readonly aria-label="Einladungslink"><div class="zeile"><button id="mkopieren">Link kopieren</button><button id="mteilen">Teilen</button></div></div><ul id="mleute"></ul><p id="mwarten">Warte, bis der Gastgeber startet.</p></div>
   <div><div id="mregeln" class="spalten" style="grid-template-columns:minmax(0,1fr)"><div><h3>Spielart</h3><div class="wahl" id="mart"></div><h3>KI-Gegner</h3><div class="wahl" id="mki"></div><div id="mstufefeld"><h3 style="margin-bottom:12px">Stärke der KI</h3><div class="wahl" id="mstufe"></div></div><h3>Karte</h3><div class="wahl" id="mgross"></div><h3>Ereignisse</h3><div class="wahl" id="mwild"></div></div></div><button class="haupt" id="mstart">Los geht’s</button></div></div>
