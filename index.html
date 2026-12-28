@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Sechsbein</title>
+<meta name="claude:search" content="Sechsbein ist ein Echtzeit-Strategiespiel im Browser, in dem Käfervölker um Nester auf einer gemalten Wiese kämpfen. Man zieht Käferströme von Nest zu Nest, baut Pilztürme und Nachschubstrassen und spielt 16 Level oder zufällige Karten gegen bis zu fünf Computergegner. Genre: Nester erobern, Tower Defense, Insektenspiel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800;900&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--tief:#12301f;--blatt:#1e4a2c;--hell:#2d683a;--creme:#fff8dc;--pollen:#ffd23f;--du:#17b3a4;--t:Grandstander,"Trebuchet MS",sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--tief);color:var(--creme);font:500 16px/1.5 Nunito,"Segoe UI",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+h1,h2,h3{font-family:var(--t);margin:0;line-height:1.05;text-wrap:balance}p{margin:0}
+button{font:800 16px/1.2 var(--t);color:var(--creme);background:var(--hell);border:0;border-radius:14px;padding:12px 18px 10px;min-height:46px;cursor:pointer;box-shadow:0 4px 0 #0b2115;transition:transform .08s,filter .15s}
+button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #0b2115}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.haupt{background:var(--pollen);color:#3b2600;box-shadow:0 5px 0 #a86f00;font-size:20px;padding:15px 26px 12px}.haupt:active:not(:disabled){box-shadow:0 2px 0 #a86f00}
+.wahl{display:flex;gap:6px;flex-wrap:wrap}.wahl button{flex:1 0 auto;padding-inline:12px}[aria-pressed=true]:not([data-ton],[data-musik],#tempo){background:var(--du);box-shadow:0 4px 0 #07605a}
+#feld{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.blatt{position:fixed;inset:0;overflow:auto;padding:max(20px,3vh) max(18px,4vw)}
+.voll{background:linear-gradient(160deg,#1b4529f5,#102a1bfa)}.innen{max-width:1120px;margin:auto;display:grid;gap:22px}
+.kopf{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.kopf h2{font-size:clamp(28px,5vw,42px);flex:1 1 220px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="feld" aria-label="Spielfeld"></canvas>
+
+<style>
+#titel{display:flex;align-items:center;background:linear-gradient(90deg,#0e2a1ae8 0,#0e2a1ab0 38%,#0e2a1a00 72%)}
+#titel>div{display:grid;gap:18px;width:min(430px,100%);margin-left:clamp(0px,3vw,60px)}
+#titel h1{font-size:clamp(58px,11vw,104px);font-weight:900;letter-spacing:-.03em;color:#fff;text-shadow:0 3px 0 #0b2115,0 7px 0 #0b211588}
+#titel p{font-size:18px;font-weight:700;max-width:32ch}#titel nav{display:grid;gap:12px}.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){#titel{align-items:end;background:linear-gradient(0deg,#0e2a1af2 0,#0e2a1ad0 48%,#0e2a1a00 82%)}#titel>div{width:100%;margin:0}#titel h1{font-size:19vw}}
+</style>
+<section class="blatt" id="titel"><div>
+  <h1>Sechsbein</h1>
+  <p>Schick deine Käfer los, hol dir die Nester und bring die ganze Wiese zum Krabbeln.</p>
+  <nav><button class="haupt" id="los">Spiel starten</button>
+  <div class="zwei"><button id="zulevels">Level</button><button id="zufrei">Freies Spiel</button><button id="zuhilfe">So geht’s</button><button data-musik>Musik an</button></div></nav>
+</div></section>
+
+<style>
+#liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px}
+.karte{position:relative;padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column;background:#255733;border-radius:18px}.karte canvas{width:100%;height:112px;display:block}
+.nr{position:absolute;left:10px;top:10px;background:var(--creme);color:#1c3a26;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-size:19px;padding-top:3px}
+.inh{padding:12px 14px 13px;display:grid;gap:4px}.inh b{font-size:19px}.inh small{font:700 14px/1.3 Nunito,sans-serif;opacity:.88}.st{display:flex;gap:2px;margin-top:3px}#gesamt{font:800 20px var(--t);display:flex;align-items:center;gap:8px}
+@media(max-width:480px){#liste{grid-template-columns:1fr 1fr;gap:12px}.karte canvas{height:84px}.inh{padding:10px}.inh b{font-size:17px}}
+</style>
+<section class="blatt voll" id="levels" hidden><div class="innen"><div class="kopf"><h2>Level</h2><span id="gesamt"></span><button data-heim>Zurück</button></div><div id="liste"></div></div></section>
+
+<style>
+.spalten{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:28px;align-items:start}.spalten>div{display:grid;gap:16px}.spalten h3{font-size:21px}
+.gross{width:100%;aspect-ratio:2;border-radius:18px;display:block}.zl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.zl li{display:flex;gap:10px;align-items:center;font-weight:700}.zl svg{flex:none}
+.arten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.art{display:grid;gap:5px;padding:12px;text-align:left;align-content:start;background:#255733}.art canvas{width:100%;height:84px;border-radius:12px;background:#0f2a1a}.art b{font-size:18px;margin-top:4px;overflow-wrap:anywhere}.art em,.art i{font:700 14px/1.3 Nunito,sans-serif;font-style:normal}.art i{background:var(--pollen);color:#3b2600;border-radius:8px;padding:2px 8px;justify-self:start}
+.werte{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;font:700 13px/1.3 Nunito,sans-serif;margin-top:4px}.werte u{height:8px;border-radius:4px;background:#0b2115;overflow:hidden}.werte s{display:block;height:100%;background:var(--pollen);border-radius:4px}
+.evo{display:flex;align-items:center;gap:10px;margin-top:8px}.evo>span:first-child{flex:1;font-weight:800}.evo button{min-height:44px;width:44px;padding:0;font-size:22px}.perlen{display:flex;gap:5px}.perlen i{width:15px;height:15px;border-radius:50%;background:#0b2115;border:2px solid #4b8a58}.perlen i.an{background:var(--pollen);border-color:var(--pollen)}
+@media(max-width:760px){.spalten{grid-template-columns:minmax(0,1fr)}.spalten .haupt{position:sticky;bottom:0}}@media(max-width:560px){.arten{grid-template-columns:minmax(0,1fr)}.art{grid-template-columns:96px 1fr;column-gap:14px}.art canvas{grid-row:1/4;height:100%;min-height:92px}.werte{grid-column:2}}
+</style>
+<section class="blatt voll" id="bereit" hidden><div class="innen"><div class="kopf"><h2 id="bname"></h2><button id="bzurueck">Zurück</button></div>
+  <div class="spalten"><div><canvas class="gross" id="bkarte"></canvas><p id="btext"></p><h3>Drei Sterne</h3><ul class="zl" id="bziele"></ul></div>
+  <div><h3>Dein Volk</h3><div class="arten" id="barten"></div><div class="spalten"><div><h3>Gegner</h3><div class="wahl" id="bstufe"></div></div><div><h3>Evolution</h3><div id="bevo"></div></div></div><button class="haupt" id="bstart">Los geht’s</button></div></div></div></section>
+
+<section class="blatt voll" id="frei" hidden><div class="innen"><div class="kopf"><h2>Freies Spiel</h2><button data-heim>Zurück</button></div>
+  <div class="spalten"><div><canvas class="gross" id="fkarte"></canvas><div class="zwei"><button id="fneu">Neue Karte</button><button id="ftag">Karte des Tages</button></div><h3>Grösse</h3><div class="wahl" id="fgross"></div><h3>Ereignisse</h3><div class="wahl" id="fwild"></div><h3>Anzahl Gegner</h3><div class="wahl" id="fgegner"></div><h3>Stärke</h3><div class="wahl" id="fstufe"></div></div>
+  <div><h3>Dein Volk</h3><div class="arten" id="farten"></div><button class="haupt" id="fstart">Los geht’s</button></div></div></div></section>
+
+<style>.regeln{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 34px}.regeln h3{font-size:20px;margin-bottom:5px;color:var(--pollen)}.regeln kbd{font:800 14px var(--t);background:#0b2115;border-radius:7px;padding:4px 8px 2px}</style>
+<section class="blatt voll" id="hilfe" hidden><div class="innen"><div class="kopf"><h2>So geht’s</h2><button data-heim>Zurück</button></div><div class="regeln">
+  <div><h3>Angreifen</h3><p>Zieh von einem deiner Nester zum Ziel und lass los. Unten stellst du ein, wie viele Käfer mitgehen.</p></div>
+  <div><h3>Nachschubstrasse</h3><p>Beim Ziehen kurz auf dem Ziel stillhalten, bis der gelbe Ring voll ist. Neue Käfer laufen dann von selbst, sobald mehr als 8 im Nest sind. Ist der Weg versperrt, pausiert die Strasse. Weg ist sie nur, wenn du das Startnest verlierst oder sie auflöst.</p></div>
+  <div><h3>Pilzturm</h3><p>Eigenes Nest antippen und bauen. Er kostet 20 Käfer und schiesst auf alles Fremde im Kreis. Nashornkäfer nehmen nur halben Schaden.</p></div>
+  <div><h3>Früher Sieg</h3><p>Wer 75 % der Nester 20 Sekunden lang hält, gewinnt sofort. Das gilt auch für die Gegner.</p></div>
+  <div><h3>Abwehrbonus</h3><p>Hält ein Nest einen Angriff von mindestens 5 Käfern aus, kämpft es 10 Sekunden lang 25 % stärker. Du siehst es am goldenen Strahlenkranz.</p></div>
+  <div><h3>Überraschungen</h3><p>Zucker verdoppelt den Nachwuchs. Regen und Äste bremsen Wege. Die Meise pickt 60 % aus dem vollsten Nest. Nebel versteckt fremde Zahlen.</p></div>
+  <div><h3>Arten kontern sich</h3><p>Ameisen schlagen Nashornkäfer, Nashornkäfer schlagen Wanzen, Wanzen schlagen Ameisen, je mit 35 % mehr Kraft. Jedes Nest kann für 6 Käfer die Art wechseln.</p></div>
+  <div><h3>Essenz und Skilltree</h3><p>Jeder besiegte Käfer gibt eine halbe Essenz, jedes eroberte Nest 8, jedes Opfer 15. Dafür gibt es Raserei, Gift, 15 neue Käfer oder dauerhafte Verbesserungen.</p></div>
+  <div><h3>Spinne</h3><p>Etwa 40 Käfer besiegen sie. Danach kämpft sie für dich, bewacht ihr Nest und heilt sich dort. Zieh sie auf ein Ziel, um anzugreifen.</p></div>
+  <div><h3>Mehrere Nester</h3><p>Rahmen aufziehen oder ein Nest doppelt antippen, dann schicken alle gewählten gemeinsam.</p></div>
+  <div><h3>Tasten</h3><p><kbd>1</kbd> bis <kbd>4</kbd> Menge, <kbd>A</kbd> alle Nester, <kbd>T</kbd> Turm, <kbd>F</kbd> Tempo, <kbd>E</kbd> Skilltree, <kbd>R</kbd> Raserei, <kbd>G</kbd> Gift, <kbd>O</kbd> opfern, <kbd>Leertaste</kbd> Pause. Rechte Maustaste ziehen baut direkt eine Strasse.</p></div>
+</div></div></section>
+
+<style>
+#hud{pointer-events:none}#hud>*{position:fixed}#hud button,#tipp{pointer-events:auto}
+#oben{left:12px;right:12px;top:10px;display:flex;gap:10px;align-items:center}#macht{flex:1;height:38px;display:flex;border-radius:19px;overflow:hidden;border:3px solid #0b2115;background:#0b2115;gap:2px}#macht i{flex:0 1 0;transition:flex-grow .4s;display:grid;place-items:center;font-style:normal;min-width:0;box-shadow:inset 0 9px 0 #ffffff33}#macht b{font:900 18px var(--t);color:#fff;text-shadow:0 0 4px #000a,0 1px 2px #000a;padding-top:3px}
+#uhr{font:800 19px var(--t);background:#0b2115;border-radius:14px;padding:9px 12px 6px;font-variant-numeric:tabular-nums}#oben button{padding:8px 13px 6px;min-width:46px}
+#krone{top:62px;left:50%;transform:translateX(-50%);width:min(440px,92vw);background:#0b2115;border-radius:14px;padding:8px 14px 10px;text-align:center;font:800 16px/1.3 var(--t);border:3px solid var(--f)}#krone div{height:8px;border-radius:4px;background:#ffffff2e;margin-top:5px;overflow:hidden}#kronebalken{display:block;height:100%;background:var(--f)}
+#unten{left:12px;right:12px;bottom:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;pointer-events:none}.leiste{display:flex;gap:5px;background:#0b2115;padding:6px 6px 9px;border-radius:19px;align-items:center}.leiste button{padding-inline:11px}.leiste em{font:900 13px/1 var(--t);background:#c9a2ff;color:#2a1050;border-radius:8px;padding:4px 6px 2px;margin-left:4px}#baumknopf{background:#6a3fc0;box-shadow:0 4px 0 #361a70}#baumknopf.neu{background:var(--pollen);color:#3b2600;box-shadow:0 4px 0 #a86f00}#baumknopf span{font-size:20px}.zahl{font:800 14px/1.1 var(--t);padding:2px 8px 0 6px;text-align:center}.zahl b{display:block;font-size:18px}
+#aktion .arten3{display:flex;gap:5px}#aktion .arten3 button{padding:3px;width:52px;min-height:46px}#aktion canvas{width:46px;height:36px;display:block;pointer-events:none}
+#baum>div{width:min(980px,100%);text-align:left}#baumfeld{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}#baumfeld>div{display:grid;gap:10px;align-content:start}.oder{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ast{display:grid;gap:4px;text-align:left;padding:11px 12px;align-content:start}.ast span{font:700 14px/1.3 Nunito,sans-serif}.ast i{font:800 14px var(--t);color:var(--pollen)}.ast.hat{background:var(--du);opacity:1}.ast.hat i{color:#fff}.ast.zu{opacity:.3}@media(max-width:760px){#baumfeld{grid-template-columns:minmax(0,1fr)}}#anteil button{min-width:56px;padding-inline:8px}#unten>button{align-self:center}
+#aktion{left:0;top:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:max-content;max-width:min(600px,94vw);background:#0b2115;padding:6px 6px 9px;border-radius:18px;z-index:3}#aktion button{white-space:nowrap;padding-inline:13px}#aktion em{font:900 13px/1 var(--t);background:#c9a2ff;color:#2a1050;border-radius:8px;padding:4px 6px 2px;margin-left:3px}#aktion b{background:var(--pollen);color:#3b2600;border-radius:8px;padding:3px 7px 1px;margin-left:4px}
+#tipp{left:50%;transform:translateX(-50%);bottom:var(--un,92px);width:min(560px,94vw);background:var(--creme);color:#1c3a26;border-radius:18px;padding:12px 12px 12px 18px;display:flex;align-items:center;gap:14px;font-weight:700;box-shadow:0 5px 0 #0b211599}#tipp button{flex:none;padding:9px 14px 7px;min-height:44px}
+#meldung{left:50%;top:66px;transform:translate(-50%,-12px);opacity:0;transition:.25s;background:#0b2115ee;border-radius:14px;padding:9px 16px;font-weight:800;text-align:center;width:max-content;max-width:92vw}#meldung.da{opacity:1;transform:translate(-50%,0)}#krone:not([hidden])~#meldung{top:138px}
+#ansage{left:0;right:0;top:32%;text-align:center;opacity:0;transform:scale(.8);transition:.3s;font-family:var(--t);color:#fff;text-shadow:0 3px 0 #0b2115,0 0 18px #0b2115}#ansage.da{opacity:1;transform:none}#ansage b{display:block;font-size:clamp(42px,8vw,78px);font-weight:900;line-height:1}#ansage span{font-size:22px;font-weight:800;color:var(--pollen)}#ansage.schlecht span{color:#ffb4a2}
+@media(max-width:560px){#anteil button{min-width:50px;padding-inline:4px}.leiste button{padding-inline:8px;font-size:15px}.zahl{font-size:13px;padding-inline:4px}#aktion{max-width:330px}#aktion button{padding-inline:8px;font-size:14px;min-height:44px}#tipp{font-size:15px;line-height:1.35}#uhr{padding-inline:9px}#oben{gap:6px}#oben button{padding-inline:9px;min-width:44px}#alle{padding-inline:12px}}
+</style>
+<div id="hud" hidden>
+  <div id="oben"><div id="macht" aria-label="Verteilung der Nester"></div><span id="uhr">0:00</span><button id="tempo" aria-label="Spieltempo">1×</button><button id="pauseknopf">Pause</button></div>
+  <div id="krone" hidden><span id="kronetext"></span><div><i id="kronebalken"></i></div></div>
+  <div id="ansage" role="status"></div>
+  <div id="tipp" hidden><span id="tipptext" style="flex:1"></span><button id="tippok">Alles klar</button></div>
+  <div id="meldung" role="status"></div>
+  <div id="aktion" hidden><div class="arten3" role="group" aria-label="Käferart in diesem Nest"><button data-art="ameise" aria-label="Waldameisen, stark gegen Nashornkäfer" title="Waldameisen: stark gegen Nashornkäfer"><canvas data-bild="ameise"></canvas></button><button data-art="wanze" aria-label="Feuerwanzen, stark gegen Waldameisen" title="Feuerwanzen: stark gegen Waldameisen"><canvas data-bild="wanze"></canvas></button><button data-art="kaefer" aria-label="Nashornkäfer, stark gegen Feuerwanzen" title="Nashornkäfer: stark gegen Feuerwanzen"><canvas data-bild="kaefer"></canvas></button></div><button id="bauturm"></button><button id="opfern" title="15 Käfer opfern, 15 Essenz bekommen">Opfern <b>15</b></button><button id="eilbrut" title="15 neue Käfer für 20 Essenz">+15 Käfer <em>20</em></button><button id="kappen">Strasse weg</button></div>
+  <div id="unten"><div class="leiste"><span class="zahl"><b id="besiegt">0</b>besiegt</span><button id="baumknopf">Skilltree <span id="essenz">0</span></button><button id="raserei">Raserei<em>25</em></button><button id="gift">Gift<em>30</em></button></div><div class="leiste" id="anteil" role="group" aria-label="Wie viele Käfer mitgehen"><button data-f=".25" aria-pressed="false">25 %</button><button data-f=".5" aria-pressed="true">50 %</button><button data-f=".75" aria-pressed="false">75 %</button><button data-f="1" aria-pressed="false">Alle</button></div><button id="alle">Alle Nester</button></div>
+</div>
+
+<style>
+.fenster{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#0b2115a8;overflow:auto;z-index:5}.fenster>div{background:var(--blatt);border-radius:26px;padding:26px;width:min(470px,100%);display:grid;gap:16px;box-shadow:0 8px 0 #0b2115;text-align:center}.fenster h2{font-size:42px;font-weight:900}
+#esterne{text-align:left}#esterne li{opacity:.65}#esterne li.ok{opacity:1}#ewerte{display:grid;grid-template-columns:repeat(4,1fr);background:#123520;border-radius:16px;padding:12px 6px 10px}#ewerte b{display:block;font:900 25px/1.1 var(--t)}#ewerte span{font-size:14px;font-weight:700}#epunkt{background:var(--pollen);color:#3b2600;font-weight:800;border-radius:12px;padding:8px 14px}
+</style>
+<div class="fenster" id="baum" role="dialog" aria-label="Skilltree" hidden><div><div class="kopf"><h2>Skilltree</h2><b><span id="bessenz">0</span> Essenz</b><button id="baumzu">Weiterspielen</button></div><p>Essenz bekommst du für besiegte Käfer, eroberte Nester und Opfer. In der mittleren Stufe gilt entweder oder. Gilt nur für diese Partie.</p><div id="baumfeld"></div></div></div>
+<div class="fenster" id="pause" role="dialog" aria-label="Pause" hidden><div><h2>Pause</h2><button class="haupt" id="pweiter">Weiterspielen</button><div class="zwei"><button id="pneu">Neu starten</button><button id="pmenu">Zum Menü</button><button data-ton>Geräusche an</button><button data-musik>Musik an</button></div></div></div>
+<div class="fenster" id="ende" role="dialog" aria-label="Ergebnis" hidden><div><h2 id="etitel"></h2><p id="etext"></p><ul class="zl" id="esterne"></ul><div id="ewerte"></div><p id="epunkt">Du hast einen Evolutionspunkt verdient.</p><button class="haupt" id="eweiter">Nächstes Level</button><div class="zwei"><button id="enochmal">Nochmals</button><button id="emenu">Zur Auswahl</button></div></div></div>
+
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="render.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
