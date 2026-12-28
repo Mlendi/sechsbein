@@ -3,7 +3,7 @@ const src=fs.readFileSync(__dirname+'/../engine.js','utf8')+fs.readFileSync(__di
 const G=vm.runInNewContext(src,{Math,console});
 function match(level,opt,ich){ // ich: Stufe des Test-Spielers
   const g=new G.Spiel(level,opt);g.volk[1].stil='normal';let d=2,max=0,front=0;
-  while(!g.fertig&&g.t<900){g.schritt(1/30);if(g.u.length>max)max=g.u.length;d-=1/30;if(d<=0&&g.volk[1].lebt){const s=g.stufe;g.stufe=ich;G.denke(g,1);g.stufe=s;d=G.STUFEN[ich].takt}
+  while(!g.fertig&&g.t<900){if(g.welle?.wahl)g.segne(g.welle.wahl[0],1);g.schritt(1/30);if(g.u.length>max)max=g.u.length;d-=1/30;if(d<=0&&g.volk[1].lebt){const s=g.stufe;g.stufe=ich;G.denke(g,1);g.stufe=s;d=G.STUFEN[ich].takt}
    for(const n of g.n)if(!(n.z>=-1e-6)||isNaN(n.z))throw Error('z '+n.z);g.evc=(g.evc||{});for(const e of g.ev)g.evc[e.k]=(g.evc[e.k]||0)+1;g.ev=[]}
   return {o:g.fertig?.o||0,t:Math.round(g.t),wie:g.fertig?.art,max,ev:g.evc,g};}
 module.exports={G,match};

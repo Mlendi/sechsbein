@@ -14,7 +14,7 @@ Direkt zum Mehrspieler: https://mlendi.github.io/world-war-bug/#mehrspieler
 
 | Datei | Inhalt |
 |---|---|
-| `engine.js` | Spielregeln, Skilltree (`BAUM`), Gebäude (`BAUTEN`), Werte (`ARTEN`, `REGEL`), Gegner-KI (`denke`, `STUFEN`) |
+| `engine.js` | Spielregeln, Skilltree (`BAUM`), Gebäude (`BAUTEN`), Endlosmodus (`SEGEN`, `WELLENART`), Werte (`ARTEN`, `REGEL`), Gegner-KI (`denke`, `STUFEN`) |
 | `levels.js` | 16 Level, Training (`TRAINING`), Sternziele (`ZIEL`), Endloskarte, Generator für Zufallskarten |
 | `render.js` | Gesamte Grafik auf Canvas, per Code gezeichnet |
 | `netz.js` | Mehrspieler: Verbindung, Warteraum, Abgleich zwischen Gastgeber und Gästen |
@@ -40,7 +40,8 @@ node test/sim.js      # spielt alle Level mit einer Test-KI durch
 node test/balance.js  # vergleicht die Käferarten und misst Türme
 node test/stufen.js   # prüft, ob jede Schwierigkeitsstufe schwerer ist
 node test/strassen.js # Nachschubstrassen in allen Störfällen
-node test/ziele.js    # drittes Sternziel pro Level und Endlosmodus
+node test/ziele.js    # drittes Sternziel pro Level
+node test/endlos.js   # Endlosmodus mit und ohne Segen, Sonderwellen, Hornisse
 node test/staerke.js  # wie viel jeder Skill und Boost wert ist
 node test/mehrspieler.js # faire Startplätze und Teams
 node test/sprache.js  # fehlt eine Übersetzung?
