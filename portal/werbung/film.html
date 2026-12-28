@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Vorschauvideo</title>
+<!-- Echte Spielszenen für das Vorschauvideo, Bild für Bild gezeichnet. Aufgerufen von film.py. Beide Seiten spielt die eingebaute KI, Tempo 1:1. -->
+<style>body{margin:0;background:#000}#feld{position:absolute;left:0;top:0}</style><canvas id="feld"></canvas>
+<script>try{localStorage.setItem('wwb-sprache','de')}catch(e){}</script>
+<script src="../../engine.js"></script><script src="../../levels.js"></script><script src="../../sprache.js"></script><script src="../../render.js"></script>
+<script>
+{ // eigener Block, weil das Spiel schon kurze Namen im globalen Bereich hat
+// [Level ab 0, Zufallszahl, Startzeit in s, Dauer in s, Zoom am Anfang, Zoom am Ende]
+const SZENEN = [[11, 11, 29, 3, 1.4, 1.7], [14, 12, 39.2, 3.3, 1.55, 1.9], [9, 11, 68, 2.9, 1.35, 1.7], [13, 11, 157.5, 3, 1.5, 1.85], [6, 11, 39.6, 2.6, 1.4, 1.65], [15, 12, 134, 3.4, 1.6, 1.95]];
+const FPS = 30, feld = document.getElementById('feld'), aus = document.createElement('canvas'), a = aus.getContext('2d'); let bu, g, d, B, H, fokus, sz;
+function neuesSpiel([i, seed]) { const L = LEVEL[i], e = Math.min(5, Math.floor(i / 3)), q = new Spiel(L, { seed, art: L.rat || 'wanze', stufe: L.stufe, evo: { tempo: e, kraft: e, brut: e } }); q.volk[1].stil = 'stuermer'; return q; }
+function schritt() { g.schritt(1 / 60); d -= 1 / 60; if (d <= 0 && g.volk[1].lebt) { const s = g.stufe; g.stufe = 'schwer'; denke(g, 1); g.stufe = s; d = STUFEN.schwer.takt; } }
+function vor(zeit, sammle) { while (g.t < zeit && !g.fertig) { schritt(); sammle?.(g.ev); g.ev.length = 0; } }
+// Szene vorbereiten: einmal durchrechnen, um zu wissen, wo am meisten los ist, dann nochmals für die Aufnahme
+function szene(k, b, h) {
+  sz = SZENEN[k]; B = b; H = h; aus.width = b; aus.height = h; const f = 1.8; feld.style.width = b * f + 'px'; feld.style.height = h * f + 'px';
+  g = neuesSpiel(sz); d = 2; vor(sz[2]); const P = {}; vor(sz[2] + sz[3], ev => ev.forEach(e => { if (e.n != null && (e.k === 'treffer' || e.k === 'erobert')) P[e.n] = (P[e.n] || 0) + (e.k === 'erobert' ? 9 : 1); })); const ende = !!g.fertig;
+  g = neuesSpiel(sz); d = 2; vor(sz[2] - .8); bu = new Buehne(feld); bu.demo = true; bu.setze(g); for (let i = 0; i < 24; i++) rechne();
+  let sx = 0, sy = 0, s = 0; for (const n in P) { sx += g.n[n].x * P[n]; sy += g.n[n].y * P[n]; s += P[n]; } const m = bu.zuSchirm(s ? sx / s : 800, s ? sy / s : 450); fokus = { x: m.x / bu.w, y: m.y / bu.h }; return { bilder: Math.round(sz[3] * FPS), kaefer: g.u.length, ende };
+}
+function rechne() { for (let i = 0; i < 2; i++) { schritt(); g.ev.forEach(e => bu.ereignis(e)); g.ev.length = 0; } bu.zeichne(1 / 30, { wahl: new Set() }); }
+function bild(k, n) { rechne(); const q = k / n, w = q * q * (3 - 2 * q), z = sz[4] + (sz[5] - sz[4]) * w, bw = feld.width / z, bh = feld.height / z, x = Math.max(0, Math.min(feld.width - bw, fokus.x * feld.width - bw / 2)), y = Math.max(0, Math.min(feld.height - bh, fokus.y * feld.height - bh / 2)); a.imageSmoothingQuality = 'high'; a.drawImage(feld, x, y, bw, bh, 0, 0, B, H); return aus.toDataURL('image/jpeg', .93); }
+Object.assign(window, { SZENEN, szene, bild });
+}
+</script></html>

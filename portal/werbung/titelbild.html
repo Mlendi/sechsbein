@@ -1,0 +1,68 @@
+<!doctype html><meta charset="utf-8"><title>Titelbilder für Spieleportale</title>
+<!-- Zeichnet die Titelbilder per Code. Aufruf über einen Webserver im Hauptordner: portal/werbung/titelbild.html?motiv=duell&b=1920&h=1080
+     motiv: duell, held, schwarm. Regeln von CrazyGames: nur der Spielname als Text, kein Rahmen, keine Logos. -->
+<style>@font-face{font-family:Grandstander;src:url(../../app/grandstander.woff2) format("woff2");font-weight:100 900}body{margin:0;background:#000}canvas{display:block}</style><canvas id="c"></canvas>
+<script>
+const Q = new URLSearchParams(location.search), M = Q.get('motiv') || 'duell', B = +Q.get('b') || 1920, H = +Q.get('h') || 1080, cv = document.getElementById('c'), c = cv.getContext('2d'); cv.width = B; cv.height = H;
+const T = Math.PI * 2, breit = B > H * 1.2, hochkant = H > B * 1.2, e = Math.min(B, H) / 1080; let sam = 7; const R = () => (sam = (sam * 16807) % 2147483647) / 2147483647;
+const TUERKIS = { a: '#1cc4b3', h: '#8df7e6', m: '#12a093', d: '#0a6d66' }, ROT = { a: '#f0543a', h: '#ffb59f', m: '#cf3a22', d: '#8c2212' }, INK = '#0c1f1c';
+const ell = (x, y, a, b, w = 0) => { c.beginPath(); c.ellipse(x, y, a, b, w, 0, T); }, weg = p => { c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); };
+function bein(p, dick, f) { c.lineCap = c.lineJoin = 'round'; weg(p); c.strokeStyle = INK; c.lineWidth = dick; c.stroke(); weg(p); c.strokeStyle = f; c.lineWidth = dick * .34; c.stroke(); }
+// Die Figur: derselbe Käfer wie auf dem Icon, dazu Dornenspeer und Blattschild. blick: wohin die Augen schauen
+function krieger(x, y, g, F, o = {}) {
+  const { dreh = 0, spiegel = 1, blick = .5, speer = true, schild = true, mund = true, sw = .2, sl = 1 } = o; c.save(); c.translate(x, y); c.scale(g * spiegel, g); c.rotate(dreh);
+  c.fillStyle = 'rgba(8,24,10,.35)'; ell(10, 205, 170, 26); c.fill();
+  // Beine hinten
+  for (const s of [-1, 1]) { bein([[s * 80, 70], [s * 142, 88], [s * 128, 178]], 26, F.d); bein([[s * 60, 128], [s * 98, 158], [s * 84, 208]], 26, F.d); }
+  if (speer) { c.save(); c.translate(150, -20); c.rotate(sw); c.scale(1, sl); c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 25; weg([[0, 190], [0, -190]]); c.stroke(); c.strokeStyle = '#a9713a'; c.lineWidth = 11; c.stroke(); c.fillStyle = INK; weg([[-38, -178], [2, -318], [36, -178]]); c.fill(); c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 12; c.closePath(); c.stroke(); c.fillStyle = '#e8453a'; weg([[-22, -188], [2, -284], [22, -188]]); c.fill(); c.fillStyle = '#ff9a86'; weg([[-14, -194], [0, -264], [0, -194]]); c.fill(); c.strokeStyle = '#ffd23f'; c.lineWidth = 12; weg([[-15, -160], [15, -160]]); c.stroke(); c.restore(); }
+  // Panzer
+  const k = c.createLinearGradient(-100, -40, 110, 190); k.addColorStop(0, F.h); k.addColorStop(.3, F.a); k.addColorStop(1, F.d); c.lineWidth = 17; c.strokeStyle = INK; c.fillStyle = k; ell(0, 80, 112, 128); c.fill(); c.stroke();
+  c.lineWidth = 11; weg([[0, -20], [0, 205]]); c.stroke(); c.fillStyle = 'rgba(255,255,255,.65)'; ell(-58, 38, 17, 44, .35); c.fill(); c.fillStyle = 'rgba(255,255,255,.18)'; ell(54, 60, 14, 50, -.2); c.fill();
+  // Hörner
+  c.lineJoin = 'round'; for (const s of [-1, 1]) { c.fillStyle = INK; c.beginPath(); c.moveTo(s * 10, -104); c.quadraticCurveTo(s * 42, -146, s * 58, -214); c.quadraticCurveTo(s * 100, -176, s * 72, -92); c.closePath(); c.fill(); c.strokeStyle = INK; c.lineWidth = 14; c.stroke(); c.fillStyle = '#ffe9b8'; c.beginPath(); c.moveTo(s * 28, -106); c.quadraticCurveTo(s * 54, -142, s * 63, -192); c.quadraticCurveTo(s * 82, -164, s * 62, -96); c.closePath(); c.fill(); }
+  // Kopf
+  const kg = c.createLinearGradient(-60, -130, 70, 10); kg.addColorStop(0, F.h); kg.addColorStop(.35, F.a); kg.addColorStop(1, F.m); c.fillStyle = kg; c.strokeStyle = INK; c.lineWidth = 17; ell(0, -52, 96, 72); c.fill(); c.stroke();
+  for (const s of [-1, 1]) { c.fillStyle = '#fff'; ell(s * 37, -52, 31, 34); c.fill(); c.lineWidth = 8; c.stroke(); c.fillStyle = INK; ell(s * 37 + blick * 13, -47, 15, 18); c.fill(); c.fillStyle = '#fff'; ell(s * 37 + blick * 13 - 5, -54, 5, 6); c.fill(); c.strokeStyle = INK; c.lineCap = 'round'; c.lineWidth = 19; weg([[s * 9, -76], [s * 72, -106]]); c.stroke(); }
+  if (mund) { c.fillStyle = INK; c.beginPath(); c.moveTo(-34, -8); c.quadraticCurveTo(0, 4, 34, -8); c.quadraticCurveTo(22, 26, 0, 26); c.quadraticCurveTo(-22, 26, -34, -8); c.fill(); c.fillStyle = '#fff'; for (const s of [-1, 1]) { weg([[s * 12, -4], [s * 25, -6], [s * 17, 13]]); c.fill(); } }
+  // Arme vorne
+  bein([[84, 14], [140, 22], [156, -32]], 28, F.d); bein([[-84, 14], [-138, 26], [-136, 60]], 28, F.d);
+  if (schild) { c.save(); c.translate(-142, 74); c.rotate(-.12); c.fillStyle = '#5fae3d'; c.strokeStyle = INK; c.lineWidth = 15; c.beginPath(); c.moveTo(0, -92); c.bezierCurveTo(86, -56, 74, 52, 0, 98); c.bezierCurveTo(-74, 52, -86, -56, 0, -92); c.fill(); c.stroke(); c.fillStyle = '#86d058'; c.beginPath(); c.moveTo(-4, -74); c.bezierCurveTo(-66, -44, -58, 40, -4, 78); c.fill(); c.strokeStyle = '#d9f2a0'; c.lineWidth = 7; weg([[0, -76], [0, 82]]); c.stroke(); c.lineWidth = 5; for (const [a, b] of [[-34, 0], [2, 34], [36, 60]]) for (const s of [-1, 1]) { weg([[0, b], [s * 40, a]]); c.stroke(); } c.restore(); }
+  c.restore();
+}
+// Kleine Käfer für den Schwarm, von der Seite
+function kleiner(x, y, g, F, s) { c.save(); c.translate(x, y); c.scale(g * s, g); const p = R() * 6; c.strokeStyle = INK; c.lineCap = 'round'; c.lineWidth = 7; for (let i = -1; i < 2; i++) { weg([[i * 15, 8], [i * 22 + Math.sin(p + i * 2) * 8, 32]]); c.stroke(); } c.fillStyle = F.a; c.strokeStyle = INK; c.lineWidth = 7; ell(-6, 0, 31, 22); c.fill(); c.stroke(); c.fillStyle = F.m; ell(27, -5, 16, 15); c.fill(); c.stroke(); c.lineWidth = 6; weg([[34, -18], [47, -36]]); c.stroke(); c.fillStyle = '#fff'; ell(32, -8, 6, 7); c.fill(); c.fillStyle = INK; ell(34, -7, 3, 4); c.fill(); c.fillStyle = 'rgba(255,255,255,.6)'; ell(-14, -9, 11, 4, -.2); c.fill(); c.restore(); }
+function himmel(a, m, b) { const g = c.createRadialGradient(B / 2, H * .52, 0, B / 2, H * .52, Math.hypot(B, H) * .6); g.addColorStop(0, a); g.addColorStop(.5, m); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, B, H); }
+function gras(y, h, farben, n) { for (let i = 0; i < n; i++) { const x = (i + R()) / n * (B + 120) - 60, l = h * (.55 + R() * .6), k = (R() - .5) * h * .7, w = h * .12; c.fillStyle = farben[Math.floor(R() * farben.length)]; c.beginPath(); c.moveTo(x - w, H + 10); c.quadraticCurveTo(x - w * .5 + k * .2, y - l * .4 + h * .5, x + k, y - l + h * .5); c.quadraticCurveTo(x + w * .7 + k * .2, y - l * .3 + h * .5, x + w, H + 10); c.fill(); } }
+function titel(zeilen, x, y, g, abstand = .84) { c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; c.font = `900 ${g}px Grandstander`; const m = zeilen.map((z, i) => [z, x, y + i * g * abstand]); for (const [z, a, b] of m) { c.strokeStyle = INK; c.lineWidth = g * .27; c.strokeText(z[0], a, b + g * .06); c.strokeText(z[0], a, b); } for (const [z, a, b] of m) { c.fillStyle = z[2]; c.fillText(z[0], a, b + g * .035); c.fillStyle = z[1]; c.fillText(z[0], a, b); } }
+const WEISS = ['#fff', '#c9d8cf'], GELB = ['#ffd23f', '#d9860f'], zeile = (t, f) => [t, ...f];
+function funken(x, y, g) { c.save(); c.translate(x, y); for (const [r, i, f] of [[1, .52, '#fff3b0'], [.74, .4, '#ffb21f'], [.45, .26, '#fff']]) { c.fillStyle = f; c.beginPath(); for (let k = 0; k < 22; k++) { const w = k / 22 * T, l = g * (k % 2 ? i : r * (.82 + R() * .3)); k ? c.lineTo(Math.cos(w) * l, Math.sin(w) * l) : c.moveTo(l, 0); } c.closePath(); c.fill(); } c.restore(); }
+const GR = ['#2f7a2f', '#246826', '#3f9338', '#1b5522'], GRD = ['#174a24', '#123d1e', '#1f5a2a'];
+const MOTIV = {
+  // Zwei Krieger prallen aufeinander
+  duell() {
+    himmel('#ffe07a', '#f7a62c', '#c9481f'); const y = breit ? H * .62 : hochkant ? H * .68 : H * .67, g = (breit ? 1.62 : hochkant ? 1.17 : 1.13) * (breit ? H / 1080 : B / 800), d = breit ? B * .235 : B * .255;
+    const n = 16; for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, a = .1 + .4 * R(); kleiner(B / 2 + s * B * a * 1.12, y - (.02 + R() * .16) * H + (breit ? 60 * e : 0), (breit ? 1.25 : .82) * e * (1 + R() * .5), s < 0 ? TUERKIS : ROT, -s); }
+    gras(H * .93, H * .16, GRD, breit ? 60 : 34); funken(B / 2, y - g * 40, g * 150);
+    const sp = { sw: breit ? .95 : hochkant ? .34 : .5, sl: breit ? .62 : hochkant ? .62 : .5, dreh: .08, blick: .8 }; krieger(B / 2 - d, y, g, TUERKIS, sp); krieger(B / 2 + d, y, g, ROT, { ...sp, spiegel: -1 }); gras(H * 1.02, H * .13, GR, breit ? 46 : 26);
+    if (breit) titel([zeile('WORLD WAR', WEISS), zeile('BUG', GELB)], B / 2, H * .205, H * .2, .86); else titel([zeile('WORLD', WEISS), zeile('WAR', WEISS), zeile('BUG', GELB)].slice(0, 3), B / 2, H * (hochkant ? .16 : .165), (hochkant ? B * .245 : B * .17), .8);
+  },
+  // Ein Held, dahinter sein Schwarm
+  held() {
+    himmel('#fff0a8', '#63c7c0', '#0f5f66'); const x = breit ? B * .7 : B * .48, y = breit ? H * .62 : hochkant ? H * .67 : H * .69, g = breit ? H / 1080 * 1.92 : B / 800 * (hochkant ? 1.75 : 1.3);
+    c.save(); c.globalAlpha = .35; c.translate(x, y); for (let i = 0; i < 18; i++) { c.rotate(T / 18); c.fillStyle = '#fff6c2'; weg([[0, 0], [B, -B * .09], [B, B * .09]]); c.fill(); } c.restore();
+    for (let i = 0; i < (breit ? 60 : 40); i++) { const q = i / (breit ? 60 : 40), px = R() * B, py = y + (.0 + q * .24) * H; if (Math.abs(px - x) < g * 95) continue; kleiner(px, py, (breit ? .95 : .62) * e * (1 + q), TUERKIS, px < x ? 1 : -1); }
+    gras(H * .95, H * .15, GRD, breit ? 60 : 34); krieger(x, y, g, TUERKIS, { dreh: -.03, blick: breit ? -.5 : 0 }); gras(H * 1.03, H * .13, GR, breit ? 46 : 26);
+    if (breit) titel([zeile('WORLD', WEISS), zeile('WAR', WEISS), zeile('BUG', GELB)], B * .27, H * .3, H * .29, .87); else titel([zeile('WORLD WAR', WEISS), zeile('BUG', GELB)], B / 2, H * (hochkant ? .125 : .155), B * (hochkant ? .163 : .155), .9);
+  },
+  // Letztes Nest: wenige gegen eine rote Übermacht
+  schwarm() {
+    himmel('#ffcf6b', '#d8492a', '#4a1026'); const y = breit ? H * .66 : H * .7, g = (breit ? H / 1080 * 1.45 : B / 800 * 1.3);
+    const gl = c.createRadialGradient(B / 2, y, 0, B / 2, y, g * 330); gl.addColorStop(0, '#fff0a8'); gl.addColorStop(.55, '#ffd23fcc'); gl.addColorStop(1, '#ffd23f00'); c.fillStyle = gl; c.fillRect(0, 0, B, H);
+    const reihe = (n, yy, gr) => { for (let i = 0; i < n; i++) { const x = (i + .5 + (R() - .5) * .5) / n * B * 1.08 - B * .04; kleiner(x, yy + (R() - .5) * H * .03, gr * (.9 + R() * .25), ROT, x < B / 2 ? 1 : -1); } }; const s = breit ? 1 : .72;
+    reihe(breit ? 28 : 16, y - H * .2, .7 * s * e); reihe(breit ? 22 : 13, y - H * .15, .9 * s * e); reihe(breit ? 18 : 11, y - H * .085, 1.15 * s * e); reihe(breit ? 14 : 8, y, 1.6 * s * e); reihe(breit ? 11 : 6, y + H * .1, 2.15 * s * e);
+    gras(H * .97, H * .12, GRD, breit ? 60 : 34); krieger(B / 2, y, g, TUERKIS, { blick: -.4, sl: .88 }); gras(H * 1.04, H * .13, GR, breit ? 46 : 26);
+    if (breit) titel([zeile('WORLD WAR BUG', WEISS)], B / 2, H * .235, H * .2); else titel([zeile('WORLD WAR', WEISS), zeile('BUG', GELB)], B / 2, H * (hochkant ? .15 : .16), B * .165, .9);
+  }
+};
+document.fonts.load('900 80px Grandstander').then(() => { MOTIV[M](); document.title = 'fertig'; });
+</script>
