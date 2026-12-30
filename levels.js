@@ -147,7 +147,7 @@ LEVEL.forEach((L, i) => { L.evo = [0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 3, 3, 3, 3, 4, 
 function zufallskarte(seed, gegner, gross = 'klein', wild = false) {
   if (gross !== 'klein' || gegner > 3 || gegner === 2) {
     const Q = rng(seed * 7 + 1), K = ringkarte(seed, gegner + 1, gross === 'riesig' ? 26 : gross === 'klein' ? (gegner > 3 ? 16 : 13) : gegner > 3 ? 19 : 17, ['tempel', 'labor', 'wacht'][seed % 3], false, true), st = ['stuermer', 'baumeister', 'sammler', 'normal'], ar = Object.keys(ARTEN), karte = { ...K, name: 'Freies Spiel', land: ['wiese', 'wald', 'daemmer', 'regen', 'glut'][Math.floor(Q() * 5)], gegner: Array.from({ length: gegner }, () => ({ art: ar[Math.floor(Q() * 3)], stil: st[Math.floor(Q() * 4)] })), zeit: 400, tipps: [], zucker: { erst: 14, alle: 26 }, spinnen: mitteWege(K, wild ? 2 : 1) };
-    return wild ? wildes(karte, Q) : karte;
+    return wild ? wildes(karte, Q, wild === 'chaos') : karte;
   }
   const R = rng(seed), land = ['wiese', 'wald', 'daemmer', 'regen', 'glut'][Math.floor(R() * 5)];
   const vier = gegner > 1, cx = 800, cy = 455, basis = [];
@@ -166,7 +166,8 @@ function zufallskarte(seed, gegner, gross = 'klein', wild = false) {
   const karte = { name: 'Freies Spiel', land, nester, wege, gegner: geg, zeit: 300 + gegner * 40, tipps: [] };
   if (R() < 0.7) karte.zucker = { erst: 14, alle: 30 };
   if (land === 'regen') karte.regen = { erst: 25, alle: 30, wege: wege.map((_, i) => i).filter(i => { const [a, b] = wege[i]; return Math.abs((nester[a][0] + nester[b][0]) / 2 - cx) < 130; }) };
-  return wild ? wildes(karte, R) : karte;
+  return wild ? wildes(karte, R, wild === 'chaos') : karte;
 }
-function wildes(k, R) { k.vogel = { erst: 30 + R() * 12, alle: 32 }; k.ast = { erst: 20 + R() * 12, alle: 24 }; k.nebel = { erst: 48 + R() * 20, alle: 45 }; k.zucker = { erst: 12, alle: 20 }; return k; }
+// Chaos: alle normalen Ereignisse und dazu die sieben Sonderereignisse, gestaffelt, damit sie nicht gleichzeitig kommen
+function wildes(k, R, chaos) { if (chaos) SONDERLISTE.forEach((s, i) => { k[s] = { erst: 16 + i * 9 + R() * 12, alle: 62 + R() * 26 }; }); k.vogel = { erst: 30 + R() * 12, alle: 32 }; k.ast = { erst: 20 + R() * 12, alle: 24 }; k.nebel = { erst: 48 + R() * 20, alle: 45 }; k.zucker = { erst: 12, alle: 20 }; return k; }
 if (typeof module !== 'undefined') module.exports = { LEVEL, zufallskarte };

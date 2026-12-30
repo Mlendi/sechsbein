@@ -1,7 +1,6 @@
 /* Bewegung der Oberfläche, Schlussbild, Einstieg für Neue und Querformat am Handy */
 button:active:not(:disabled){transform:translateY(3px) scale(.965)}
 @keyframes auf{0%{transform:scale(.72);opacity:0}60%{transform:scale(1.04);opacity:1}100%{transform:none}}
-@keyframes stern{0%{transform:scale(0) rotate(-150deg)}62%{transform:scale(1.4) rotate(12deg)}100%{transform:none}}
 @keyframes wippen{0%,100%{transform:none}50%{transform:translateY(-3px) scale(1.025)}}
 @keyframes ruettel{0%,100%{transform:none}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 @keyframes hoch{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
@@ -11,12 +10,10 @@ button:active:not(:disabled){transform:translateY(3px) scale(.965)}
 #baumknopf.neu{animation:wippen .9s ease-in-out infinite}
 #ansage b{transition:none}#ansage.da b{animation:auf .38s cubic-bezier(.3,1.4,.5,1)}
 #unten .leiste button svg{display:block;margin:0 auto 1px;width:20px;height:20px}#anteil button{line-height:1}#anteil svg circle{fill:#0b2115;stroke:#fff8dc;stroke-width:2}#anteil svg path{fill:#ffd23f}
-.konfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 
 /* Schlussbild: drei grosse Sterne, die nacheinander einschlagen */
 #ende>div{gap:13px;width:min(500px,100%)}
 #ende #esterne:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}#esterne li{flex-direction:column;gap:5px;font-size:14px;line-height:1.25}#ende #esterne svg{width:66px;height:66px;flex:none}#ende #esterne li:nth-child(2) svg{width:80px;height:80px;margin-top:-14px}
-#ende.feiert:not(.schade) #esterne li.ok svg{animation:stern .5s cubic-bezier(.3,1.3,.5,1) calc(.4s + var(--i)*.35s) backwards}
 #ende.schade h2{animation:ruettel .45s .1s}
 #ende .haupt{animation:wippen 1.6s ease-in-out 1.9s infinite}#ende.schade .haupt{animation-delay:.5s}
 #ebonus{display:grid;gap:9px;font-weight:800}#ebonus:empty{display:none}
@@ -25,6 +22,18 @@ button:active:not(:disabled){transform:translateY(3px) scale(.965)}
 
 @media (max-height:900px){#ende #epunkte small,#ende #ewerte{display:none}#ende #epunkte{padding:9px 12px 6px}#ende>div{gap:10px;padding:18px 22px}}
 @media (max-width:380px){#anteil button{min-width:43px!important;padding-inline:2px}#unten>#alle{font-size:14px;padding-inline:9px}#baumknopf{white-space:nowrap}#unten .leiste button{font-size:14px;padding-inline:6px}}
+
+/* Sieg: Die Szene (sieg.js) füllt das Bild, das Ergebnis fährt danach daneben oder darunter herein. Titel und Sterne stehen im Wappen, hier nur noch, was fehlt */
+.siegbild{position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:manipulation}
+#ende.sieg{background:none;place-items:center end;padding:14px max(14px,5vw) 14px 14px;overflow:hidden auto}
+#ende.sieg>div{position:relative;z-index:1;width:min(430px,46vw);animation:none;opacity:0;transform:translateX(70px);pointer-events:none;background:#16381ff2;box-shadow:0 8px 0 #07150c,0 0 0 3px #ffffff1f inset}
+#ende.sieg.da>div{opacity:1;transform:none;pointer-events:auto;transition:opacity .28s,transform .5s cubic-bezier(.2,1.25,.4,1)}
+#ende.sieg h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#ende.sieg #etext{font-weight:700}
+#ende.sieg #esterne:not([hidden]){display:grid;grid-template-columns:1fr;gap:6px}#ende.sieg #esterne li{flex-direction:row;justify-content:center;opacity:.9;font-size:14px}#ende.sieg #esterne li.ok,#ende.sieg #esterne:not(:has(li:not(.ok))){display:none}#ende.sieg #esterne li svg,#ende.sieg #esterne li:nth-child(2) svg{width:22px;height:22px;margin:0}
+#ende.sieg.da>div>*{animation:hoch .38s backwards}#ende.sieg.da>div>:nth-child(4){animation-delay:.08s}#ende.sieg.da>div>:nth-child(n+5){animation-delay:.16s}#ende.sieg.da>div>:nth-child(n+8){animation-delay:.24s}#ende.sieg.da .haupt{animation:hoch .38s .24s backwards,wippen 1.6s ease-in-out 1.2s infinite}
+#ende.sieg>div:has(#epunkte[hidden]) #ewerte{display:grid}
+@media (orientation:portrait){#ende.sieg{place-items:end center;padding:12px 12px max(12px,env(safe-area-inset-bottom))}#ende.sieg>div{width:min(470px,100%);transform:translateY(80px);gap:9px;padding:15px 16px 12px}#ende.sieg #epunkte b{font-size:30px;display:inline;margin-right:7px}#ende.sieg #etext{display:none}}
+@media (orientation:landscape) and (max-height:420px){#ende.sieg .leise{display:none}#ende.sieg #epunkt{padding:2px 10px;font-size:13px}#ende.sieg>div{gap:6px;padding:8px 12px 10px}}
 
 /* Die ersten zwei Level zeigen nur, was man dort braucht */
 [data-lern] #konter,[data-lern] #unten>.leiste:first-child,[data-lern] #sziele,[data-lern] #tempo,[data-lern] #aktion{display:none!important}
@@ -38,7 +47,7 @@ button:active:not(:disabled){transform:translateY(3px) scale(.965)}
 /* Querformat am Handy: Karte über das ganze Bild, Knöpfe links und rechts unter den Daumen */
 @media (orientation:landscape) and (max-height:560px){
   .blatt{padding:12px max(16px,3vw)}.innen{gap:12px}.kopf h2{font-size:26px}button{min-height:42px;padding:9px 14px 7px}
-  #titel>div:not(#ecke){width:min(400px,54vw);gap:9px;margin-left:8px}#titel h1{font-size:46px;line-height:.9}#titel p{display:none}#titel nav{gap:8px}#titel .haupt{font-size:20px;padding:12px 20px 9px}.zwei{gap:8px}#titel .zwei{grid-template-columns:repeat(3,1fr)}#titel .zwei button{font-size:14px;padding-inline:4px;grid-column:auto!important}#titel #ecke{top:10px;right:10px}#ecke button{font-size:13px;padding-inline:10px}
+  #titel>div:not(#ecke){width:min(400px,54vw);gap:9px;margin-left:8px}#titel h1{font-size:46px;line-height:.9}#titel p{display:none}#titel nav{gap:8px}#titel .haupt{font-size:20px;padding:12px 20px 9px}.zwei{gap:8px}#titel .zwei{grid-template-columns:repeat(3,1fr)}#titel .zwei button{font-size:13.5px;padding-inline:3px;grid-column:auto!important}#titel #ecke{top:10px;right:10px}#ecke button{font-size:13px;padding-inline:10px}
   #quer{display:none}
   #bereit .spalten>div>.haupt{position:sticky;bottom:0;z-index:1}#bereit .gross{aspect-ratio:2.4}.arten{grid-template-columns:repeat(4,1fr);gap:8px}.art{padding:8px}.art canvas{height:54px}.art b{font-size:14px;overflow-wrap:normal;hyphens:auto}.art em,.art i{font-size:12px}.art .werte{display:none}
   body.quer #oben{left:104px;right:104px;top:6px;gap:7px}.quer #macht{height:30px}.quer #macht b{font-size:16px}.quer #uhr{font-size:16px;padding:7px 9px 4px}.quer #oben button{position:fixed;top:6px;min-height:40px;padding:7px 11px 5px;font-size:14px}.quer #pauseknopf{right:8px}.quer #tempo{left:8px}
@@ -51,6 +60,7 @@ button:active:not(:disabled){transform:translateY(3px) scale(.965)}
   .fenster{padding:8px}.fenster>div{padding:14px 18px;gap:9px;border-radius:20px}.fenster h2{font-size:28px}
   #ende>div{width:min(720px,100%);grid-template-columns:1fr 1.15fr;grid-template-rows:auto auto 1fr;column-gap:22px;row-gap:8px;align-items:start}#ende>div>*{grid-column:2}#ende h2,#ende #etext,#ende #esterne{grid-column:1}#ende h2{grid-row:1;padding-top:6px}#ende #etext{grid-row:2;font-size:14px;line-height:1.3}#ende #esterne:not([hidden]){grid-row:3/8;align-self:center;gap:4px}#ende #ewerte,#ende #epunkte small{display:none}
   #ende #epunkte{grid-row:1;padding:7px 10px 4px}#ende #epunkte b{font-size:26px;display:inline;margin-right:7px}#ende #egold{grid-row:2;padding:6px 10px;font-size:14px;gap:4px}#ende #epunkt{grid-row:3;padding:4px 10px;font-size:14px}#ende #ebonus{grid-row:4;gap:6px;font-size:14px}#ende .haupt{grid-row:5;padding:11px 18px 8px}#ende .zwei{grid-row:6}#ende .leise{grid-row:7;min-height:30px;padding:0;font-size:13px}#ende #esterne svg{width:62px;height:62px}#ende #esterne li:nth-child(2) svg{width:76px;height:76px;margin-top:-12px}#esterne li{font-size:12px}
+  #ende.sieg{padding:8px max(10px,2vw)}#ende.sieg>div{width:min(390px,48vw);grid-template-columns:1fr;grid-template-rows:none;gap:7px;padding:10px 14px 8px}#ende.sieg>div>*{grid-column:1!important;grid-row:auto!important}#ende.sieg #etext{display:none}#ende.sieg #esterne:not([hidden]){gap:3px}#ende.sieg #esterne li{font-size:12.5px}#ende.sieg .haupt{padding:10px 16px 7px}#ende.sieg .zwei button{min-height:38px;padding-block:7px 5px}#ende.sieg .leise{min-height:24px}#ende.sieg #egold{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:13px}#ende.sieg #egold .muenze{font-size:20px}
   #baum>div{padding:10px 14px}#baumfeld{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#baum p{display:none}
 }
-@media (prefers-reduced-motion:reduce){.fenster>div,#los,#ende .haupt{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.fenster>div,#los,#ende .haupt,#ende.sieg>div>*{animation:none!important}#ende.sieg>div{transform:none!important;transition:none!important}}

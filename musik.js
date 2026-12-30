@@ -19,7 +19,10 @@ const ende0 = w => w === 7 || w === 3;
 class Musik {
   constructor(ac, ziel) {
     this.ac = ac; this.stufe = 0; this.k = {}; this.schritt = 0; this.naechst = ac.currentTime + 0.15; this.bereit = 0;
-    const aus = this.aus = ac.createGain(), raum = ac.createConvolver(), hall = ac.createGain(); aus.gain.value = 1; hall.gain.value = 0.5; raum.buffer = this.hall(2.6); raum.connect(hall); hall.connect(aus); const tief = this.filter(ac, 'lowshelf', 95), weg = this.filter(ac, 'highpass', 34), glanz = this.filter(ac, 'highshelf', 2200); tief.gain.value = -3; glanz.gain.value = 5; const druck = ac.createWaveShaper(), kv = new Float32Array(1025); for (let i = 0; i < 1025; i++) kv[i] = Math.tanh((i / 512 - 1) * 1.5) / 1.18; druck.curve = kv; aus.connect(weg); weg.connect(druck); druck.connect(tief); tief.connect(glanz); glanz.connect(ziel);
+    const aus = this.aus = ac.createGain(), raum = ac.createConvolver(), hall = ac.createGain(); aus.gain.value = 1; hall.gain.value = 0.5; raum.buffer = this.hall(2.6); raum.connect(hall); hall.connect(aus); const tief = this.filter(ac, 'lowshelf', 95), weg = this.filter(ac, 'highpass', 34), glanz = this.filter(ac, 'highshelf', 2200); tief.gain.value = -3; glanz.gain.value = 5; // Das volle Orchester kommt mit Spitzen bis 2,5 an. Ein sanfter Verdichter fängt sie auf, erst danach rundet eine weiche Kennlinie letzte Spitzen ab.
+    // Die Kennlinie deckt ±3 ab: Ein WaveShaper schneidet alles ausserhalb seiner Tabelle hart ab, genau das klang früher übersteuert
+    const vor = ac.createGain(), dicht = ac.createDynamicsCompressor(), eng = ac.createGain(), rund = ac.createWaveShaper(), kv = new Float32Array(2049); vor.gain.value = 0.42; dicht.threshold.value = -20; dicht.knee.value = 14; dicht.ratio.value = 3; dicht.attack.value = 0.008; dicht.release.value = 0.22; eng.gain.value = 1 / 3; for (let i = 0; i < 2049; i++) { const x = (i / 1024 - 1) * 3, a = Math.abs(x); kv[i] = Math.sign(x) * (a < 0.6 ? a : 0.6 + 0.4 * Math.tanh((a - 0.6) / 0.4)); } rund.curve = kv; rund.oversample = "2x";
+    aus.connect(weg); weg.connect(vor); vor.connect(dicht); dicht.connect(eng); eng.connect(rund); rund.connect(tief); tief.connect(glanz); glanz.connect(ziel); this.klingt = new Set();
     this.schicht = {}; const send = { chor: 0.9, streich: 0.35, bass: 0.12, blech: 0.6, geige: 0.6, trommel: 0.4 };
     for (const n in MISCHUNG) { const g = ac.createGain(), s = ac.createGain(); g.gain.value = MISCHUNG[n][0]; s.gain.value = send[n]; g.connect(aus); g.connect(s); s.connect(raum); this.schicht[n] = { g, pan: [-0.45, 0, 0.45].map(p => { if (!ac.createStereoPanner) return g; const q = ac.createStereoPanner(); q.pan.value = p; q.connect(g); return q; }) }; }
   }
@@ -56,7 +59,7 @@ class Musik {
   spiele(schicht, name, m, t, l, v, pan = 1) {
     const L = this.k[name]; if (!L || MISCHUNG[schicht][this.stufe] < 0.02) return; let b = L[0]; for (const q of L) if (Math.abs(q[0] - m) < Math.abs(b[0] - m)) b = q;
     const a = this.ac, s = a.createBufferSource(), g = a.createGain(); s.buffer = b[1]; if (b[0]) s.playbackRate.value = 2 ** ((m - b[0]) / 12); g.gain.setValueAtTime(v, t); const d = b[1].duration / s.playbackRate.value, e = l ? Math.min(d - 0.05, l) : 0;
-    if (e) { g.gain.setValueAtTime(v, t + Math.max(0.02, e - 0.04)); g.gain.linearRampToValueAtTime(0, t + e + 0.16); } s.connect(g); g.connect(this.schicht[schicht].pan[pan]); s.start(t); s.stop(t + (e ? e + 0.2 : d));
+    if (e) { g.gain.setValueAtTime(v, t + Math.max(0.02, e - 0.04)); g.gain.linearRampToValueAtTime(0, t + e + 0.16); } s.connect(g); g.connect(this.schicht[schicht].pan[pan]); s.start(t); s.stop(t + (e ? e + 0.2 : d)); const x = { s, g }; this.klingt.add(x); s.onended = () => this.klingt.delete(x);
   }
   setStufe(s) { if (s === this.stufe) return; const auf = s > this.stufe; this.stufe = s; for (const n in this.schicht) this.schicht[n].g.gain.setTargetAtTime(MISCHUNG[n][s], this.ac.currentTime, auf ? 0.5 : 1.8); if (auf && s > 1 && this.bereit) { const t = this.ac.currentTime + 0.02; this.spiele('trommel', 'becken', 0, t, 0, 0.4, 2); this.spiele('trommel', 'taiko', 0, t, 0, 0.9); } }
   // Alles bis zum Zeitpunkt «bis» einplanen
@@ -88,12 +91,27 @@ class Musik {
     if (S > 0 && w === 7 && p > 7) D(p % 2 ? 'tom' : 'taiko', 0.25 + (p - 8) * 0.07, p % 3); else if (S > 1 && ende && p > 11) D('tom', 0.4 + (p - 12) * 0.1, p % 3);
     if (p === 0 && w === 0) D('becken', T.gross ? 0.6 : 0.34, 2); if (p === 0 && w === 7) D('sog', S > 1 ? 0.6 : 0.3, 0);
   }
-  // Schlussakkord: Sieg in strahlendem Dur, Niederlage tief und dunkel
+  // Was gerade klingt, in kurzer Zeit ausblenden, damit sich Kampfmusik und Fanfare nicht aufschaukeln
+  leere(t, l = 0.12) { for (const { s, g } of this.klingt) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, l / 3); try { s.stop(t + l * 2); } catch (e) { } } }
+  // Schluss: Sieg als Fanfare in D-Dur mit ruhigem Ausklang, Niederlage tief und dunkel. FANFARE sagt der Siegesszene (sieg.js), wann die Schläge kommen
   fanfare(sieg) {
-    if (this.bereit < 2) return false; const t = this.ac.currentTime + 0.05, B = (m, a, l, v, p = 1) => this.spiele('blech', 'blech', m, t + a, l, v, p), M = this.schicht; for (const n of ['blech', 'chor', 'trommel', 'geige']) { M[n].g.gain.cancelScheduledValues(t); M[n].g.gain.setTargetAtTime(MISCHUNG[n][3], t, 0.02); M[n].g.gain.setTargetAtTime(MISCHUNG[n][0], t + 3.2, 1.2); }
-    this.naechst = t + 4.2; this.schritt = 0; this.stufe = 0; for (const n of ['streich', 'bass']) M[n].g.gain.setTargetAtTime(MISCHUNG[n][0], t, 0.2);
-    if (sieg) { [[62, 0, 0.2], [62, 0.24, 0.12], [62, 0.4, 0.12], [69, 0.56, 0.5], [67, 1.12, 0.2], [69, 1.36, 0.2]].forEach(([m, a, l]) => { B(m, a, l, 0.5); B(m - 12, a, l, 0.36, 0); }); for (const m of [50, 57, 62, 66, 69, 74]) B(m, 1.62, 2.1, 0.32, m % 3); for (const m of [62, 66, 69, 74]) { this.spiele('chor', 'chor', m, t + 1.55, 2.3, 0.4, m % 3); this.spiele('geige', 'geige', m + 12, t + 1.62, 2.1, 0.13, m % 3); } [0, 0.56, 1.62].forEach(a => this.spiele('trommel', 'taiko', 0, t + a, 0, 0.95)); [1.3, 1.38, 1.46, 1.54].forEach((a, i) => this.spiele('trommel', 'tom', 0, t + a, 0, 0.3 + i * 0.13, i % 3)); this.spiele('trommel', 'becken', 0, t + 1.62, 0, 0.7, 2); }
-    else { [[57, 0, 0.6], [56, 0.7, 0.6], [53, 1.4, 0.6]].forEach(([m, a, l]) => { B(m, a, l, 0.42); B(m - 12, a, l, 0.36, 0); }); for (const m of [38, 45, 50, 53]) B(m, 2.1, 1.9, 0.34, m % 3); for (const m of [50, 53, 57]) this.spiele('chor', 'chor', m, t + 2, 2.3, 0.4, m % 3); [0, 0.7, 1.4, 2.1].forEach(a => this.spiele('trommel', 'taiko', 0, t + a, 0, 0.8)); }
-    return true;
+    if (this.bereit < 2) return false; const t = this.ac.currentTime + 0.05, B = (m, a, l, v, p = 1) => this.spiele('blech', 'blech', m, t + a, l, v, p), M = this.schicht, D = (n, a, v, p = 1) => this.spiele('trommel', n, 0, t + a, 0, v, p); this.leere(this.ac.currentTime);
+    const pegel = { chor: 1.35, blech: 1.5, trommel: 0.42, geige: 1.7, streich: 1.1, bass: 0.42 }, dauer = sieg ? 7.2 : 4.2; for (const n in M) { const q = M[n].g.gain; q.cancelScheduledValues(t); q.setTargetAtTime(pegel[n], t, 0.02); q.setTargetAtTime(MISCHUNG[n][0], t + dauer, 0.8); }
+    this.naechst = t + dauer + 0.2; this.schritt = 0; this.stufe = 3;
+    if (sieg) {
+      const S = FANFARE.schlag, E = S * 6;
+      // Auftakt: Hörner und Pauken, darunter die Terz, damit es sofort hell klingt
+      for (const [m, tief, a, l] of [[62, 57, 0, 0.7], [62, 57, 1, 0.35], [62, 57, 1.5, 0.35], [69, 62, 2, 1.7], [66, 62, 4, 0.8], [69, 66, 5, 0.8]]) { B(m, a * S, l * S, 0.42); B(tief, a * S, l * S, 0.26, 0); }
+      D('boom', 0, 0.6); D('taiko', 2 * S, 0.8); D('taiko', 4 * S, 0.7, 0); D('taiko', 5 * S, 0.8, 2); [5.25, 5.5, 5.75].forEach((a, i) => D('tom', a * S, 0.3 + i * 0.12, i)); this.spiele('trommel', 'sog', 0, t + Math.max(0, E - TEMPO * 16), 0, 0.4, 0);
+      // Zielakkord, dann G, A und zurück nach D
+      D('boom', E, 0.75); D('becken', E, 0.55, 2); D('taiko', E + 3 * S, 0.55); D('taiko', E + 5 * S, 0.6); D('boom', E + 7 * S, 0.5); D('becken', E + 7 * S, 0.3, 0);
+      for (const [a, l, bass, drei] of [[0, 2.9, 38, [62, 66, 69]], [3, 1.95, 43, [62, 67, 71]], [5, 1.95, 45, [61, 64, 69]], [7, 7, 38, [62, 66, 69]]]) { this.spiele('bass', 'bass', bass, t + E + a * S, Math.min(2.2, l * S), 0.5); drei.forEach((m, k) => { this.spiele('chor', 'chor', m, t + E + a * S, l * S, 0.34, k); B(m - 12, E + a * S, Math.min(2.2, l * S), a ? 0.2 : 0.3, k); }); }
+      for (const [m, a, l] of [[74, 0, 1.9], [73, 2, 0.45], [74, 2.5, 0.45], [71, 3, 0.95], [74, 4, 0.95], [76, 5, 0.95], [73, 6, 0.95], [74, 7, 6]]) { B(m, E + a * S, l * S, a > 6.5 ? 0.24 : 0.36); this.spiele('geige', 'geige', m + 12, t + E + a * S, Math.min(2.4, l * S), 0.13, 2); }
+      for (let i = 0; i < 14; i++) this.spiele('streich', 'streich', [62, 66, 69, 74][i % 4] + (i < 6 ? 0 : i < 10 ? [0, 1, 2, 0][i % 4] : [-1, -2, 0, -1][i % 4]), t + E + i * S / 2, 0, 0.26 + (i % 2 ? 0 : 0.12), i % 2 ? 2 : 0);
+    }
+    else { [[57, 0, 0.6], [56, 0.7, 0.6], [53, 1.4, 0.6]].forEach(([m, a, l]) => { B(m, a, l, 0.36); B(m - 12, a, l, 0.28, 0); }); for (const m of [38, 45, 50, 53]) B(m, 2.1, 1.9, 0.26, m % 3); for (const m of [50, 53, 57]) this.spiele('chor', 'chor', m, t + 2, 2.3, 0.36, m % 3); [0, 0.7, 1.4, 2.1].forEach(a => D('taiko', a, 0.7)); }
+    setTimeout(() => { if (this.stufe === 3) this.stufe = 0; }, dauer * 1000); return true;
   }
 }
+// Schlag der Siegesfanfare in Sekunden. Auf Schlag 4, 5 und 6 fallen in der Siegesszene die drei Sterne
+const FANFARE = { schlag: 0.36, sterne: [4, 5, 6] };

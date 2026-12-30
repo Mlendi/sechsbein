@@ -12,7 +12,7 @@ const EINGANG = { ameise: [3, 13, 1.1], wanze: [2, 14, 1.05], kaefer: [3, 20, 1.
 class Saft {
   constructor(b) { this.b = b; this.neu({ n: [] }); }
   neu(g) { this.g = g; this.feder = g.n.map(() => ({ p: 0, v: 0 })); this.blitz = g.n.map(() => 0); this.text = []; this.huepf = []; this.puff = []; this.serie = 0; this.serieT = -99; this.ziel = null; this.q = 0; this.stoss = 0; this.jubelT = 0; this.meist = 0;
-    const je = x => g.n.map(() => x); this.wuchs = je(9); this.hiss = je(9); this.turm = je(9); this.turmZahl = g.n.map(n => n.turm); this.zahl = g.n.map(n => Math.floor(n.z || 0)); this.zahlP = je(0); this.kampf = je(0); this.kampfP = je(null); this.froh = je(0); this.scherbe = []; this.stern = []; this.strahl = []; this.kennt = new WeakSet(); this.unterwegs = []; this.zugVon = ''; this.zugNach = null; }
+    const je = x => g.n.map(() => x); this.wuchs = je(9); this.hiss = je(9); this.turm = je(9); this.turmZahl = g.n.map(n => n.turm); this.zahl = g.n.map(n => Math.floor(n.z || 0)); this.zahlP = je(0); this.kampf = je(0); this.kampfP = je(null); this.froh = je(0); this.scherbe = []; this.stern = []; this.strahl = []; this.kennt = new WeakSet(); this.woge = null; this.unterwegs = []; this.zugVon = ''; this.zugNach = null; }
   schubs(i, v, p) { const f = this.feder[i]; if (!f || ruhig) return; if (p != null) f.p = p; f.v = Math.max(-7, Math.min(7, f.v + v)); }
   schrift(x, y, txt, farbe, gr = 1) { if (this.text.length > 7) this.text.shift(); this.text.push({ x, y, txt, farbe, gr, l: 0, m: 1.25 }); }
   // Käfer springen vor Freude aus dem Nest und landen daneben
@@ -36,13 +36,15 @@ class Saft {
     if (e.k === 'turm' || e.k === 'eilbrut' || e.k === 'mut') { this.schubs(e.n, 3.2); if (e.k !== 'turm') this.froh[e.n] = 1.5; else { this.turm[e.n] = 0; this.turmZahl[e.n] = n.turm; this.wolke(b.turmOrt(n).x, b.turmOrt(n).y + 6, 34, 9, '232,212,164'); } }
     if (e.k === 'tot' && !ruhig && this.huepf.length < 80) this.huepf.push({ x: e.x, y: e.y, vx: (Math.random() - 0.5) * 90, vy: (Math.random() - 0.5) * 40, h: 2, vh: 150 + Math.random() * 90, l: 0.25, o: e.o, art: e.art, w: Math.random() * TAU, d: (Math.random() - 0.5) * 18, tot: true });
     if (e.k === 'umbrut') { this.splitter(n, n.artAlt); this.wuchs[e.n] = 0.02; this.froh[e.n] = 1.5; this.schubs(e.n, 0, -0.14); this.blitz[e.n] = 1.2; if (ich) this.jubel(n, e.o, 5); } if (e.k === 'opfer') this.schubs(e.n, -3); if (e.k === 'zucker') setTimeout(() => this.schubs(e.n, -3.4), 480); if (e.k === 'pick') this.schubs(e.n, -6);
-    if (e.k === 'ende') { this.sieger = e.o; this.ziel = this.letzt && this.letzt.o === e.o ? this.letzt : g.n.find(k => k.o === e.o) || null; }
+    if (e.k === 'ende') { this.sieger = e.o; this.ziel = this.letzt && this.letzt.o === e.o ? this.letzt : g.n.find(k => k.o === e.o) || null; if (this.ziel && !b.demo) this.woge = { x: this.ziel.x, y: this.ziel.y, r: 0, f: FARBE[e.o].h, da: new Set() }; }
   }
   schritt(dt) {
     const g = this.g; if (!dt) return; for (const f of this.feder) if (f.p || f.v) for (let i = 0; i < 3; i++) { const h = dt / 3; f.v += (-300 * f.p - 12 * f.v) * h; f.p += f.v * h; if (Math.abs(f.p) + Math.abs(f.v) < 0.002) f.p = f.v = 0; }
     this.blitz.forEach((x, i) => { if (x) this.blitz[i] = Math.max(0, x - dt * 5); }); this.stoss = Math.max(0, this.stoss - dt * 0.09);
     this.meist = Math.max(this.meist, g.n.filter(n => n.o === 1 && !n.bau && !n.fest).length);
     if (g.fertig && this.ziel && !this.b.demo) { this.q = Math.min(1, this.q + dt / 1.1); if ((this.jubelT -= dt) < 0) { this.jubelT = 0.2; const L = g.n.filter(n => n.o && g.freund(n.o, this.sieger)), n = L[Math.floor(Math.random() * L.length)]; if (n) { this.jubel(n, n.o, 3); this.schubs(n.i, 2.6); } } }
+    // Woge vom entscheidenden Nest aus: Wo sie durchläuft, springen die Nester
+    if (this.woge) { const W = this.woge; W.r += dt * 1500; for (const n of g.n) if (!W.da.has(n.i) && Math.hypot(n.x - W.x, n.y - W.y) < W.r) { W.da.add(n.i); this.schubs(n.i, 5); this.blitz[n.i] = 0.9; if (n.o && g.freund(n.o, this.sieger)) this.jubel(n, n.o, 5); } if (W.r > 2600) this.woge = null; }
     for (const L of [this.wuchs, this.hiss, this.turm]) for (let i = 0; i < L.length; i++) if (L[i] < 9) L[i] += dt;
     for (const n of g.n) { const i = n.i; this.kampf[i] = Math.max(0, this.kampf[i] - dt * 1.5); this.froh[i] = Math.max(0, this.froh[i] - dt); this.zahlP[i] = Math.max(0, this.zahlP[i] - dt * 4.5); const z = Math.floor(n.z || 0); if (z !== this.zahl[i]) { this.zahlP[i] = Math.max(this.zahlP[i], this.kampf[i] > 0 ? 0.75 : z > this.zahl[i] ? 0.38 : 0.2); this.zahl[i] = z; } n.artAlt = n.artJetzt || n.art; n.artJetzt = n.art; }
     if (!ruhig) {
@@ -69,7 +71,9 @@ class Saft {
     return { s, ox: grenze(x + (b.w / 2 - x) * k * 0.6 - (x - b.ox) * z, b.w - (b.sicht.x + b.sicht.w) * s, -b.sicht.x * s), oy: grenze(y + (b.h * 0.45 - y) * k * 0.6 - (y - b.oy) * z, b.h - (b.sicht.y + b.sicht.h) * s, -b.sicht.y * s) };
   }
   // Unter den Nestern
-  unten(c) { for (const p of this.puff) { const q = p.l / p.m; c.fillStyle = `rgba(${p.f},${0.62 * (1 - q)})`; ell(c, p.x, p.y, p.r * (0.6 + q * 1.5), p.r * (0.5 + q * 1.2)); c.fill(); }
+  unten(c) {
+    if (this.woge && !ruhig) { const W = this.woge, a = Math.max(0, 1 - W.r / 2400), v = c.createRadialGradient(W.x, W.y, Math.max(0, W.r - 210), W.x, W.y, W.r + 30); v.addColorStop(0, 'rgba(255,226,120,0)'); v.addColorStop(0.75, `rgba(255,226,120,${0.55 * a})`); v.addColorStop(0.88, `rgba(255,252,226,${0.95 * a})`); v.addColorStop(1, 'rgba(255,226,120,0)'); c.fillStyle = v; ell(c, W.x, W.y, W.r + 30, W.r + 30); c.fill(); }
+    for (const p of this.puff) { const q = p.l / p.m; c.fillStyle = `rgba(${p.f},${0.62 * (1 - q)})`; ell(c, p.x, p.y, p.r * (0.6 + q * 1.5), p.r * (0.5 + q * 1.2)); c.fill(); }
     for (const s of this.strahl) { const q = s.l / s.m, R = s.r * (1.5 + 1.5 * Math.min(1, q * 2.4)), v = c.createRadialGradient(0, 0, s.r * 0.6, 0, 0, R); v.addColorStop(0, `rgba(${s.f},${0.85 * (1 - q)})`); v.addColorStop(1, `rgba(${s.f},0)`); c.save(); c.translate(s.x, s.y); c.rotate(q * 0.9); c.fillStyle = v; c.beginPath(); for (let i = 0; i < 12; i++) { const w = i / 12 * TAU, d = i % 2 ? 0.1 : 0.17; c.moveTo(0, 0); c.lineTo(Math.cos(w - d) * R, Math.sin(w - d) * R); c.lineTo(Math.cos(w + d) * R, Math.sin(w + d) * R); } c.fill(); c.restore(); } }
   // Zwei Augen im Eingang. Sie blinzeln, schauen zum Finger oder zum Angriff, erschrecken und lachen. Gezeichnet im Nest, 50 = Radius
   augen(n, t, ui) {
@@ -89,19 +93,15 @@ class Saft {
   }
 }
 
+// Schlussbild: Beim Sieg läuft zuerst die Szene aus sieg.js, danach fährt das Ergebnis herein. Eine Niederlage bleibt ruhig
 const Feier = {
   nr: 0,
-  stopp() { this.nr++; if (this.cv) { this.cv.remove(); this.cv = null; } },
-  // Sterne bei 0,55 / 0,9 / 1,25 s, Konfetti auf den Schlussakkord der Fanfare bei 1,65 s
-  start(ton, sieg) {
-    this.stopp(); const nr = this.nr, E = document.getElementById('ende'), da = () => nr === this.nr && !E.hidden, spaeter = (s, f) => setTimeout(() => da() && f(), s * 1000); E.classList.remove('feiert'); void E.offsetWidth; E.classList.add('feiert'); E.classList.toggle('schade', !sieg); if (!sieg) return;
-    [...E.querySelectorAll('#esterne li')].forEach((li, i) => { li.style.setProperty('--i', i); if (li.classList.contains('ok')) spaeter(0.55 + i * 0.35, () => ton.spiel('stern', 0, { stufe: [0, 4, 7][i], v: 0.8 })); });
-    const p = E.querySelector('#epunkte:not([hidden]) b'); if (p && !ruhig) { const ziel = +p.textContent.replace(/\D/g, ''), fertig = p.textContent, a = performance.now() + 350, z = () => { if (!da()) { p.textContent = fertig; return; } const q = Math.min(1, Math.max(0, (performance.now() - a) / 1150)); p.textContent = q < 1 ? String(Math.round(ziel * (1 - (1 - q) ** 3))).replace(/\B(?=(\d{3})+$)/g, fertig.includes(',') ? ',' : '’') : fertig; if (q < 1) { if (q > 0) ton.spiel('zaehl', 0.055, { v: 0.35, stufe: Math.round(q * 7) }); requestAnimationFrame(z); } }; p.textContent = '0'; z(); }
-    spaeter(1.65, () => { ton.spiel('konfetti', 0, { v: 0.8 }); ton.rumpel([20, 40, 40]); if (!ruhig) this.konfetti(nr); });
-  },
-  konfetti(nr) {
-    const cv = this.cv = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight, c = cv.getContext('2d'), F = ['#ffd23f', '#17b3a4', '#e54b34', '#9b5de5', '#fff8dc', '#7fd15a']; cv.className = 'konfetti'; cv.width = w * d; cv.height = h * d; document.body.append(cv); c.scale(d, d);
-    const S = Array.from({ length: Math.min(150, 60 + w / 8) }, (_, i) => { const l = i % 2, a = (l ? -0.62 : -2.52) + (Math.random() - 0.5) * 0.9, v = h * (0.75 + Math.random() * 0.95); return { x: l ? -10 : w + 10, y: h * 0.72, vx: Math.cos(a) * v * Math.max(0.6, Math.min(1.5, w / h)), vy: Math.sin(a) * v - h * 0.35, g: 4 + Math.random() * 6, w: Math.random() * TAU, d: (Math.random() - 0.5) * 12, k: Math.random() * TAU, f: F[i % F.length], b: i % 3 }; }); let t0 = performance.now(), ges = 0;
-    const los = t => { const dt = Math.min(0.04, Math.max(0, (t - t0) / 1000)); t0 = t; ges += dt; if (nr !== this.nr || ges > 4.2) { cv.remove(); if (this.cv === cv) this.cv = null; return; } c.clearRect(0, 0, w, h); c.globalAlpha = Math.min(1, (4.2 - ges) * 1.5); for (const s of S) { s.vx *= 1 - 1.7 * dt; s.vy += (h * 1.25 - s.vy * 1.6) * dt; s.x += (s.vx + Math.sin(ges * 5 + s.k) * 34) * dt; s.y += s.vy * dt; s.w += s.d * dt; c.save(); c.translate(s.x, s.y); c.rotate(s.w); c.scale(1, Math.cos(ges * 8 + s.k)); c.fillStyle = s.f; if (s.b) c.fillRect(-s.g, -s.g * 0.55, s.g * 2, s.g * 1.1); else { c.beginPath(); c.ellipse(0, 0, s.g * 1.3, s.g * 0.65, 0, 0, TAU); c.fill(); } c.restore(); } requestAnimationFrame(los); }; requestAnimationFrame(los);
+  stopp() { this.nr++; Sieg.stopp(); document.getElementById('ende').classList.remove('sieg', 'da'); },
+  start(ton, sieg, bild) {
+    this.stopp(); const nr = this.nr, E = document.getElementById('ende'), da = () => nr === this.nr && !E.hidden; E.classList.remove('feiert'); void E.offsetWidth; E.classList.add('feiert'); E.classList.toggle('schade', !sieg); if (!sieg) return;
+    // Punkte zählen erst hoch, wenn man sie sieht
+    const p = E.querySelector('#epunkte:not([hidden]) b'), fertig = p?.textContent; if (p && !ruhig) p.textContent = '0';
+    const zaehle = () => { if (!p || ruhig) return; const ziel = +fertig.replace(/\D/g, ''), a = performance.now() + 200, z = () => { if (!da()) { p.textContent = fertig; return; } const q = Math.min(1, Math.max(0, (performance.now() - a) / 1000)); p.textContent = q < 1 ? String(Math.round(ziel * (1 - (1 - q) ** 3))).replace(/\B(?=(\d{3})+$)/g, fertig.includes(',') ? ',' : '’') : fertig; if (q < 1) { if (q > 0) ton.spiel('zaehl', 0.055, { v: 0.25, stufe: Math.round(q * 7) }); requestAnimationFrame(z); } }; z(); };
+    E.classList.add('sieg'); Sieg.start({ ...bild, ziel: E, ton, fertig: () => { if (!da()) return; E.classList.add('da'); bild.knopf?.focus({ preventScroll: true }); zaehle(); } });
   }
 };

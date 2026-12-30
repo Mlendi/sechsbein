@@ -62,6 +62,13 @@ const KLANG = {
   regen: [3, 1, false, w => { w.rausch(0, 3, 0, 1000); const c = w.c, n = 3 * c.sampleRate, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0), s = c.createBufferSource(), h = c.createBiquadFilter(); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * 0.2 + (Math.random() < 0.0009 ? zuf(-1, 1) : 0); h.type = 'bandpass'; h.frequency.value = 2400; h.Q.value = 0.35; s.buffer = b; s.connect(h); h.connect(w.aus); s.start(); }],
   spinne: [0.75, 1, false, w => { for (let i = 0; i < 8; i++) w.fuss(i * 0.028, 0.42); w.stimme(760, 240, 0.08, 0.42, 0.6, 0.9); w.wumms(0.4, 0.5, 130); }],
   welle: [1.1, 1, true, w => { [50, 57].forEach(m => w.ton(hz(m), 0, 1, 0.3, { typ: 'sawtooth', an: 0.09 })); w.wumms(0, 0.5, 110); w.wumms(0.24, 0.5, 110); }],
+  // Sonderereignisse in eigenen Karten
+  beben: [2.6, 2, false, w => { w.rausch(0, 2.4, 2.6, 150, { z: 55, typ: 'lowpass', q: 0.5, an: 0.12 }); for (let i = 0; i < 9; i++) { w.wumms(0.05 + i * 0.2 + zuf(0, 0.08), 0.42 * (1 - i / 13), zuf(70, 110), 0.24); w.rausch(0.1 + i * 0.21, 0.12, 0.2, zuf(500, 1400)); } }],
+  heu: [3.4, 1, false, w => { const c = w.c, g = c.createGain(), f = c.createBiquadFilter(), am = c.createOscillator(), ag = c.createGain(); f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(700, 0); f.frequency.linearRampToValueAtTime(2300, 1.6); f.frequency.linearRampToValueAtTime(600, 3.3); g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(0.42, 1.5); g.gain.linearRampToValueAtTime(0, 3.35); am.frequency.value = 31; ag.gain.value = 0.2; am.connect(ag); ag.connect(g.gain); am.start(0); am.stop(3); f.connect(g); g.connect(w.aus); for (const d of [0, 7, -9, 15, 23]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 212 + d; const q = c.createGain(); q.gain.value = 0.24; o.connect(q); q.connect(f); o.start(); } }],
+  zapfen: [0.7, 3, false, w => { w.wumms(0, 0.85, 150, 0.24); w.rausch(0, 0.05, 0.5, 1500); for (let i = 0; i < 6; i++) w.rausch(0.04 + i * 0.05, 0.06, 0.16 * (1 - i / 8), zuf(900, 2600), { q: 2 }); }],
+  graben: [1.1, 1, false, w => { for (let i = 0; i < 6; i++) { w.rausch(i * 0.13, 0.11, 0.42, zuf(380, 700), { z: 260, q: 1.4 }); w.wumms(i * 0.13, 0.2, 100, 0.1); } w.stimme(420, 760, 0.8, 0.16, 0.42, 0.9); }],
+  hitze: [1.8, 1, true, w => { w.rausch(0, 1.7, 0.12, 5200, { z: 3200, an: 0.6 }); [81, 86, 89].forEach((m, i) => w.ton(hz(m), i * 0.12, 1.4, 0.07, { an: 0.4, vib: 9, tempo: 6 })); w.ton(hz(50), 0, 1.5, 0.18, { typ: 'triangle', an: 0.3 }); }],
+  mond: [2.1, 1, true, w => { [62, 69, 74, 77].forEach((m, i) => w.ton(hz(m), i * 0.1, 1.8, 0.11, { an: 0.45, vib: 6, tempo: 4 })); w.ton(330, 0.35, 1.1, 0.14, { z: 520, an: 0.25, gleit: 0.5, vib: 16, tempo: 5 }); [93, 98, 101].forEach((m, i) => w.glocke(m, 0.5 + i * 0.16, 0.08, 0.9)); }],
   // Abschluss. stern spielt im D-Dur des Schlussakkords
   stern: [0.9, 1, false, w => { w.wumms(0, 0.3, 190, 0.14); w.glocke(86, 0, 0.36, 0.8); w.stab(98, 0.01, 0.2, 0.3); w.rausch(0.02, 0.4, 0.05, 6800, { an: 0.03 }); }],
   zaehl: [0.06, 1, false, w => w.stab(93, 0, 0.18, 0.045)], konfetti: [0.5, 2, false, w => { w.wumms(0, 0.42, 230, 0.12); w.rausch(0, 0.06, 0.5, 1500); for (let i = 0; i < 9; i++) w.rausch(0.08 + i * 0.04, 0.05, 0.08, zuf(3000, 7000)); }],
@@ -75,14 +82,22 @@ const KLANG = {
 const KLANGFOLGE = [...new Set(['klick', 'nimm', 'ziel', 'los', 'treffer', 'stab', 'gewonnen', 'nein', ...Object.keys(KLANG)])];
 async function baueKlang(k, sr) { const [l, zahl, , bau] = KLANG[k], C = window.OfflineAudioContext || window.webkitOfflineAudioContext, R = []; for (let i = 0; i < zahl; i++) { const c = new C(1, Math.ceil(l * sr), sr); bau(new Werkstatt(c)); R.push(await c.startRendering()); } return R; }
 
+// Ausgang: Musik und Geräusche haben je einen Verdichter, danach kommt eine gemeinsame Grenze. So kann auch der lauteste Moment nicht übersteuern
+function baueKette(a) {
+  const druck = a.createDynamicsCompressor(), grenze = a.createDynamicsCompressor(), eng = a.createGain(), rund = a.createWaveShaper(), kv = new Float32Array(2049);
+  druck.threshold.value = -14; druck.ratio.value = 4; druck.attack.value = 0.003; druck.release.value = 0.16; grenze.threshold.value = -5; grenze.knee.value = 3; grenze.ratio.value = 14; grenze.attack.value = 0.002; grenze.release.value = 0.12;
+  eng.gain.value = 1 / 3; for (let i = 0; i < 2049; i++) { const x = (i / 1024 - 1) * 3, b = Math.abs(x); kv[i] = Math.sign(x) * (b < 0.7 ? b : 0.7 + 0.26 * Math.tanh((b - 0.7) / 0.26)); } rund.curve = kv;
+  druck.connect(grenze); grenze.connect(eng); eng.connect(rund); rund.connect(a.destination); const musik = a.createGain(); musik.gain.value = MUSIKLAUT; musik.connect(grenze); return { effekte: druck, musik, ende: grenze };
+}
+
 class Ton {
   constructor() { this.an = true; this.musik = true; this.letzt = {}; this.k = {}; this.stimmen = 0; this.dran = {}; }
   start() {
     if (this.ac) { this.ac.resume?.(); return; }
     try {
-      const A = window.AudioContext || window.webkitAudioContext, a = this.ac = new A(), druck = a.createDynamicsCompressor(); druck.threshold.value = -14; druck.ratio.value = 5; druck.attack.value = 0.003; druck.release.value = 0.16; druck.connect(a.destination);
-      this.laut = a.createGain(); this.laut.gain.value = 1.1; this.laut.connect(druck);
-      this.mus = a.createGain(); this.mus.gain.value = this.musik ? MUSIKLAUT : 0; this.senke = a.createGain(); this.mus.connect(this.senke); this.senke.connect(druck);
+      const A = window.AudioContext || window.webkitAudioContext, a = this.ac = new A(), kette = baueKette(a);
+      this.laut = a.createGain(); this.laut.gain.value = 1.1; this.laut.connect(kette.effekte);
+      this.mus = kette.musik; this.mus.gain.value = this.musik ? MUSIKLAUT : 0; this.senke = a.createGain(); this.mus.disconnect(); this.mus.connect(this.senke); this.senke.connect(kette.ende);
       this.m = new Musik(a, this.mus); this.fertig = this.lade(); this.m.lade().catch(() => { }); setInterval(() => this.takt(), 90);
     } catch (e) { this.ac = null; }
   }
@@ -113,14 +128,17 @@ class Ton {
       case 'turm': if (ich) S('turm'); break; case 'gold': if (ich) S('muenze'); break; case 'mut': if (ich) S('mut'); break; case 'strasse': if (ich) S('strasse'); break; case 'umbrut': if (ich) S('tausch'); break; case 'opfer': if (ich) S('opfer'); break; case 'eilbrut': if (ich) S('brut'); break; case 'gelernt': if (ich) this.spiel('gelernt'); break;
       case 'zucker': S('zucker'); break; case 'gift': S('gift'); break; case 'raserei': this.ducke(0.7); this.spiel('raserei', 0.1, { v: ich ? 1 : 0.5 }); break;
       case 'vogel': S('meise', 0.5); break; case 'pick': S('pick'); this.rumpel(30); break; case 'ast': S('ast'); break; case 'nebel': this.spiel('nebel'); break; case 'geladen': if (ich) S('zucker'); break; case 'guss': case 'wolken': S('donner', 0.4, { v: 0.8 }); break;
+      case 'ende': this.ducke(0.3, 1.1); if (g.freund(e.o, 1)) { this.spiel('gewonnen', 0, { stufe: 5 }); this.rumpel([20, 40, 60]); } break;
       case 'spinnetot': S('spinne'); break; case 'loch': S('donner'); S('ast'); break; case 'welle': this.spiel('welle'); break; case 'krone': this.ducke(0.6, 0.8); this.spiel(g.freund(e.o, 1) ? 'krone' : 'verloren'); this.zahl = null; break;
+      case 'beben': this.ducke(0.5, 1.4); this.spiel('beben'); this.rumpel([60, 40, 90, 40, 60]); break; case 'schwarm': this.spiel('heu', 1, { v: 0.35 }); break; case 'schwarmda': this.ducke(0.6, 2.2); this.spiel('heu', 1); break; case 'einschlag': S('zapfen', 0.04); this.rumpel(24); break; case 'gefressen': S('pick', 0.12, { v: 0.4 }); break;
+      case 'tunnel': S('graben'); break; case 'hitze': this.spiel('hitze'); break; case 'mond': this.spiel('mond'); break; case 'unruhe': this.spiel('raserei', 0.5, { v: ich ? 0.8 : 0.35 }); if (ich) this.spiel('warnung', 0.5); break; case 'frei': if (e.alt === 1) { this.ducke(); S('verloren'); } else S('dumpf'); break; case 'ruhe': if (ich) S('mut'); break;
       case 'hornisse': S('hornisse', 1, { v: 0.8 }); break; case 'hornissetot': this.ducke(); this.spiel('sieg'); this.rumpel([30, 50, 60]); break;
     }
   }
   // Zustände, die andauern: Regen und die letzten 5 Sekunden der Krone
   lage(g, still) {
     if (!this.ac) return; const nass = this.an && !still && !!g?.regen?.an; if (nass && !this.guss && this.k.regen) { const s = this.ac.createBufferSource(), q = this.ac.createGain(); s.buffer = this.k.regen[0]; s.loop = true; q.gain.value = 0; q.gain.setTargetAtTime(0.5, this.ac.currentTime, 0.7); s.connect(q); q.connect(this.laut); s.start(); this.guss = { s, q }; } else if (!nass && this.guss) { const { s, q } = this.guss; q.gain.setTargetAtTime(0, this.ac.currentTime, 0.5); s.stop(this.ac.currentTime + 2.5); this.guss = null; }
-    if (still || !g || g.fertig) return; const k = g.volk.findIndex(v => v?.krone > 0); if (k < 0) { this.zahl = null; return; } const r = Math.ceil(REGEL.siegZeit - g.volk[k].krone); if (r <= 5 && r > 0 && r !== this.zahl) { this.zahl = r; const gut = g.freund(k, 1); this.spiel(gut ? 'tick' : 'warnung', 0, { stufe: gut ? [0, 12, 8, 5, 3, 0][r] : 0, v: 0.9 }); }
+    if (still || !g || g.fertig) return; const k = g.volk.findIndex(v => v?.krone > 0); if (k < 0) { this.zahl = null; return; } const r = Math.ceil(g.regeln.halten - g.volk[k].krone); if (r <= 5 && r > 0 && r !== this.zahl) { this.zahl = r; const gut = g.freund(k, 1); this.spiel(gut ? 'tick' : 'warnung', 0, { stufe: gut ? [0, 12, 8, 5, 3, 0][r] : 0, v: 0.9 }); }
   }
   // Das Orchester steht in musik.js. Hier wird es nur am Laufen gehalten und an die Lage im Spiel angepasst
   takt() { const m = this.m; if (!m) return; const t = this.ac.currentTime; if (!this.musik || document.hidden || this.ac.state !== 'running') { m.naechst = Math.max(m.naechst, t + 0.1); return; } if (m.naechst < t) m.naechst = t + 0.05; m.plane(t + 0.35); }

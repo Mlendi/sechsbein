@@ -1,5 +1,5 @@
 /* Portalversion: blendet aus, was es dort nicht geben darf oder was ohne Mehrspieler keinen Sinn hat */
-#zumehr, #mehr, #appkasten, #rkopieren, #rwhats, #rleer, #mwhats, #pwhats, #peinladen { display: none !important }
+#zumehr, #mehr, #appkasten, #rkopieren, #rwhats, #rleer, #mwhats, #pwhats, #peinladen, .eteilen { display: none !important }
 /* Herausforderungs-Links und Spielstand-Links zeigen auf die eigene Webseite */
 .kaestchen:has(> .zeile > #rkopieren), .kaestchen:has(> #plink) { display: none !important }
 html, body { overscroll-behavior: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none }

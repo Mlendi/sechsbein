@@ -40,7 +40,7 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
   <p>Schick deine Käfer los, hol dir die Nester und bring die ganze Wiese zum Krabbeln.</p>
   <nav><p id="neuhier" hidden>Neu hier? Das Training erklärt dir in 2 Minuten alles Wichtige.</p><button class="haupt" id="los">Spiel starten</button>
   <button id="zumehr" class="mehrk">Mit Freunden spielen</button>
-  <div class="zwei"><button id="zuheute">Heute<i id="heutepunkt" hidden></i></button><button id="zuladen">Skins</button><button id="zulevels">Level</button><button id="zufrei">Freies Spiel</button><button id="zurang">Rangliste</button><button id="zuhilfe">So geht’s</button><button data-feedback style="grid-column:1/-1">Feedback</button><button id="zutraining" style="grid-column:1/-1" hidden>Training</button></div><button id="quer" hidden>Quer spielen</button></nav>
+  <div class="zwei"><button id="zuheute">Heute<i id="heutepunkt" hidden></i></button><button id="zuladen">Skins</button><button id="zulevels">Level</button><button id="zufrei">Freies Spiel</button><button id="zueigen">Eigene Karten</button><button id="zurang">Rangliste</button><button id="zuhilfe">So geht’s</button><button data-feedback>Feedback</button><button id="zutraining" style="grid-column:1/-1" hidden>Training</button></div><button id="quer" hidden>Quer spielen</button></nav>
 </div></section>
 
 <style>
@@ -110,6 +110,18 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
 </div></section>
 
 <style>#hinhalt{columns:3 300px;column-gap:26px}#hinhalt section{break-inside:avoid;background:#0b2115b0;border-radius:18px;padding:16px 18px;margin-bottom:18px;display:grid;gap:10px}#hinhalt h3{font-size:22px;color:var(--pollen)}#hinhalt ol{margin:0;padding-left:20px;display:grid;gap:6px}#hinhalt em{font-style:normal;font-weight:800;color:#9bf5e6}.hz{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:center}.hz canvas{width:78px;height:58px;background:#fff8dc;border-radius:12px}.hz p{font-size:15px;line-height:1.4}#hinhalt kbd{font:800 14px var(--t);background:#2d683a;border-radius:7px;padding:4px 8px 2px}</style>
+<section class="blatt voll" id="eigen" hidden><div class="innen"><div class="kopf"><h2>Eigene Karten</h2><button data-heim>Zurück</button></div><p id="estatus" role="status"></p>
+  <p>Bau deine eigene Wiese: Nester, Wege, Gegner, Siegregel und Ereignisse bestimmst du. Eigene Karten geben kein Gold und keine Erfahrung.</p><p id="evoll" hidden>Du hast schon 30 Karten. Lösche zuerst eine, bevor du eine neue baust.</p>
+  <div id="eliste"></div><p id="eleer">Noch keine Karte. Fang unten mit einer Vorlage an.</p>
+  <div id="eneu"><div class="kaestchen"><h3>Neue Karte</h3><button class="haupt" id="eleicht">Einfacher Start</button><button id="ezufall">Zufällige Karte</button></div><div class="kaestchen"><h3>Aus einem Level</h3><p>Nimm ein Level und bau es um.</p><div id="elevel"></div></div>
+  <div class="kaestchen eteilen"><h3>Karte von jemandem</h3><p>Füge den Karten-Link ein, den du bekommen hast.</p><input id="ecode" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Karten-Link"><button id="eladen">Karte ansehen</button></div></div>
+</div></section>
+<section class="blatt" id="editor" hidden>
+  <div id="edkopf"><button id="edzu">Zurück</button><input id="edname" maxlength="24" autocomplete="off" aria-label="Name der Karte" placeholder="Name der Karte"><button id="edrueck" title="Rückgängig" aria-label="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 4 10l5 5"/><path d="M4 10h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="edvor" title="Wiederholen" aria-label="Wiederholen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 5 5-5 5"/><path d="M20 10H10a6 6 0 0 0 0 12h3"/></svg></button><button class="haupt" id="edtest">Spielen</button></div>
+  <div id="edbuehne"><canvas id="edfeld" aria-label="Karte bearbeiten"></canvas><div id="edwerk" role="group" aria-label="Werkzeug"><button data-m="bewegen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3 9 6m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3M21 12l-3-3m3 3-3 3"/></svg>Bewegen</button><button data-m="nest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c1-7 5-11 9-11s8 4 9 11z"/><path d="M12 11v5M9.500 13.500h5"/></svg>Nest</button><button data-m="weg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.600"/><circle cx="19" cy="6" r="2.600"/><path d="M7.500 17c6 0 3-10 9-10.500"/></svg>Weg</button><button data-m="loeschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/></svg>Löschen</button></div><p id="edlage" role="status"></p></div>
+  <div id="edseite"><div id="edtabs"></div><div id="edinhalt"></div></div>
+</section>
+
 <section class="blatt voll" id="hilfe" hidden><div class="innen"><div class="kopf"><h2>So geht’s</h2><button id="htraining" class="mehrk">Lieber ausprobieren: Training</button><button data-heim>Zurück</button></div><div id="hinhalt"></div></div></section>
 
 <style>
@@ -172,20 +184,25 @@ button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled)
 </div></div>
 
 <link rel="stylesheet" href="gefuehl.css?v=26">
+<link rel="stylesheet" href="eigen.css?v=26">
 
 <script src="engine.js?v=26"></script>
 <script src="levels.js?v=26"></script>
+<script src="eigen.js?v=26"></script>
 <script src="fortschritt.js?v=26"></script>
 <script src="sprache.js?v=26"></script>
 <script src="render.js?v=26"></script>
+<script src="sonder.js?v=26"></script>
 <script src="skins.js?v=26"></script>
 <script src="effekte.js?v=26"></script>
 <script src="netz.js?v=26"></script>
 <script src="musik.js?v=26"></script>
 <script src="ton.js?v=26"></script>
+<script src="sieg.js?v=26"></script>
 <script src="server.js?v=26"></script>
 <script src="messung.js?v=26"></script>
 <script src="ui.js?v=26"></script>
+<script src="editor.js?v=26"></script>
 <script src="konto.js?v=26"></script>
 <script src="feedback.js?v=26"></script>
 </body>
