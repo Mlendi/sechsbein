@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Bluff</title>
+<meta name="description" content="Bluff, das Würfelspiel für 2 bis 6 Leute, jede Person am eigenen Handy. Link schicken und losspielen, ohne Werbung und ohne Anmeldung, auch gegen die KI.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffc21a">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Spielst du mit mir Bluff?">
+<meta property="og:description" content="Antippen, würfeln, bluffen.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c8193c'/><path d='M50 14l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3z' fill='%23fff8e6'/></svg>">
+<style>
+:root{color-scheme:light;--grund:#ffc21a;--tinte:#25102e;--rot:#c8193c;--bein:#fff8e6;--matt:#f2a900}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--grund);color:var(--tinte);font:600 16px/1.4 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+main{min-height:100dvh;max-width:560px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+button{font:inherit;font-weight:800;color:inherit;border:0;border-radius:16px;min-height:52px;padding:10px 16px;background:var(--bein);cursor:pointer;touch-action:manipulation}
+button:active:not(:disabled){transform:translateY(2px)}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--tinte);outline-offset:2px}
+.haupt{background:var(--tinte);color:#fff}.nein{background:var(--rot);color:#fff}
+.knopf{display:grid;gap:10px}
+h1{margin:0;font-size:clamp(64px,24vw,124px);line-height:.9;font-weight:900;letter-spacing:-.045em;text-align:center}
+h2{margin:0;font-size:30px;line-height:1.1;font-weight:900;letter-spacing:-.02em}
+p{margin:0}small{font-size:14px}
+.leiste{display:flex;justify-content:space-between;align-items:center}
+.leiste button{background:none;min-height:40px;padding:6px 2px;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+/* Würfel */
+.w{display:inline-grid;place-items:center;width:var(--g,34px);height:var(--g,34px);flex:none;border-radius:24%;background:var(--bein);color:var(--tinte);font-size:calc(var(--g,34px)*.66);line-height:1;font-weight:900;font-style:normal;box-shadow:inset 0 calc(var(--g,34px)*-.09) 0 #e3d3a8,0 2px 0 #25102e40}
+.w svg{width:72%;fill:var(--rot)}
+.w.zu{background:var(--rot);box-shadow:inset 0 calc(var(--g,34px)*-.09) 0 #97102b}
+.w.aus{opacity:.32}
+.w.ja{outline:3px solid var(--tinte);outline-offset:1px}
+</style>
+</head>
+<body>
+<style>
+#start{justify-content:center;gap:18px}
+#bild{position:relative;width:min(100%,52dvh,400px);aspect-ratio:1.12;align-self:center}
+#bild>svg{position:absolute;inset:0;width:100%;height:100%}
+#bild .w{position:absolute;--g:clamp(44px,14vw,62px)}
+@media(orientation:landscape) and (max-height:520px){#start{max-width:860px;display:grid;grid-template-columns:1fr 1fr;align-content:center;align-items:center}#start h1{font-size:72px}#bild{grid-column:2;grid-row:1/3;width:76dvh}}
+</style>
+<main id="start">
+  <h1>Bluff</h1>
+  <div id="bild" aria-hidden="true"></div>
+  <div class="knopf">
+    <button id="weiterspielen" class="haupt" hidden></button>
+    <button id="neu" class="haupt">Mit Freunden spielen</button>
+    <button id="solo">Gegen die KI spielen</button>
+  </div>
+</main>
+
+<style>
+#leute{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#leute li{display:flex;align-items:center;gap:10px;background:var(--bein);border-radius:16px;padding:6px 6px 6px 14px;min-height:54px}
+#leute b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#leute button{min-height:42px;padding:6px 12px;border-radius:12px;background:#f1e3bd;font-size:15px}
+.wahl{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wahl div{display:flex;align-items:center;gap:6px}.wahl button{min-width:48px;min-height:46px;padding:6px 12px}
+.wahl output{min-width:34px;text-align:center;font-size:22px;font-weight:900}
+#los{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));box-shadow:0 0 0 8px var(--grund)}#chef{display:contents}
+#nameFeld{width:100%;font:inherit;font-size:18px;font-weight:800;color:inherit;background:none;border:0;border-bottom:3px solid var(--tinte);border-radius:0;padding:8px 2px;-webkit-user-select:text;user-select:text}
+#nameFeld::placeholder{color:#25102eb0;opacity:1}
+</style>
+<main id="raum" hidden>
+  <div class="leiste"><button data-start>Startseite</button><button data-regeln>Regeln</button></div>
+  <h2 id="raumTitel"></h2>
+  <input id="nameFeld" maxlength="12" placeholder="Dein Name" aria-label="Dein Name" autocomplete="off" enterkeyhint="done">
+  <ul id="leute"></ul>
+  <div class="knopf" id="einladen"><button id="teilen" class="haupt">Link schicken</button><button id="kopieren">Link kopieren</button></div>
+  <div class="knopf" id="chef">
+    <button id="kiDazu">KI dazunehmen</button>
+    <div class="wahl"><span>Würfel pro Person</span><div><button id="wm" aria-label="Weniger Würfel">−</button><output id="wz"></output><button id="wp" aria-label="Mehr Würfel">+</button></div></div>
+    <div class="wahl"><span>Rechner für alle</span><button id="rechner"></button></div>
+    <button id="los" class="haupt">Spiel starten</button>
+  </div>
+  <p id="raumInfo" role="status"></p>
+</main>
+
+<style>
+#spiel{gap:8px}
+#tisch{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px}
+#tisch.sechs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sitz{border-radius:14px;padding:6px 8px 7px;background:var(--matt);display:grid;gap:3px;border:3px solid transparent}
+.sitz.dran{background:var(--bein);border-color:var(--tinte)}.sitz.tot{opacity:.45}
+.sitz b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;line-height:1.25}
+.sitz .z{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:22px}
+.punkte{display:flex;gap:2px;flex-wrap:wrap}.punkte i{width:8px;height:8px;border-radius:2px;background:var(--rot)}
+.sitz .sagt{display:flex;align-items:center;gap:3px;font-size:16px;font-weight:900}
+#mitte{flex:1;display:grid;place-content:center;justify-items:center;gap:4px;text-align:center;min-height:104px}
+#gebot{display:flex;align-items:center;gap:10px;font-size:54px;font-weight:900;line-height:1;--g:54px}
+#mitte p{font-size:16px}
+#hand{display:flex;justify-content:center;align-items:center;gap:8px;min-height:62px;--g:min(54px,13.4vw)}
+#hand .w{animation:fall .42s cubic-bezier(.3,1.5,.6,1) backwards}
+@keyframes fall{from{transform:translateY(-46px) rotate(-200deg) scale(.6);opacity:0}}
+#becher{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:62px;font-size:19px}
+#becher svg{width:38px}#becher.schuettelt svg{animation:schuettel .11s linear infinite alternate}
+@keyframes schuettel{from{transform:rotate(-17deg) translateX(-4px)}to{transform:rotate(17deg) translateX(4px)}}
+#bieten{display:grid;gap:8px}
+#zahl{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;text-align:center}
+#zahl b{font-size:22px;font-weight:900;line-height:1.15}#zahl button{font-size:28px;padding:0}#zahl small{display:block;font-weight:600}
+#seiten{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#seiten button{padding:0;min-height:50px;display:grid;place-items:center;background:var(--matt);--g:36px}
+#seiten button[aria-pressed=true]{background:var(--tinte)}
+#tat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#auf{display:grid;gap:6px;flex:1;align-content:center}
+#auf h2{text-align:center;font-size:27px}#auf>p{text-align:center}
+.reihe{display:grid;grid-template-columns:86px 1fr auto;gap:8px;align-items:center;background:var(--matt);border-radius:14px;padding:6px 10px;min-height:46px;--g:min(31px,7.4vw);animation:rein .3s ease-out backwards}
+.reihe b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.reihe div{display:flex;gap:6px;flex-wrap:wrap}.reihe strong{color:#fff;background:var(--rot);border-radius:9px;padding:2px 8px;font-size:16px}
+@keyframes rein{from{transform:translateX(-24px);opacity:0}}
+.spaet{animation:rein .3s ease-out backwards}
+#siege{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}
+dialog{border:0;border-radius:22px;padding:20px;max-width:min(94vw,480px);max-height:88dvh;overflow:auto;background:var(--bein);color:var(--tinte);font-weight:500}
+dialog::backdrop{background:#25102ecc}dialog ul{padding-left:20px;margin:12px 0}dialog li{margin:7px 0}.leiter{display:flex;flex-wrap:wrap;gap:6px 9px;font-weight:900;font-size:18px;align-items:center;--g:22px}
+@media(max-height:610px){#mitte{min-height:84px}#gebot{font-size:42px;--g:42px}button{min-height:48px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main id="spiel" hidden>
+  <div class="leiste"><button data-start>Startseite</button><button data-regeln>Regeln</button><button id="ton"></button></div>
+  <div id="tisch"></div>
+  <div id="mitte"><div id="gebot"></div><p id="lage" role="status"></p><p id="extra"></p></div>
+  <div id="auf" hidden></div>
+  <div id="hand"></div>
+  <button id="becher" class="nein"></button>
+  <div id="bieten">
+    <div id="zahl"><button id="qm" aria-label="Weniger">−</button><b id="wort"></b><button id="qp" aria-label="Mehr">+</button></div>
+    <div id="seiten"></div>
+    <div id="tat"><button id="zweifeln" class="nein">Anzweifeln</button><button id="bietK" class="haupt">Bieten</button></div>
+  </div>
+  <button id="aushilfe"></button>
+  <div class="knopf" id="danach"><button id="weiter" class="haupt"></button><button id="aendern">Leute ändern</button></div>
+</main>
+
+<dialog id="regeln">
+  <h2>So geht Bluff</h2>
+  <ul>
+    <li>Alle würfeln verdeckt. Du siehst nur deine eigenen Würfel.</li>
+    <li>Reihum bietet ihr, wie oft eine Zahl bei <b>allen zusammen</b> mindestens vorkommt.</li>
+    <li>Der Stern ist Joker und zählt bei jeder Zahl mit. Du kannst auch auf Sterne bieten, dann zählen nur Sterne.</li>
+    <li>Jedes Gebot muss höher sein: mehr Würfel, oder gleich viele mit einer höheren Zahl.</li>
+    <li>Glaubst du das Gebot nicht, zweifle es an. Dann decken alle auf.</li>
+  </ul>
+  <p><b>Reihenfolge der Gebote</b></p>
+  <p class="leiter" id="leiter"></p>
+  <ul>
+    <li><b>Zu wenige da:</b> Wer geboten hat, verliert die Differenz an Würfeln.</li>
+    <li><b>Mehr da:</b> Wer angezweifelt hat, verliert die Differenz.</li>
+    <li><b>Genau richtig:</b> Alle ausser der bietenden Person verlieren einen Würfel.</li>
+  </ul>
+  <p>Wer recht hatte, beginnt die nächste Runde. Wer als Letztes noch Würfel hat, gewinnt.</p>
+  <form method="dialog" style="margin-top:16px"><button class="haupt" style="width:100%">Alles klar</button></form>
+</dialog>
+
+<script src="regeln.js?v=1"></script>
+<script>
+{
+/* ===== Bluff für mehrere Handys =====
+   Wer den Raum eröffnet, ist Gastgeber: Dort läuft das echte Spiel samt KI, und nur dort liegen alle Würfel (H).
+   S ist der öffentliche Stand, den alle bekommen. Die eigenen Würfel bekommt jedes Handy einzeln, und die Seite zeigt nie fremde Würfel vor dem Aufdecken.
+   Verbindung: Supabase Realtime (Broadcast). Der Dienst reicht Nachrichten nur weiter und speichert nichts. */
+const NETZ = { host: 'rgtuyvivktptqvqmiudl.supabase.co', key: 'sb_publishable_UqxKO6ff3Pn5RqKjxzsN_g_kRo7gYu4' }, FORMAT = 1, MAX = 6;
+const $ = i => document.getElementById(i), R = Regeln, esc = x => String(x).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const lies = k => { try { return JSON.parse(localStorage.getItem('bluff.' + k)); } catch (e) { return null; } }, merk = (k, v) => { try { localStorage.setItem('bluff.' + k, JSON.stringify(v)); } catch (e) { } };
+const zufall = n => { const A = 'abcdefghjkmnpqrstuvwxyz23456789'; return [...crypto.getRandomValues(new Uint8Array(n))].map(x => A[x % A.length]).join(''); };
+const wuerfeln = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32, sauber = x => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, 12);
+const ID = lies('id') || zufall(12); merk('id', ID);
+let name = lies('name') || '', ton = lies('ton') !== false;
+
+/* ----- Bild und Wörter ----- */
+const STERN = '<svg viewBox="-24 -24 48 48"><path d="M0-22 6.500-8 21-6.500 10.500 3.500 13.500 18 0 10.500-13.500 18-10.500 3.500-21-6.500-6.500-8Z"/></svg>';
+const w = (f, k = '', stil = '') => `<i class="w ${k}" style="${stil}">${f ? f : STERN}</i>`;
+const BECHER = '<svg viewBox="0 0 60 70" aria-hidden="true"><path d="M6 12h48l-7 48a7 7 0 0 1-7 6H20a7 7 0 0 1-7-6Z" fill="#fff8e6"/><path d="M11 44h38l-1.500 9h-35Z" fill="#ffc21a"/><ellipse cx="30" cy="12" rx="25" ry="9" fill="#fff8e6"/><ellipse cx="30" cy="12" rx="20" ry="6" fill="#25102e"/></svg>';
+const EIN = ['Stern', 'Einer', 'Zweier', 'Dreier', 'Vierer', 'Fünfer'], sag = (q, f) => `${q} ${f ? EIN[f] : q === 1 ? 'Stern' : 'Sterne'}`, wuerfelW = n => n === 1 ? 'einen Würfel' : `${n} Würfel`;
+$('bild').innerHTML = `<svg viewBox="0 0 448 400"><ellipse cx="236" cy="352" rx="196" ry="30" fill="#f2a900"/><g transform="rotate(-62 190 170)"><path d="M84 62h200l-26 214a26 26 0 0 1-26 22h-96a26 26 0 0 1-26-22Z" fill="#c8193c"/><path d="M232 62h52l-26 214a26 26 0 0 1-26 22h-20Z" fill="#97102b"/><path d="M101 204h166l-7 40H108Z" fill="#fff8e6"/><ellipse cx="184" cy="62" rx="106" ry="30" fill="#25102e"/><ellipse cx="184" cy="60" rx="88" ry="20" fill="#4a1026"/></g></svg>` + [[4, 6, 62, -14], [0, 25, 74, 9], [5, 45, 63, 22], [4, 63, 77, -8], [1, 80, 65, 15]].map(([f, x, y, d]) => w(f, '', `left:${x}%;top:${y}%;transform:rotate(${d}deg)`)).join('');
+$('leiter').innerHTML = [[1], [1, 0], [2], [3], [2, 0], [4], [5], [3, 0], [6], [7], [4, 0], [8]].map(([q, s]) => s === 0 ? `<span style="display:inline-flex;align-items:center;gap:2px;color:var(--rot)">${q}${STERN.replace('<svg', '<svg width="20" fill="#c8193c"')}</span>` : `<span>${q}</span>`).join('<span>·</span>') + '<span>· …</span>';
+
+/* ----- Ton ----- */
+let ac; const klang = (...t) => { if (!ton) return; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); t.forEach(([f, s = 0, d = .12, v = .2]) => { const o = ac.createOscillator(), g = ac.createGain(), a = ac.currentTime + s; o.type = 'triangle'; o.frequency.setValueAtTime(f, a); g.gain.setValueAtTime(v, a); g.gain.exponentialRampToValueAtTime(.001, a + d); o.connect(g).connect(ac.destination); o.start(a); o.stop(a + d); }); } catch (e) { } };
+const klappern = () => klang(...Array.from({ length: 13 }, (_, i) => [500 + Math.random() * 900, i * .045 + Math.random() * .02, .035, .16])), brumm = m => { try { navigator.vibrate?.(m); } catch (e) { } };
+
+/* ----- Zustand ----- */
+// code null: allein gegen die KI. chef: dieses Gerät ist Gastgeber
+let code = null, chef = false, an = false, S = null, H = null, hand = null, handRunde = 0, wurfRunde = 0, wahl = { q: 1, f: 1 }, wahlZug = '', offen = null, hostDa = false, hostZuletzt = 0, aufSeit = 0, aufRunde = 0, rundeSeit = 0, letzterZug = '';
+const zuletzt = new Map(), ichNr = () => S ? S.sp.findIndex(p => p.id === ID) : -1;
+const nameVon = p => p.name || (p.id === S.chef ? 'Gastgeber' : 'Gast ' + (S.sp.indexOf(p) + 1)), KI = ['Rosa', 'Kuno', 'Vreni', 'Moritz', 'Beat', 'Selma'];
+const sichern = () => { if (!S) return; if (code) { merk('raum.' + code, chef ? { chef: 1, S, H } : { chef: 0, S: { sp: S.sp, chef: S.chef } }); merk('letzt', code); } else if (S) merk('solo', { S, H }); };
+const neuerStand = () => ({ v: FORMAT, nr: 1, ph: 'warten', chef: ID, sp: [{ id: ID, name, ki: 0, w: 0, siege: 0, da: 1 }], wart: [], runde: 0, dran: 0, gebot: null, verlauf: [], auf: null, fertig: [], sieger: null, spiele: 0, n: 5, rechner: false });
+
+/* ----- Gastgeber ----- */
+function geaendert() { S.nr++; sichern(); sendeStand(); neuGesehen(); male(); plane(); }
+function sendeStand() { if (!chef || !code) return; netz.sende({ k: 's', S }); S.sp.forEach((p, i) => { if (!p.ki && p.id !== ID && S.ph === 'bieten' && !S.verlauf.length && !S.fertig[i]) sendeHand(i); }); }
+const sendeHand = i => netz.sende({ k: 'w', an: S.sp[i].id, r: S.runde, w: H?.[i] || [] });
+const kiDazu = stufe => { const frei = KI.find(n => !S.sp.some(p => p.name === n)) || 'KI'; S.sp.push({ id: 'ki' + zufall(6), name: frei, ki: stufe, w: 0, siege: 0, da: 1 }); };
+// Wartende setzen sich vor einem neuen Spiel dazu. Ist der Tisch voll, macht eine KI Platz
+function setzen() { for (const p of [...S.wart]) { if (S.sp.length >= MAX) { const k = S.sp.findLastIndex(q => q.ki); if (k < 0) break; S.sp.splice(k, 1); } S.sp.push({ ...p, ki: 0, w: 0, siege: 0, da: 1 }); S.wart = S.wart.filter(q => q.id !== p.id); } }
+function melde(id, n) { // Jemand ist da oder heisst neu. true: Der Stand hat sich geändert
+  let p = S.sp.find(q => q.id === id) || S.wart.find(q => q.id === id);
+  if (!p) { // Gleicher Name und der alte Platz ist verlassen: dieselbe Person in einem anderen Browser
+    p = n && S.sp.find(q => !q.ki && !q.da && q.id !== ID && q.name === n);
+    if (p) p.id = id; else if (S.wart.length < 20) { S.wart.push({ id, name: n, da: 1 }); if (S.ph === 'warten') setzen(); return true; } else return false;
+  } else if (p.name === n && p.da) return false;
+  p.name = n; p.da = 1; return true;
+}
+function tu(id, b) { // Befehl einer Person, immer geprüft
+  const i = S.sp.findIndex(p => p.id === id); if (i < 0 || !b || b.r !== S.runde) return;
+  let ok = false;
+  if (b.t === 'wurf' && S.ph === 'bieten' && !S.fertig[i]) { S.fertig[i] = 1; ok = true; }
+  else if (b.t === 'biete' && b.z === S.verlauf.length) ok = R.biete(S, i, { q: b.q, f: b.f });
+  else if (b.t === 'zweifel' && b.z === S.verlauf.length) ok = R.zweifle(S, i, H);
+  else if (b.t === 'weiter' && S.ph === 'auf' && S.sieger === null) { H = R.runde(S, S.auf.start, wuerfeln); ok = true; }
+  else if (b.t === 'neu' && S.ph === 'auf' && S.sieger !== null) { setzen(); starten(); return; }
+  if (ok) geaendert();
+}
+function starten() { if (S.sp.length < 2) return; H = R.spiel(S, S.n, wuerfeln); geaendert(); }
+let kiUhr; function plane() {
+  clearTimeout(kiUhr); if (!an || !chef || S.ph !== 'bieten' || !S.sp[S.dran].ki) return;
+  const mensch = S.sp.some(p => !p.ki && p.w), warten = S.sp.some((p, i) => !p.ki && p.da && p.w && !S.fertig[i]) && Date.now() - rundeSeit < 15000;
+  kiUhr = setTimeout(() => { if (warten) return plane(); const i = S.dran; kiZug(i, S.sp[i].ki); }, warten ? 500 : mensch ? 1000 + Math.random() * 900 : 450);
+}
+function kiZug(i, stufe) { const z = R.denke(S, H[i], i, stufe); if (z === 'zweifel' ? R.zweifle(S, i, H) : R.biete(S, i, z)) geaendert(); }
+
+/* ----- Eigene Züge ----- */
+function befehl(b) { b = { ...b, r: S.runde, z: S.verlauf.length }; if (chef) return tu(ID, b); offen = { b, nr: S.nr }; gastRuf(); male(); }
+const gastRuf = (hier = !document.hidden) => netz.sende({ k: 'g', id: ID, name, nr: S?.nr || 0, r: handRunde, da: hier ? 1 : 0, b: offen?.b });
+
+/* ----- Nachrichten ----- */
+const ganz = (x, a, b, sonst = 0) => Number.isInteger(x) && x >= a && x <= b ? x : sonst;
+function putze(x) { // Alles, was von anderen Geräten kommt, auf die erwartete Form bringen
+  if (!x || x.v !== FORMAT || !Array.isArray(x.sp) || x.sp.length > MAX) return null; const n = x.sp.length, f = v => ganz(v, 0, 5), i = v => ganz(v, 0, Math.max(0, n - 1)), reihe = (a, g) => x.sp.map((_, k) => g(a?.[k]));
+  return { v: FORMAT, nr: ganz(x.nr, 0, 1e9), ph: ['warten', 'bieten', 'auf'].includes(x.ph) ? x.ph : 'warten', chef: String(x.chef).slice(0, 20), sp: x.sp.map(p => ({ id: String(p?.id).slice(0, 20), name: sauber(p?.name), ki: ganz(p?.ki, 0, 3), w: ganz(p?.w, 0, 10), siege: ganz(p?.siege, 0, 1e6), da: p?.da ? 1 : 0 })), wart: (Array.isArray(x.wart) ? x.wart : []).slice(0, 20).map(p => ({ id: String(p?.id), name: sauber(p?.name) })), runde: ganz(x.runde, 0, 1e9), dran: i(x.dran), gebot: x.gebot ? { q: ganz(x.gebot.q, 1, 60, 1), f: f(x.gebot.f), von: i(x.gebot.von) } : null, verlauf: (Array.isArray(x.verlauf) ? x.verlauf : []).slice(0, 200).map(v => [i(v?.[0]), ganz(v?.[1], 1, 60, 1), f(v?.[2])]), auf: x.auf ? { wer: i(x.auf.wer), von: i(x.auf.von), q: ganz(x.auf.q, 1, 60, 1), f: f(x.auf.f), da: ganz(x.auf.da, 0, 60), minus: reihe(x.auf.minus, v => ganz(v, 0, 10)), vor: reihe(x.auf.vor, v => ganz(v, 0, 10)), H: reihe(x.auf.H, h => (Array.isArray(h) ? h : []).slice(0, 10).map(f)), start: i(x.auf.start) } : null, fertig: reihe(x.fertig, v => v ? 1 : 0), sieger: x.sieger === null ? null : i(x.sieger), spiele: ganz(x.spiele, 0, 1e6), n: ganz(x.n, 1, 10, 5), rechner: !!x.rechner };
+}
+function empfange(m) {
+  if (!m || typeof m !== 'object') return;
+  if (chef) {
+    if (m.k !== 'g' || typeof m.id !== 'string' || m.id === ID || m.id.length > 20) return; zuletzt.set(m.id, Date.now()); const war = S.nr;
+    if (!m.da) { const p = S.sp.find(q => q.id === m.id); if (p?.da) { p.da = 0; geaendert(); } return; }
+    if (melde(m.id, sauber(m.name))) geaendert(); if (m.b) tu(m.id, m.b);
+    if (S.nr === war && m.nr !== S.nr) netz.sende({ k: 's', S }); const i = S.sp.findIndex(p => p.id === m.id); if (i >= 0 && S.ph === 'bieten' && m.r !== S.runde) sendeHand(i); return;
+  }
+  if (m.k === 's') { const x = putze(m.S); if (!x) return; hostZuletzt = Date.now(); const neu = !S?.nr || x.nr > S.nr; if (neu) { S = x; if (offen && x.nr > offen.nr) offen = null; sichern(); neuGesehen(); if (S.ph === 'bieten' && ichNr() >= 0 && handRunde !== S.runde) setTimeout(() => { if (S?.ph === 'bieten' && handRunde !== S.runde) gastRuf(); }, 400); } if (neu || !hostDa) { hostDa = true; male(); } }
+  else if (m.k === 'w' && m.an === ID && Array.isArray(m.w)) { hand = m.w.slice(0, 10).map(x => ganz(x, 0, 5)); handRunde = ganz(m.r, 0, 1e9); male(); }
+  else if (m.k === 'p') { hostZuletzt = Date.now(); const da = m.da !== 0; if (da !== hostDa) { hostDa = da; male(); } if (da && m.nr !== S?.nr) gastRuf(); }
+}
+// Geräusche und Uhren, wenn sich etwas getan hat
+function neuGesehen() {
+  const zug = S.ph + S.runde + '.' + S.verlauf.length + '.' + S.spiele; if (zug === letzterZug) return; const erst = !letzterZug; letzterZug = zug;
+  if (S.ph === 'bieten' && !S.verlauf.length) rundeSeit = Date.now(); if (S.ph === 'auf' && aufRunde !== S.runde) { aufRunde = S.runde; aufSeit = Date.now(); if (!erst) { const a = S.auf, i = ichNr(), z = S.sp.length * .22 + .5; klang([180, 0, .3], ...S.sp.map((_, k) => [330 + k * 45, .3 + k * .22, .1])); setTimeout(() => { if (S.sieger !== null && S.sieger === i) klang([392], [494, .12], [587, .24], [784, .36, .5]); else if (a.minus[i]) { klang([262], [208, .16, .35]); brumm([60, 50, 60]); } else klang([523], [659, .1, .2]); }, z * 1000); } }
+  else if (!erst && S.ph === 'bieten' && S.verlauf.length) { if (S.dran === ichNr()) { klang([440], [587, .1, .18]); brumm(25); } else klang([294, 0, .08]); }
+}
+
+const netz = { ws: null, bereit: false, fehl: 0, nr: 0,
+  auf() {
+    this.zu(); if (!code) return; const t = this.thema = 'realtime:bluff-' + code, w = this.ws = new WebSocket(`wss://${NETZ.host}/realtime/v1/websocket?apikey=${NETZ.key}&vsn=1.0.0`);
+    const lang = setTimeout(() => { if (this.ws === w && !this.bereit) w.close(); }, 7000); this.gehoert = Date.now();
+    w.onopen = () => w.send(JSON.stringify({ topic: t, event: 'phx_join', ref: 'j', join_ref: 'j', payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false } } }));
+    w.onmessage = e => {
+      if (this.ws !== w) return; this.gehoert = Date.now(); let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.topic !== t) return;
+      if (m.event === 'phx_reply' && m.ref === 'j') { if (m.payload?.status === 'ok') { clearTimeout(lang); this.bereit = true; this.fehl = 0; if (chef) sendeStand(); else gastRuf(); male(); } else w.close(); }
+      else if (m.event === 'phx_error' || m.event === 'phx_close') w.close(); else if (m.event === 'broadcast' && m.payload?.event === 'b') empfange(m.payload.payload);
+    };
+    w.onclose = w.onerror = () => { if (this.ws !== w) return; clearTimeout(lang); this.ws = null; this.bereit = false; this.fehl++; try { w.close(); } catch (e) { } male(); clearTimeout(this.neu); this.neu = setTimeout(() => this.auf(), Math.min(5000, 250 * 2 ** this.fehl)); };
+  },
+  zu() { clearTimeout(this.neu); const w = this.ws; this.ws = null; this.bereit = false; try { w?.close(); } catch (e) { } },
+  roh(m) { if (this.bereit && this.ws?.readyState === 1) this.ws.send(JSON.stringify({ ref: String(++this.nr), ...m })); },
+  sende(p) { this.roh({ topic: this.thema, event: 'broadcast', payload: { type: 'broadcast', event: 'b', payload: p } }); }
+};
+const hostPuls = (da = document.hidden ? 0 : 1) => netz.sende({ k: 'p', nr: S.nr, da });
+let puls = 0; setInterval(() => {
+  if (!an || !code) return; const t = Date.now(); puls++;
+  if (chef) { let weg = false; for (const p of S.sp) if (!p.ki && p.id !== ID && p.da && t - (zuletzt.get(p.id) || 0) > 14000) { p.da = 0; weg = true; } if (weg) geaendert(); }
+  else if (hostDa && t - hostZuletzt > 13000) { hostDa = false; male(); }
+  if (document.hidden) return;
+  if (chef) { if (puls % 4 === 0) hostPuls(); } else if (offen ? puls % 2 === 0 : puls % 5 === 0) gastRuf();
+  if (puls % 15 === 0) netz.roh({ topic: 'phoenix', event: 'heartbeat', payload: {} }); if (netz.bereit && t - netz.gehoert > 35000) netz.auf();
+}, 1000);
+const abmelden = () => { if (!an || !code) return; if (chef) hostPuls(0); else gastRuf(false); };
+let wegSeit = 0, wach; const wachBleiben = async () => { try { if (an && !document.hidden) wach = await navigator.wakeLock?.request('screen'); } catch (e) { } };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { wegSeit = Date.now(); abmelden(); return; } if (!an) return; wachBleiben(); if (chef) { for (const p of S.sp) if (p.da) zuletzt.set(p.id, Date.now()); plane(); }
+  if (!code) return; if (!netz.bereit || Date.now() - wegSeit > 4000) { netz.fehl = 0; netz.auf(); } else if (chef) hostPuls(1); else gastRuf();
+});
+addEventListener('pagehide', abmelden); addEventListener('pageshow', e => { if (e.persisted && an) netz.auf(); });
+addEventListener('online', () => { if (an && !netz.bereit) { netz.fehl = 0; netz.auf(); } });
+
+/* ----- Zeichnen ----- */
+const setz = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } }, text = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+const netzText = () => !code ? '' : !netz.bereit ? (netz.fehl > 3 ? 'Keine Verbindung. Prüfe dein Internet, ich versuche es weiter.' : 'Verbindung wird aufgebaut …') : !chef && !S ? 'Warte auf die Person, die dich eingeladen hat …' : !chef && !hostDa ? `${esc(nameVon(S.sp.find(p => p.id === S.chef) || S.sp[0]))} ist kurz weg. Danach geht es weiter.` : '';
+function male() {
+  if (!an) return; const spielt = S && S.ph && S.ph !== 'warten'; $('raum').hidden = !!spielt; $('spiel').hidden = !spielt; if (spielt) maleSpiel(); else maleRaum();
+}
+function maleRaum() {
+  const L = S?.sp || [], voll = S && S.ph === 'warten' && ichNr() < 0 && !chef;
+  text($('raumTitel'), code ? 'Wer spielt mit?' : 'Gegen die KI');
+  setz($('leute'), L.map((p, i) => `<li><b>${esc(nameVon(p))}${p.id === ID ? ' (du)' : ''}${p.siege ? ` · ${p.siege} ${p.siege === 1 ? 'Sieg' : 'Siege'}` : ''}</b>${p.ki ? chef ? `<button data-stufe="${i}" aria-label="Stärke von ${esc(p.name)} ändern">${p.ki === 1 ? 'Locker' : 'Stark'}</button>` : `<small>KI, ${p.ki === 1 ? 'locker' : 'stark'}</small>` : p.da ? '' : '<small>nicht da</small>'}${chef && (p.ki || !p.da) ? `<button data-raus="${i}" aria-label="${esc(nameVon(p))} entfernen">✕</button>` : ''}</li>`).join(''));
+  $('einladen').hidden = !code || !S; $('teilen').className = chef && L.length < 2 ? 'haupt' : ''; $('kopieren').hidden = L.length > 2; $('chef').hidden = !chef;
+  if (chef) { $('kiDazu').disabled = L.length >= MAX; text($('wz'), String(S.n)); $('wm').disabled = S.n <= 2; $('wp').disabled = S.n >= 6; text($('rechner'), S.rechner ? 'An' : 'Aus'); $('rechner').setAttribute('aria-pressed', S.rechner); $('los').disabled = L.length < 2; }
+  $('raumInfo').innerHTML = netzText() || (voll ? 'Der Tisch ist voll.' : chef ? (L.length < 2 ? 'Schick den Link oder nimm eine KI dazu.' : S.rechner ? 'Der Rechner zeigt allen die Chance, dass ein Gebot stimmt.' : '') : 'Du bist dabei. Gleich geht es los.');
+}
+function maleSpiel() {
+  const i = ichNr(), ich = S.sp[i], auf = S.ph === 'auf', dran = !auf && S.dran === i && ich?.w > 0, hab = ich && handRunde === S.runde, gew = hab && (wurfRunde === S.runde || S.fertig[i]), letzt = {};
+  for (const [v, q, f] of S.verlauf) letzt[v] = [q, f];
+  $('tisch').className = S.sp.length > 3 ? 'sechs' : ''; $('tisch').hidden = auf;
+  if (!auf) setz($('tisch'), S.sp.map((p, k) => `<div class="sitz ${S.dran === k ? 'dran' : ''} ${p.w ? '' : 'tot'}"><b>${k === i ? 'Du' : esc(nameVon(p))}${!p.ki && !p.da ? ' (weg)' : ''}</b><div class="z"><span class="punkte" role="img" aria-label="${p.w} Würfel">${'<i></i>'.repeat(p.w)}${p.w ? '' : '<small>raus</small>'}</span>${letzt[k] && p.w ? `<span class="sagt">${letzt[k][0]}×${w(letzt[k][1], '', '--g:21px')}</span>` : ''}</div></div>`).join(''));
+  $('mitte').hidden = auf; $('auf').hidden = !auf; $('danach').hidden = !auf || !ich; $('hand').hidden = auf || !ich?.w || !gew; $('becher').hidden = auf || !ich?.w || gew || !hab; $('bieten').hidden = !dran || !gew || !!offen;
+  const d = S.sp[S.dran], hilfe = chef && !auf && !d.ki && !d.da && d.id !== ID; $('aushilfe').hidden = !hilfe; if (hilfe) text($('aushilfe'), `KI für ${nameVon(d)} spielen lassen`);
+  if (auf) return maleAuf(i);
+  const g = S.gebot, N = R.summe(S), pz = x => { const c = R.chance(S, hand, x); return c > .995 ? 'über 99%' : c < .005 ? 'unter 1%' : Math.round(c * 100) + '%'; };
+  setz($('gebot'), g ? `${g.q}<span>×</span>${w(g.f)}` : '');
+  const wuerfeltNoch = S.sp.filter((p, k) => !p.ki && p.w && p.da && !S.fertig[k] && k !== i);
+  $('lage').innerHTML = netzText() || (offen ? 'Wird gesendet …' : dran ? (gew ? (g ? `${esc(nameVon(S.sp[g.von]))} bietet ${sag(g.q, g.f)}. <b>Du bist dran.</b>` : '<b>Du beginnst.</b> Was bietest du?') : '<b>Du bist dran.</b> Zuerst würfeln.') : `${g ? (g.von === i ? 'Dein Gebot. ' : `Gebot von ${esc(nameVon(S.sp[g.von]))}. `) : ''}<b>${esc(nameVon(d))}</b> ${!g && wuerfeltNoch.length && d.ki ? 'wartet, bis alle gewürfelt haben' : g ? 'überlegt' : 'beginnt'} …`);
+  text($('extra'), !ich ? 'Du bist im nächsten Spiel dabei.' : !ich.w ? 'Du bist raus und schaust zu.' : S.rechner && g && gew ? `Stimmt für dich zu ${pz(g)} · ${N} Würfel` : `${N} Würfel im Spiel`);
+  if (gew) setz($('hand'), hand.map((f, k) => w(f, '', `animation-delay:${k * 60}ms`)).join('')); else $('hand')._h = '';
+  if (!$('becher').classList.contains('schuettelt')) setz($('becher'), BECHER + '<span>Würfeln</span>');
+  if (dran && gew) {
+    const zug = S.runde + '.' + S.verlauf.length; if (wahlZug !== zug) { wahlZug = zug; wahl = g ? { f: g.f, q: R.mindest(S, g.f) } : { f: [1, 2, 3, 4, 5].reduce((a, f) => R.treffer(hand, f) > R.treffer(hand, a) ? f : a, 1), q: Math.max(1, Math.round(N / 5)) }; if (!wahl.q) { const f = [1, 2, 3, 4, 5, 0].find(f => R.mindest(S, f)); wahl = f === undefined ? null : { f, q: R.mindest(S, f) }; } }
+    const ok = !!wahl; setz($('seiten'), [1, 2, 3, 4, 5, 0].map(f => `<button data-f="${f}" aria-pressed="${ok && wahl.f === f}" aria-label="${f ? EIN[f] : 'Sterne'}" ${R.mindest(S, f) ? '' : 'disabled'}>${w(f)}</button>`).join(''));
+    $('wort').innerHTML = ok ? `${sag(wahl.q, wahl.f)}<small>${S.rechner ? `stimmt zu ${pz(wahl)}` : `du hast ${R.treffer(hand, wahl.f)}${wahl.f && hand.includes(0) ? ' mit Sternen' : ''}`}</small>` : 'Höher geht nicht';
+    $('qm').disabled = !ok || wahl.q <= R.mindest(S, wahl.f); $('qp').disabled = !ok || wahl.q >= N; $('bietK').disabled = !ok; $('zweifeln').hidden = !g; $('tat').style.gridTemplateColumns = g ? '' : '1fr';
+  }
+}
+function maleAuf(i) {
+  const a = S.auf, P = S.sp, n = k => k === i ? 'du' : esc(nameVon(P[k])), gross = s => s[0].toUpperCase() + s.slice(1), hat = k => k === i ? 'verlierst' : 'verliert', d = P.length * .22 + .5, sieg = S.sieger;
+  const folge = a.da === a.q ? `Genau richtig! Alle ausser ${a.von === i ? 'dir' : n(a.von)} verlieren einen Würfel.` : (k => `${gross(n(k))} ${hat(k)} ${wuerfelW(a.minus[k])}.`)(a.da < a.q ? a.von : a.wer);
+  setz($('auf'), `<p>${gross(n(a.wer))} ${a.wer === i ? 'zweifelst' : 'zweifelt'} ${a.von === i ? 'dein Gebot' : `das Gebot von ${n(a.von)}`} an: <b>${sag(a.q, a.f)}</b></p>` + P.map((p, k) => a.vor[k] ? `<div class="reihe" style="animation-delay:${(.25 + k * .22).toFixed(2)}s"><b>${gross(n(k))}</b><div>${a.H[k].map(x => w(x, x === a.f || x === 0 ? 'ja' : 'aus')).join('')}</div>${a.minus[k] ? `<strong class="spaet" style="animation-delay:${d + .25}s">−${a.minus[k]}</strong>` : ''}</div>` : '').join('') + `<div class="spaet" style="animation-delay:${d}s"><h2 style="margin-top:6px">${sieg !== null ? (sieg === i ? 'Du gewinnst!' : `${n(sieg)} gewinnt!`) : `Es ${a.da === 1 ? 'ist' : 'sind'} ${sag(a.da, a.f)}`}</h2><p style="text-align:center">${sieg !== null ? `Es ${a.da === 1 ? 'war' : 'waren'} ${sag(a.da, a.f)}. ` : ''}${folge}</p>${sieg !== null ? `<p id="siege"><span>Siege:</span>${P.map((p, k) => `<b>${gross(n(k))} ${p.siege}</b>`).join('')}</p>` : ''}</div>`);
+  text($('weiter'), offen ? 'Wird gesendet …' : sieg !== null ? 'Revanche' : 'Nächste Runde'); $('aendern').hidden = !chef || sieg === null; const rest = aufSeit + d * 1000 + 300 - Date.now(); $('weiter').disabled = !!offen || rest > 0; if (rest > 0) { clearTimeout(maleAuf.uhr); maleAuf.uhr = setTimeout(male, rest + 20); }
+}
+
+/* ----- Knöpfe ----- */
+$('becher').onclick = () => { if (!S || $('becher').classList.contains('schuettelt')) return; $('becher').classList.add('schuettelt'); klappern(); brumm([20, 40, 20, 40, 20, 40, 20]); const r = S.runde; setTimeout(() => { $('becher').classList.remove('schuettelt'); if (!S || S.runde !== r || S.ph !== 'bieten') return male(); wurfRunde = r; if (chef) befehl({ t: 'wurf' }); else { netz.sende({ k: 'g', id: ID, name, nr: S.nr, r: handRunde, da: 1, b: { t: 'wurf', r } }); male(); } }, 620); };
+$('seiten').onclick = e => { const k = e.target.closest('[data-f]'); if (!k || k.disabled) return; const f = +k.dataset.f; const u = R.mindest(S, f); wahl = { f, q: f && wahl?.f ? Math.max(u, wahl.q) : u }; male(); };
+$('qm').onclick = () => { wahl.q--; male(); }; $('qp').onclick = () => { wahl.q++; male(); };
+$('bietK').onclick = () => { if (wahl && !offen) befehl({ t: 'biete', ...wahl }); }; $('zweifeln').onclick = () => { if (!offen) befehl({ t: 'zweifel' }); };
+$('weiter').onclick = () => { if (!offen) befehl({ t: S.sieger !== null ? 'neu' : 'weiter' }); };
+$('aendern').onclick = () => { if (S.sieger === null) return; S.ph = 'warten'; S.auf = S.gebot = null; S.verlauf = []; setzen(); geaendert(); };
+$('aushilfe').onclick = () => { if (S.ph === 'bieten') kiZug(S.dran, 3); };
+$('leute').onclick = e => { const s = e.target.closest('[data-stufe]'), r = e.target.closest('[data-raus]'); if (s) { const p = S.sp[+s.dataset.stufe]; p.ki = p.ki === 1 ? 3 : 1; geaendert(); } else if (r) { S.sp.splice(+r.dataset.raus, 1); geaendert(); } };
+$('kiDazu').onclick = () => { if (S.sp.length < MAX) { kiDazu(3); geaendert(); } }; $('wm').onclick = () => { S.n--; geaendert(); }; $('wp').onclick = () => { S.n++; geaendert(); }; $('rechner').onclick = () => { S.rechner = !S.rechner; geaendert(); }; $('los').onclick = () => { $('nameFeld').blur(); starten(); };
+$('nameFeld').onchange = () => { name = sauber($('nameFeld').value); $('nameFeld').value = name; merk('name', name); if (!an) return; if (chef) { S.sp.find(p => p.id === ID).name = name; geaendert(); } else gastRuf(); }; $('nameFeld').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+document.querySelectorAll('[data-regeln]').forEach(k => { k.onclick = () => $('regeln').showModal(); $('regeln').scrollTop = 0; }); document.querySelectorAll('[data-start]').forEach(k => { k.onclick = start; });
+const tonText = () => text($('ton'), ton ? 'Ton aus' : 'Ton an'); tonText(); $('ton').onclick = () => { ton = !ton; merk('ton', ton); tonText(); klang([440]); };
+const adresse = () => location.href.split('#')[0] + '#' + code;
+async function kopieren() { const k = $('kopieren'); k.hidden = false; try { await navigator.clipboard.writeText(adresse()); text(k, 'Kopiert'); setTimeout(() => text(k, 'Link kopieren'), 1800); } catch (e) { text(k, adresse()); } }
+async function teilen() { if (navigator.share) try { await navigator.share({ text: 'Spielst du mit mir Bluff?', url: adresse() }); return; } catch (e) { if (e.name === 'AbortError') return; } kopieren(); }
+$('teilen').onclick = teilen; $('kopieren').onclick = kopieren;
+
+/* ----- Seiten ----- */
+function oeffne(c) {
+  const alt = lies(c ? 'raum.' + c : 'solo'); code = c; chef = !c || !!alt?.chef; an = true; hand = null; handRunde = wurfRunde = aufRunde = 0; offen = null; hostDa = false; letzterZug = ''; wahlZug = ''; S = H = null; zuletzt.clear();
+  if (chef) { if (alt?.S?.v === FORMAT) { S = alt.S; H = alt.H; } else { S = neuerStand(); if (!c) { kiDazu(3); kiDazu(3); kiDazu(3); } } S.sp.forEach(p => { if (!p.ki && p.id !== ID) p.da = 0; }); S.nr++; rundeSeit = Date.now(); }
+  $('nameFeld').value = name; $('start').hidden = true; scrollTo(0, 0); sichern(); if (S) neuGesehen(); netz.fehl = 0; netz.auf(); eigene(); male(); plane(); wachBleiben();
+}
+// Der Gastgeber liest seine Würfel direkt aus H
+function eigene() { if (chef && S.ph === 'bieten' && handRunde !== S.runde) { hand = H[ichNr()] || []; handRunde = S.runde; } }
+{ const alt = male; male = () => { if (an && S) eigene(); alt(); }; }
+function start() {
+  abmelden(); netz.zu(); clearTimeout(kiUhr); if (an && S) sichern(); an = false; S = null; wach?.release?.().catch(() => { }); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  const c = lies('letzt'), q = c && lies('raum.' + c), k = $('weiterspielen'), mit = q?.S?.sp?.filter(p => p.id !== ID && !p.ki).map(p => p.name).filter(Boolean) || [], zeig = !!q?.S && q.S.sp.length > 1;
+  k.hidden = !zeig; if (zeig) { text(k, mit.length ? `Weiter mit ${mit.slice(0, 2).join(' und ')}` : 'Letzte Runde fortsetzen'); k.onclick = () => { history.replaceState(null, '', '#' + c); oeffne(c); }; } $('neu').className = zeig ? '' : 'haupt'; text($('neu'), zeig ? 'Neue Runde mit Freunden' : 'Mit Freunden spielen');
+  $('start').hidden = false; $('raum').hidden = $('spiel').hidden = true;
+}
+$('neu').onclick = () => { const c = zufall(8); merk('raum.' + c, { chef: 1 }); history.replaceState(null, '', '#' + c); oeffne(c); if (navigator.share) teilen(); };
+$('solo').onclick = () => oeffne(null);
+const ausLink = () => { const c = location.hash.slice(1).toLowerCase(); if (/^[a-z2-9]{8}$/.test(c)) { if (!an || code !== c) oeffne(c); } else start(); };
+addEventListener('hashchange', ausLink); ausLink();
+}
+</script>
+</body>
+</html>
